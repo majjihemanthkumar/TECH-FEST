@@ -1,0 +1,428 @@
+{% extends "base.html" %}
+
+{% block is_dashboard %}true{% endblock %}
+
+{% block title %}Competition Results &amp; Rankings &bull; {{ event.name }} &bull; Poly Techfest{% endblock %}
+
+{% block content %}
+<div class="container-wide">
+  
+  <!-- Header Bar -->
+  <div style="margin-bottom: 2rem;">
+    <a href="/dashboard" class="btn btn-secondary btn-sm" style="margin-bottom: 0.75rem; display: inline-flex; align-items: center; gap: 0.35rem;">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>
+      <span>Back to Dashboard</span>
+    </a>
+
+    <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 1.5rem;">
+      <div>
+        <h1 style="font-size: 1.85rem; font-weight: 800; color: var(--text-main); margin: 0;">
+          Competition Results &amp; Rankings Hub
+        </h1>
+        <p style="color: var(--text-secondary); font-size: 0.9rem; margin-top: 0.35rem;">
+          Event: <strong>{{ event.name }}</strong> &bull; Level: <span class="badge badge-primary">{{ event.event_type }}</span> &bull; Quorum: <strong>{{ event.required_jury_count }} Evaluators</strong>
+        </p>
+      </div>
+
+      <!-- Publication State & Admin Controls -->
+      <div style="display: flex; flex-direction: column; align-items: flex-end; gap: 0.65rem;">
+        <div>
+          {% if results.is_published %}
+            <span class="badge badge-success" style="font-size: 0.85rem; padding: 0.4rem 0.85rem;">
+              &#10003; Published to Public on {{ results.results_published_at.strftime('%Y-%m-%d %H:%M') if results.results_published_at else '' }}
+            </span>
+          {% else %}
+            <span class="badge badge-warning" style="font-size: 0.85rem; padding: 0.4rem 0.85rem;">
+              &#128274; Confidential Draft (Unpublished)
+            </span>
+          {% endif %}
+        </div>
+
+        {% if user.role in ['SUPER_ADMIN', 'STATE_DIRECTOR', 'ADMIN'] %}
+        <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+          <button class="btn btn-secondary btn-sm" onclick="recalcRankings()">
+            &#8635; Recalculate Rankings
+          </button>
+          {% if event.event_type == 'ZONAL' %}
+          <button class="btn btn-secondary btn-sm" style="color: var(--primary); border-color: var(--primary-border);" onclick="openStateQualModal()">
+            &#9733; State Qualification
+          </button>
+          {% endif %}
+          <button class="btn btn-secondary btn-sm" style="color: var(--warning); border-color: var(--warning-border);" onclick="openAwardModal()">
+            &#127942; Assign Award
+          </button>
+          <button class="btn btn-secondary btn-sm" onclick="openCorrectionModal()">
+            &#9998; Score Correction
+          </button>
+          {% if not results.is_published and user.role in ['SUPER_ADMIN', 'STATE_DIRECTOR'] %}
+          <button class="btn btn-success btn-sm" onclick="publishResults()">
+            &#128640; Publish Official Results
+          </button>
+          {% endif %}
+        </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <!-- Key Metrics Row -->
+  <div class="grid-metrics" style="margin-bottom: 2rem;">
+    <div class="metric-tile">
+      <div class="metric-label">Total Registrations</div>
+      <div class="metric-val" data-count="{{ results.total_registrations }}">{{ results.total_registrations }}</div>
+      <div class="metric-sub">Event Day Participants</div>
+    </div>
+    <div class="metric-tile">
+      <div class="metric-label">Completed Evaluations</div>
+      <div class="metric-val" style="color: var(--primary);" data-count="{{ results.completed_evaluations_count }}">{{ results.completed_evaluations_count }}</div>
+      <div class="metric-sub">Locked Rubric Scores</div>
+    </div>
+    <div class="metric-tile">
+      <div class="metric-label">Quorum Requirement</div>
+      <div class="metric-val" style="font-size: 1.8rem;">{{ results.required_jury_count }} Jury</div>
+      <div class="metric-sub">Evaluators per Project</div>
+    </div>
+    <div class="metric-tile">
+      <div class="metric-label">Scale Baseline</div>
+      <div class="metric-val" style="color: var(--success);">110.00</div>
+      <div class="metric-sub">Maximum Raw Points</div>
+    </div>
+  </div>
+
+  <!-- Rankings Table Card -->
+  <div class="card card-elevated" style="padding: 1.5rem 1.75rem; margin-bottom: 3rem;">
+    <div class="card-header">
+      <div>
+        <h2 class="card-title">Official Competition Standings</h2>
+        <p class="card-subtitle">
+          Tie-Breaker: Problem Relevance avg &rarr; Innovation avg &rarr; Prototype avg &rarr; Shared Rank
+        </p>
+      </div>
+    </div>
+
+    <div class="table-responsive">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th style="width: 70px;">Rank</th>
+            <th>Project Title &amp; ID</th>
+            <th>Polytechnic &amp; Dept</th>
+            <th style="text-align: right;">Aggregate Score (/110)</th>
+            {% if user.role in ['SUPER_ADMIN', 'STATE_DIRECTOR', 'ADMIN'] %}
+            <th style="text-align: right;">Tie-Breaker Metrics</th>
+            {% endif %}
+            <th style="text-align: center;">Quorum &amp; Status</th>
+            <th>Award / Recognition</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for r in results.rankings %}
+          <tr {% if r.rank and r.rank <= 3 %}style="background: #FFFBEB;"{% endif %}>
+            <td>
+              {% if r.rank %}
+                <span style="display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px; border-radius: 50%; font-size: 0.85rem; font-weight: 800; {% if r.rank == 1 %}background: #FDE68A; color: #78350F;{% elif r.rank == 2 %}background: #E2E8F0; color: #0F172A;{% elif r.rank == 3 %}background: #FED7AA; color: #7C2D12;{% else %}background: #F1F5F9; color: var(--text-muted);{% endif %}">
+                  {{ r.rank }}
+                </span>
+              {% else %}
+                <span style="color: var(--text-muted);">&mdash;</span>
+              {% endif %}
+            </td>
+            <td>
+              <a href="/dashboard/projects/{{ r.project_id }}" style="font-weight: 700; color: var(--text-main);">
+                {{ r.project_title }}
+              </a>
+              <div style="font-family: var(--font-mono); font-size: 0.75rem; color: var(--primary); font-weight: 600;">
+                {{ r.permanent_project_id or 'ID Pending' }}
+              </div>
+            </td>
+            <td>
+              <div style="color: var(--text-main);">{{ r.institution_name or 'N/A' }}</div>
+              <div style="color: var(--text-muted); font-size: 0.75rem;">{{ r.department_name or '' }}</div>
+            </td>
+            <td style="text-align: right; font-weight: 800; font-family: var(--font-mono); font-size: 1.05rem; color: var(--text-main);">
+              {% if r.aggregate_score is not none %}
+                {{ "%.2f"|format(r.aggregate_score) }}
+                {% if user.role in ['SUPER_ADMIN', 'STATE_DIRECTOR', 'ADMIN'] and r.unrounded_score is not none %}
+                  <div style="font-size: 0.7rem; color: var(--text-muted); font-weight: normal;">({{ "%.4f"|format(r.unrounded_score) }})</div>
+                {% endif %}
+              {% else %}
+                <span style="color: var(--text-muted); font-size: 0.8rem;">Pending Quorum</span>
+              {% endif %}
+            </td>
+            {% if user.role in ['SUPER_ADMIN', 'STATE_DIRECTOR', 'ADMIN'] %}
+            <td style="text-align: right; font-size: 0.75rem; color: var(--text-muted); font-family: var(--font-mono);">
+              {% if r.criterion_1_avg is not none %}
+                <div>C1 (Prob): {{ "%.2f"|format(r.criterion_1_avg) }}</div>
+                <div>C2 (Innov): {{ "%.2f"|format(r.criterion_2_avg) }}</div>
+                <div>C4 (Proto): {{ "%.2f"|format(r.criterion_4_avg) }}</div>
+              {% else %}
+                &mdash;
+              {% endif %}
+            </td>
+            {% endif %}
+            <td style="text-align: center;">
+              {% if r.quorum_met %}
+                <span class="badge badge-success">Quorum Met ({{ r.evaluations_count }})</span>
+              {% else %}
+                <span class="badge badge-warning">Evaluated: {{ r.evaluations_count }}/{{ results.required_jury_count }}</span>
+              {% endif %}
+              {% if r.is_qualified_for_state %}
+                <div style="margin-top: 0.25rem;">
+                  <span class="badge badge-primary">&#9733; State Qualified</span>
+                </div>
+              {% endif %}
+            </td>
+            <td>
+              {% if r.award_title %}
+                <span class="badge badge-warning" style="font-size: 0.8rem; font-weight: 700;">
+                  &#127942; {{ r.award_title }}
+                </span>
+              {% else %}
+                <span style="color: var(--text-muted); font-size: 0.8rem;">&mdash;</span>
+              {% endif %}
+            </td>
+          </tr>
+          {% else %}
+          <tr>
+            <td colspan="7" style="padding: 2.5rem; text-align: center; color: var(--text-muted);">
+              No registered projects found for this event.
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- Modal 1: State Qualification -->
+<div id="stateQualModal" style="display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.6); backdrop-filter: blur(4px); z-index: 10000; align-items: center; justify-content: center; padding: 1rem;">
+  <div class="card" style="width: 100%; max-width: 480px; box-shadow: var(--shadow-xl); margin: auto;">
+    <h3 style="font-size: 1.25rem; font-weight: 800; color: var(--text-main); margin-bottom: 0.35rem;">
+      Process State Grand Finale Qualification
+    </h3>
+    <p style="font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 1.25rem;">
+      Select top-ranked projects from this Zonal Event to qualify for the State Grand Finale per FRS §12 &amp; DEC-06.
+    </p>
+    <div class="form-group">
+      <label class="form-label" for="topKInput">Top K Projects per Zone (Quota):</label>
+      <input type="number" id="topKInput" value="2" min="1" max="10" class="form-control" />
+    </div>
+    <div class="form-group">
+      <label class="form-label" for="minScoreInput">Minimum Aggregate Score Threshold (Optional):</label>
+      <input type="number" id="minScoreInput" placeholder="e.g. 66.0" step="0.5" min="0" max="110" class="form-control" />
+    </div>
+    <div style="display: flex; justify-content: flex-end; gap: 0.75rem; margin-top: 1.5rem;">
+      <button class="btn btn-secondary" onclick="closeStateQualModal()">Cancel</button>
+      <button class="btn btn-primary" onclick="submitStateQual()">Confirm &amp; Qualify</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal 2: Assign Award -->
+<div id="awardModal" style="display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.6); backdrop-filter: blur(4px); z-index: 10000; align-items: center; justify-content: center; padding: 1rem;">
+  <div class="card" style="width: 100%; max-width: 480px; box-shadow: var(--shadow-xl); margin: auto;">
+    <h3 style="font-size: 1.25rem; font-weight: 800; color: var(--text-main); margin-bottom: 0.35rem;">
+      Assign State Competition Award
+    </h3>
+    <div class="form-group">
+      <label class="form-label" for="awardProjectSelect">Select Project:</label>
+      <select id="awardProjectSelect" class="form-control">
+        {% for r in results.rankings %}
+        <option value="{{ r.project_id }}">{{ r.project_title }} (Rank {{ r.rank or 'N/A' }})</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="form-group">
+      <label class="form-label" for="awardNameInput">Award Title / Prize Name:</label>
+      <input type="text" id="awardNameInput" placeholder="e.g. State Grand Winner / Best Innovation" class="form-control" />
+    </div>
+    <div class="form-group">
+      <label class="form-label" for="awardCategoryInput">Award Category (Optional):</label>
+      <input type="text" id="awardCategoryInput" placeholder="e.g. Overall / Sustainable Technology" class="form-control" />
+    </div>
+    <div class="form-group">
+      <label class="form-label" for="awardCitationInput">Citation / Remarks:</label>
+      <textarea id="awardCitationInput" rows="2" placeholder="Commendation or citation notes..." class="form-control"></textarea>
+    </div>
+    <div style="display: flex; justify-content: flex-end; gap: 0.75rem; margin-top: 1.5rem;">
+      <button class="btn btn-secondary" onclick="closeAwardModal()">Cancel</button>
+      <button class="btn btn-primary" onclick="submitAward()">Assign Award</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal 3: Score Correction -->
+<div id="correctionModal" style="display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.6); backdrop-filter: blur(4px); z-index: 10000; align-items: center; justify-content: center; padding: 1rem;">
+  <div class="card" style="width: 100%; max-width: 480px; box-shadow: var(--shadow-xl); margin: auto;">
+    <h3 style="font-size: 1.25rem; font-weight: 800; color: var(--text-main); margin-bottom: 0.35rem;">
+      Audited Score Correction (FRS §11.3)
+    </h3>
+    <p style="font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 1.25rem;">
+      Administrative score corrections require explicit reason logging in the permanent immutable audit trail.
+    </p>
+    <div class="form-group">
+      <label class="form-label" for="corrCritIdInput">Criterion Score ID:</label>
+      <input type="number" id="corrCritIdInput" placeholder="Enter criterion score database ID" class="form-control" />
+    </div>
+    <div class="form-group">
+      <label class="form-label" for="corrNewScoreInput">New Proposed Score:</label>
+      <input type="number" id="corrNewScoreInput" step="0.25" placeholder="0.00 to max" class="form-control" />
+    </div>
+    <div class="form-group">
+      <label class="form-label" for="corrReasonInput">Justification / Audit Reason:</label>
+      <textarea id="corrReasonInput" rows="2" placeholder="State official clerical correction basis..." class="form-control"></textarea>
+    </div>
+    <div style="display: flex; justify-content: flex-end; gap: 0.75rem; margin-top: 1.5rem;">
+      <button class="btn btn-secondary" onclick="closeCorrectionModal()">Cancel</button>
+      <button class="btn btn-primary" onclick="submitCorrection()">Authorize Correction</button>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+const EVENT_ID = {{ event.id }};
+
+async function recalcRankings() {
+  try {
+    const res = await fetch(`/api/evaluations/events/${EVENT_ID}/calculate-rankings`, { method: "POST" });
+    if (!res.ok) {
+      const err = await res.json();
+      alert("Error calculating rankings: " + (err.detail || "Server error"));
+      return;
+    }
+    if (window.showToast) {
+      window.showToast("Rankings successfully recalculated!", "success");
+    }
+    setTimeout(() => window.location.reload(), 600);
+  } catch (e) {
+    alert("Network error: " + e.message);
+  }
+}
+
+async function publishResults() {
+  if (!confirm("Are you sure you want to PUBLISH official results for this competition?\n\nOnce published, rankings and aggregate scores become visible to authorized users and the public.")) {
+    return;
+  }
+  try {
+    const res = await fetch(`/api/evaluations/events/${EVENT_ID}/publish`, { method: "POST" });
+    if (!res.ok) {
+      const err = await res.json();
+      alert("Error publishing results: " + (err.detail || "Server error"));
+      return;
+    }
+    alert("Results successfully published!");
+    window.location.reload();
+  } catch (e) {
+    alert("Network error: " + e.message);
+  }
+}
+
+function openStateQualModal() { document.getElementById("stateQualModal").style.display = "flex"; }
+function closeStateQualModal() { document.getElementById("stateQualModal").style.display = "none"; }
+
+async function submitStateQual() {
+  const topK = parseInt(document.getElementById("topKInput").value) || 2;
+  const minScoreVal = document.getElementById("minScoreInput").value;
+  const minScore = minScoreVal ? parseFloat(minScoreVal) : null;
+
+  try {
+    const res = await fetch("/api/evaluations/state-qualification", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        zonal_event_id: EVENT_ID,
+        top_k_per_zone: topK,
+        min_score_threshold: minScore
+      })
+    });
+    if (!res.ok) {
+      const err = await res.json();
+      alert("State qualification error: " + (err.detail || "Server error"));
+      return;
+    }
+    const data = await res.json();
+    const qualified = data.filter(d => d.qualified);
+    alert(`State qualification completed! ${qualified.length} project(s) qualified for State Grand Finale.`);
+    window.location.reload();
+  } catch (e) {
+    alert("Network error: " + e.message);
+  }
+}
+
+function openAwardModal() { document.getElementById("awardModal").style.display = "flex"; }
+function closeAwardModal() { document.getElementById("awardModal").style.display = "none"; }
+
+async function submitAward() {
+  const pid = parseInt(document.getElementById("awardProjectSelect").value);
+  const name = document.getElementById("awardNameInput").value.trim();
+  const category = document.getElementById("awardCategoryInput").value.trim() || null;
+  const citation = document.getElementById("awardCitationInput").value.trim() || null;
+
+  if (!name) {
+    alert("Award title / prize name is required.");
+    return;
+  }
+
+  try {
+    const res = await fetch("/api/evaluations/awards", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        event_id: EVENT_ID,
+        project_id: pid,
+        award_name: name,
+        award_category: category,
+        citation: citation
+      })
+    });
+    if (!res.ok) {
+      const err = await res.json();
+      alert("Error assigning award: " + (err.detail || "Server error"));
+      return;
+    }
+    alert("Award assigned successfully!");
+    window.location.reload();
+  } catch (e) {
+    alert("Network error: " + e.message);
+  }
+}
+
+function openCorrectionModal() { document.getElementById("correctionModal").style.display = "flex"; }
+function closeCorrectionModal() { document.getElementById("correctionModal").style.display = "none"; }
+
+async function submitCorrection() {
+  const critId = parseInt(document.getElementById("corrCritIdInput").value);
+  const newScore = parseFloat(document.getElementById("corrNewScoreInput").value);
+  const reason = document.getElementById("corrReasonInput").value.trim();
+
+  if (!critId || isNaN(newScore) || !reason) {
+    alert("All fields (Criterion ID, New Score, Reason) are required.");
+    return;
+  }
+
+  try {
+    const res = await fetch("/api/evaluations/corrections", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        criterion_score_id: critId,
+        new_score: newScore,
+        reason: reason
+      })
+    });
+    if (!res.ok) {
+      const err = await res.json();
+      alert("Correction error: " + (err.detail || "Server error"));
+      return;
+    }
+    alert("Score correction authorized and applied! Rankings recalculated.");
+    window.location.reload();
+  } catch (e) {
+    alert("Network error: " + e.message);
+  }
+}
+</script>
+{% endblock %}

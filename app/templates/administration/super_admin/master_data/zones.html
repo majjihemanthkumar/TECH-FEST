@@ -1,0 +1,79 @@
+<!-- Subsection 2: Competition Zones -->
+<div id="section-zones" class="master-data-section {% if active_section != 'zones' %}section-hidden{% endif %}">
+  <div class="admin-card">
+    <div class="admin-card-header" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.75rem;">
+      <div>
+        <div style="display: flex; align-items: center; gap: 0.5rem;">
+          <h2 class="admin-card-title">Administrative Competition Zones</h2>
+          <span class="badge badge-neutral">6 State Zones</span>
+        </div>
+        <p style="margin: 0.25rem 0 0; font-size: 0.8rem; color: var(--text-muted, #64748B);">
+          Competition zones grouping polytechnics across Andhra Pradesh. District-to-zone mappings are edition-scoped for <strong>{{ viewing_edition.code if viewing_edition else 'Active Season' }}</strong>.
+        </p>
+      </div>
+      <div>
+        <span class="badge badge-info" style="font-size: 0.775rem;">
+          Topographic Invariant: Zones &harr; Districts &larr; Colleges
+        </span>
+      </div>
+    </div>
+
+    <div class="admin-card-body" style="padding: 1.25rem 1.5rem;">
+      <!-- Six Competition Zones Grid -->
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 1.15rem;">
+        {% for z in zones_catalog %}
+        <div class="admin-card" style="margin-bottom: 0; border: 1px solid #E2E8F0; background: #FFFFFF; box-shadow: var(--shadow-xs, 0 1px 2px rgba(0,0,0,0.05));">
+          <div style="padding: 1rem 1.25rem; border-bottom: 1px solid #F1F5F9; display: flex; justify-content: space-between; align-items: flex-start;">
+            <div>
+              <div style="display: flex; align-items: center; gap: 0.5rem;">
+                <span class="season-code-badge" style="font-size: 0.9rem;">{{ z.code }}</span>
+                <h3 style="margin: 0; font-size: 1.05rem; font-weight: 700; color: #0F172A;">{{ z.name }}</h3>
+              </div>
+            </div>
+            <div style="text-align: right;">
+              <span class="badge badge-neutral" style="font-size: 0.725rem;">
+                Zone ID: {{ z.id }}
+              </span>
+            </div>
+          </div>
+
+          <div style="padding: 1rem 1.25rem;">
+            <!-- Zone Metrics -->
+            <div style="display: flex; gap: 1rem; margin-bottom: 0.85rem; padding: 0.65rem 0.85rem; background: #F8FAFC; border-radius: var(--radius-sm, 6px); border: 1px solid #E2E8F0;">
+              <div style="flex: 1;">
+                <div style="font-size: 0.7rem; font-weight: 700; color: #64748B; text-transform: uppercase;">Allocated Districts</div>
+                <div style="font-size: 1.25rem; font-weight: 800; color: #0F172A; margin-top: 0.15rem;">{{ z.districts_count }}</div>
+              </div>
+              <div style="width: 1px; background: #E2E8F0;"></div>
+              <div style="flex: 1;">
+                <div style="font-size: 0.7rem; font-weight: 700; color: #64748B; text-transform: uppercase;">Derived Colleges</div>
+                <div style="font-size: 1.25rem; font-weight: 800; color: var(--primary, #2563EB); margin-top: 0.15rem;">{{ z.institutions_count }}</div>
+              </div>
+            </div>
+
+            <!-- Allocated Districts Pills -->
+            <div style="margin-bottom: 0.5rem;">
+              <div style="font-size: 0.725rem; font-weight: 700; color: #64748B; text-transform: uppercase; margin-bottom: 0.35rem;">
+                Mapped Districts ({{ viewing_edition.code if viewing_edition else 'Season' }})
+              </div>
+              {% if z.districts and z.districts|length > 0 %}
+              <div style="display: flex; flex-wrap: wrap; gap: 0.35rem;">
+                {% for dist in z.districts %}
+                <span class="table-mini-stat" style="font-size: 0.725rem;">
+                  {{ dist.name }}
+                </span>
+                {% endfor %}
+              </div>
+              {% else %}
+              <div style="font-size: 0.75rem; color: #94A3B8; font-style: italic;">
+                No districts currently allocated to this zone in {{ viewing_edition.code if viewing_edition else 'this season' }}.
+              </div>
+              {% endif %}
+            </div>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</div>

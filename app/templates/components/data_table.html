@@ -1,0 +1,48 @@
+{# ======================================================================
+   REUSABLE DATA TABLE WRAPPER & EMPTY STATE MACROS
+   Zero inline styles — fully governed by external style.css
+   Usage:
+     {% from "components/data_table.html" import render_empty_state, render_table_search %}
+     {{ render_empty_state("No projects found", "There are currently no proposals in this queue.") }}
+   ====================================================================== #}
+
+{% macro render_empty_state(title="No records found", subtitle="There are no records matching the selected parameters or criteria.", icon_type="search") %}
+  <div class="table-empty-state">
+    <div class="table-empty-icon">
+      {% if icon_type == "empty" %}
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="22 12 18 12 15 21 9 21 6 12 2 12"></polyline>
+          <path d="M5.45 5.11L2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"></path>
+        </svg>
+      {% elif icon_type == "check" %}
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+          <polyline points="22 4 12 14.01 9 11.01"></polyline>
+        </svg>
+      {% else %}
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="11" cy="11" r="8"></circle>
+          <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+        </svg>
+      {% endif %}
+    </div>
+    <div class="table-empty-title">{{ title }}</div>
+    <div class="table-empty-subtitle">{{ subtitle }}</div>
+  </div>
+{% endmacro %}
+
+{% macro render_table_search(input_id="table-search-input", placeholder="Search records by name, ID or code...", oninput="filterTable(this)") %}
+  <div class="table-search-wrapper">
+    <span class="table-search-icon">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="11" cy="11" r="8"></circle>
+        <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+      </svg>
+    </span>
+    <input type="text" 
+           id="{{ input_id }}" 
+           placeholder="{{ placeholder }}" 
+           oninput="{{ oninput }}"
+           class="form-control table-search-input">
+  </div>
+{% endmacro %}

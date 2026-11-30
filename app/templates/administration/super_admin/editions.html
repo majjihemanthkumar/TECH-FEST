@@ -1,0 +1,574 @@
+{% extends "administration/shared/layout.html" %}
+
+{% block title %}Edition Management &bull; Super Admin &bull; Poly Techfest 2026–27{% endblock %}
+
+{% block extra_head %}
+<link rel="stylesheet" href="/static/css/components/modals.css">
+<link rel="stylesheet" href="/static/css/components/badges.css">
+<style>
+  /* ==========================================================================
+     PHASE 4: SUPER ADMIN EDITIONS CATALOG STYLING
+     ========================================================================== */
+
+  .admin-table-container.editions-table-wrap {
+    overflow-x: auto;
+    border: 1px solid var(--border-subtle, #E2E8F0);
+    border-radius: var(--radius-sm, 8px);
+    background: #FFFFFF;
+    min-height: 340px; /* Generous height ensures full dropdown menu is visible without container scrollbars */
+  }
+
+  .admin-data-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.825rem;
+    text-align: left;
+  }
+
+  .admin-data-table thead th {
+    background: #F8FAFC;
+    padding: 0.85rem 1.15rem;
+    font-weight: 700;
+    font-size: 0.725rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--text-secondary, #475569);
+    border-bottom: 1px solid var(--border-subtle, #E2E8F0);
+    white-space: nowrap;
+  }
+
+  .admin-data-table tbody td {
+    padding: 0.95rem 1.15rem;
+    border-bottom: 1px solid var(--border-subtle, #E2E8F0);
+    color: var(--text-main, #0F172A);
+    vertical-align: middle;
+  }
+
+  .admin-data-table tbody tr:hover {
+    background: #F8FAFC;
+  }
+
+  .active-season-row {
+    background: #FAFCFA;
+    border-left: 3px solid var(--success, #15803D);
+  }
+
+  .active-season-row:hover {
+    background: #F0FDF4 !important;
+  }
+
+  /* Academic Season Code Badge */
+  .season-code-badge {
+    display: inline-flex;
+    align-items: center;
+    font-family: var(--font-mono, monospace);
+    font-weight: 700;
+    font-size: 0.825rem;
+    color: #1D4ED8;
+    background: #EFF6FF;
+    border: 1px solid #BFDBFE;
+    padding: 0.25rem 0.6rem;
+    border-radius: var(--radius-xs, 4px);
+    letter-spacing: 0.02em;
+  }
+
+  /* Competition Title Cell */
+  .season-title-cell {
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+  }
+
+  .season-title-row {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+  }
+
+  .season-title-text {
+    font-weight: 700;
+    font-size: 0.9rem;
+    color: #0F172A;
+  }
+
+  .season-live-tag {
+    display: inline-block;
+    padding: 0.1rem 0.45rem;
+    font-size: 0.65rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: #15803D;
+    background: #DCFCE7;
+    border: 1px solid #BBF7D0;
+    border-radius: 9999px;
+    line-height: 1.2;
+  }
+
+  .season-archived-hint {
+    font-size: 0.725rem;
+    color: #7E22CE;
+    font-weight: 500;
+  }
+
+  /* Compact KPI Metric Pills in table cells */
+  .table-stat-pills {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    flex-wrap: nowrap;
+  }
+
+  .table-mini-stat {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    font-size: 0.775rem;
+    color: #475569;
+    background: #F8FAFC;
+    border: 1px solid #E2E8F0;
+    padding: 0.25rem 0.55rem;
+    border-radius: var(--radius-xs, 4px);
+    white-space: nowrap;
+  }
+
+  .table-mini-stat strong {
+    color: #0F172A;
+    font-weight: 700;
+  }
+
+  .table-mini-stat svg {
+    color: #64748B;
+  }
+
+  /* Actions Toolbar & Dropdown */
+  .edition-actions-cell {
+    display: inline-flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 0.4rem;
+    white-space: nowrap;
+  }
+
+  .btn-action-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.35rem;
+    padding: 0.4rem 0.7rem;
+    font-size: 0.775rem;
+    font-weight: 600;
+    border-radius: var(--radius-xs, 5px);
+    border: 1px solid var(--border-subtle, #E2E8F0);
+    background: #FFFFFF;
+    color: var(--text-main, #0F172A);
+    cursor: pointer;
+    transition: all 0.15s ease;
+    text-decoration: none;
+    line-height: 1;
+    white-space: nowrap;
+  }
+
+  .btn-action-icon:hover {
+    background: #F1F5F9;
+    border-color: #CBD5E1;
+  }
+
+  .btn-action-icon.btn-action-primary {
+    color: var(--primary, #2563EB);
+    border-color: var(--primary-border, #BFDBFE);
+    background: var(--primary-subtle, #EFF6FF);
+  }
+
+  .btn-action-icon.btn-action-primary:hover {
+    background: #DBEAFE;
+    border-color: #93C5FD;
+  }
+
+  .btn-action-icon.btn-action-more {
+    color: var(--text-secondary, #475569);
+    background: #F8FAFC;
+    border-color: var(--border-subtle, #E2E8F0);
+  }
+
+  .btn-action-icon.btn-action-more:hover {
+    background: #E2E8F0;
+    color: #0F172A;
+  }
+
+  /* Dropdown Menu Container */
+  .action-dropdown-wrap {
+    position: relative;
+    display: inline-block;
+  }
+
+  .action-dropdown-menu {
+    position: absolute;
+    right: 0;
+    top: calc(100% + 5px);
+    min-width: 195px;
+    background: #FFFFFF;
+    border: 1px solid var(--border-subtle, #E2E8F0);
+    border-radius: var(--radius-sm, 8px);
+    box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.12), 0 8px 10px -6px rgba(15, 23, 42, 0.08);
+    padding: 0.35rem 0;
+    z-index: 100;
+    display: none;
+    animation: dropdownFadeIn 0.15s ease-out forwards;
+  }
+
+  .action-dropdown-menu.show {
+    display: block;
+  }
+
+  @keyframes dropdownFadeIn {
+    from { opacity: 0; transform: translateY(-4px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .dropdown-header {
+    padding: 0.4rem 0.85rem 0.2rem;
+    font-size: 0.65rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: #94A3B8;
+  }
+
+  .dropdown-item {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    width: 100%;
+    padding: 0.5rem 0.85rem;
+    font-size: 0.8rem;
+    font-weight: 500;
+    color: var(--text-main, #0F172A);
+    background: none;
+    border: none;
+    text-align: left;
+    cursor: pointer;
+    transition: background 0.12s ease;
+    white-space: nowrap;
+  }
+
+  .dropdown-item:hover {
+    background: #F1F5F9;
+    color: var(--primary, #2563EB);
+  }
+
+  .dropdown-item.text-success:hover {
+    background: #F0FDF4;
+    color: #15803D;
+  }
+
+  .dropdown-item.text-warning:hover {
+    background: #FFFBEB;
+    color: #B45309;
+  }
+
+  .dropdown-item.text-danger:hover {
+    background: #FEF2F2;
+    color: #DC2626;
+  }
+
+  .dropdown-divider {
+    height: 1px;
+    background: var(--border-subtle, #E2E8F0);
+    margin: 0.35rem 0;
+  }
+
+  /* Pulsating status dot inside badge */
+  .badge-pulse-dot {
+    display: inline-block;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: currentColor;
+    margin-right: 0.25rem;
+  }
+</style>
+{% endblock %}
+
+{% block admin_content %}
+<!-- Page Header -->
+<div class="admin-page-header">
+  <div class="admin-page-title-wrap">
+    <div class="admin-breadcrumb">
+      <a href="/admin/dashboard">Super Admin</a>
+      <span class="breadcrumb-separator">/</span>
+      <span class="breadcrumb-current">Edition Management</span>
+    </div>
+    <h1 class="admin-page-title">Competition Seasons &amp; Lifecycle Management</h1>
+    <p class="admin-page-subtitle">Configure academic competition editions, manage lifecycle transitions (Active, Frozen, Archived), and enforce the single active season invariant.</p>
+  </div>
+  <div class="admin-page-actions">
+    <button type="button" class="btn btn-primary btn-sm" onclick="openCreateEditionModal()" id="btn-create-season-top">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" style="margin-right: 0.35rem;">
+        <line x1="12" y1="5" x2="12" y2="19"></line>
+        <line x1="5" y1="12" x2="19" y2="12"></line>
+      </svg>
+      Create New Season
+    </button>
+  </div>
+</div>
+
+<!-- Notice / Alert Banner -->
+<div id="edition-page-alert" style="display: none; margin-bottom: 1.25rem;"></div>
+
+<!-- Active Edition Highlight Card -->
+{% if active_edition %}
+<div class="admin-card" style="margin-bottom: 1.5rem; border-left: 4px solid var(--success, #15803D); background: #FAFCFA;">
+  <div class="admin-card-header" style="background: transparent; border-bottom: 1px solid #E2E8F0;">
+    <div style="display: flex; align-items: center; gap: 0.65rem;">
+      <span class="badge badge-active" style="padding: 0.35rem 0.75rem; font-size: 0.8rem;">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3">
+          <polyline points="20 6 9 17 4 12"/>
+        </svg>
+        Current Active Competition Season
+      </span>
+      <span style="font-size: 0.85rem; color: #64748B;">Enforced Statewide</span>
+    </div>
+    <button type="button" class="btn btn-secondary btn-xs" onclick="openEditionDetailsModal({{ active_edition.id }})">
+      Inspect Active Season
+    </button>
+  </div>
+  <div class="admin-card-body" style="padding: 1.25rem 1.5rem;">
+    <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 1rem;">
+      <div>
+        <h3 style="margin: 0 0 0.35rem 0; font-size: 1.35rem; font-weight: 800; color: #0F172A;">
+          {{ active_edition.name }}
+          <span style="font-family: var(--font-mono, monospace); font-size: 0.95rem; font-weight: 600; color: var(--primary, #2563EB); margin-left: 0.5rem;">({{ active_edition.code }})</span>
+        </h3>
+        <p style="margin: 0; font-size: 0.85rem; color: #475569; max-width: 650px; line-height: 1.5;">
+          All incoming project registrations, student enrollments, event schedules, and live evaluations default to this academic competition season across Andhra Pradesh.
+        </p>
+      </div>
+      <div style="display: flex; gap: 1rem; align-items: center; background: #FFFFFF; padding: 0.75rem 1.25rem; border-radius: var(--radius-sm, 6px); border: 1px solid #E2E8F0;">
+        <div style="text-align: center;">
+          <div style="font-size: 0.7rem; font-weight: 700; color: #64748B; text-transform: uppercase;">Viewing Mode</div>
+          <div style="font-size: 0.85rem; font-weight: 700; color: #0F172A; margin-top: 0.15rem;">
+            {{ viewing_edition.name if viewing_edition else active_edition.name }}
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% else %}
+<div class="admin-notice-banner notice-warning" style="margin-bottom: 1.5rem;">
+  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+    <path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/>
+    <line x1="12" y1="9" x2="12" y2="13"/>
+    <line x1="12" y1="17" x2="12.01" y2="17"/>
+  </svg>
+  <div>
+    <strong>No Active Competition Season:</strong> There is currently no active academic edition. New student submissions and registration forms may be temporarily locked statewide. Activate a season below.
+  </div>
+</div>
+{% endif %}
+
+<!-- Competition Seasons Catalog -->
+<div class="admin-card">
+  <div class="admin-card-header">
+    <div style="display: flex; align-items: center; gap: 0.5rem;">
+      <h2 class="admin-card-title">All Competition Seasons</h2>
+      <span class="badge badge-neutral" style="font-size: 0.775rem;">{{ editions_count }} Registered</span>
+    </div>
+    <div style="font-size: 0.8rem; color: var(--text-muted, #64748B);">
+      Historical records are preserved immutably for audit and accreditation.
+    </div>
+  </div>
+
+  <div class="admin-card-body" style="padding: 0;">
+    {% if editions_catalog and editions_catalog|length > 0 %}
+    <div class="admin-table-container editions-table-wrap">
+      <table class="admin-data-table data-table" id="table-editions-catalog">
+        <thead>
+          <tr>
+            <th style="width: 120px;">Season Code</th>
+            <th style="min-width: 200px;">Competition Title</th>
+            <th style="width: 130px; text-align: center;">Lifecycle Status</th>
+            <th style="width: 170px;">Network Scope</th>
+            <th style="width: 170px;">Participation</th>
+            <th style="width: 120px;">Created Date</th>
+            <th style="width: 230px; text-align: right;">Administrative Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for ed in editions_catalog %}
+          <tr id="edition-row-{{ ed.id }}" class="{% if ed.is_active %}active-season-row{% endif %}">
+            <!-- Season Code -->
+            <td>
+              <span class="season-code-badge">
+                {{ ed.code }}
+              </span>
+            </td>
+
+            <!-- Competition Title -->
+            <td>
+              <div class="season-title-cell">
+                <div class="season-title-row">
+                  <span class="season-title-text">{{ ed.name }}</span>
+                  {% if ed.is_active %}
+                    <span class="season-live-tag">LIVE</span>
+                  {% endif %}
+                </div>
+                {% if ed.archived_at %}
+                  <div class="season-archived-hint">
+                    Archived on {{ ed.archived_at.strftime('%d %b %Y') if ed.archived_at else 'Archived' }}
+                  </div>
+                {% endif %}
+              </div>
+            </td>
+
+            <!-- Lifecycle Status Badge -->
+            <td style="text-align: center;">
+              <span class="badge {{ ed.status_badge_class }}">
+                {% if ed.is_active %}
+                  <span class="badge-pulse-dot"></span>
+                {% endif %}
+                {{ ed.status_label }}
+              </span>
+            </td>
+
+            <!-- Network Scope (Zones / Colleges) -->
+            <td>
+              <div class="table-stat-pills">
+                <span class="table-mini-stat" title="Administrative Zones">
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+                  <span>Zones: <strong>{{ ed.zones_count }}</strong></span>
+                </span>
+                <span class="table-mini-stat" title="Participating Institutions">
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 21h18M3 10h18M5 6l7-3 7 3M4 10v11M20 10v11M8 14v4M12 14v4M16 14v4"/></svg>
+                  <span>Colleges: <strong>{{ ed.institutions_count }}</strong></span>
+                </span>
+              </div>
+            </td>
+
+            <!-- Participation (Projects / Events) -->
+            <td>
+              <div class="table-stat-pills">
+                <span class="table-mini-stat" title="Registered Projects">
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+                  <span>Projects: <strong>{{ ed.projects_count }}</strong></span>
+                </span>
+                <span class="table-mini-stat" title="Scheduled Events">
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                  <span>Events: <strong>{{ ed.events_count }}</strong></span>
+                </span>
+              </div>
+            </td>
+
+            <!-- Created Date -->
+            <td>
+              <span style="font-size: 0.8rem; color: #64748B; white-space: nowrap;">
+                {{ ed.created_at.strftime('%d %b %Y') if ed.created_at else 'N/A' }}
+              </span>
+            </td>
+
+            <!-- Administrative Actions (Details, Edit, More Actions Dropdown) -->
+            <td style="text-align: right;">
+              <div class="edition-actions-cell">
+                <!-- Details Button -->
+                <button type="button" class="btn-action-icon" title="View season overview & statistics" onclick="openEditionDetailsModal({{ ed.id }})">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="12" cy="12" r="10"></circle>
+                    <line x1="12" y1="16" x2="12" y2="12"></line>
+                    <line x1="12" y1="8" x2="12.01" y2="8"></line>
+                  </svg>
+                  <span>Details</span>
+                </button>
+
+                <!-- Edit Button (Only if unarchived) -->
+                {% if not ed.archived_at %}
+                <button type="button" class="btn-action-icon btn-action-primary" title="Edit season metadata" onclick="openEditEditionModal({{ ed.id }}, '{{ ed.code }}', '{{ ed.name }}', {{ 'true' if ed.is_active else 'false' }})">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M12 20h9"></path>
+                    <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path>
+                  </svg>
+                  <span>Edit</span>
+                </button>
+                {% endif %}
+
+                <!-- Actions Dropdown -->
+                <div class="action-dropdown-wrap">
+                  <button type="button" class="btn-action-icon btn-action-more" id="btn-dropdown-{{ ed.id }}" onclick="toggleActionDropdown({{ ed.id }}, event)" aria-expanded="false" title="More operations">
+                    <span>Actions</span>
+                    <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                  </button>
+                  <div class="action-dropdown-menu" id="dropdown-menu-{{ ed.id }}">
+                    <div class="dropdown-header">Season Lifecycle</div>
+                    
+                    {% if not ed.is_active and not ed.archived_at %}
+                    <button type="button" class="dropdown-item text-success" onclick="closeAllDropdowns(); confirmActivateEdition({{ ed.id }}, '{{ ed.name }}', '{{ ed.code }}')">
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#16A34A" stroke-width="2.2"><polyline points="20 6 9 17 4 12"/></svg>
+                      <span>Activate Season</span>
+                    </button>
+                    {% endif %}
+
+                    {% if ed.is_active and not ed.archived_at %}
+                    <button type="button" class="dropdown-item text-warning" onclick="closeAllDropdowns(); confirmDeactivateEdition({{ ed.id }}, '{{ ed.name }}', '{{ ed.code }}')">
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#D97706" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+                      <span>Deactivate Season</span>
+                    </button>
+                    {% endif %}
+
+                    {% if not ed.archived_at %}
+                    <button type="button" class="dropdown-item" onclick="closeAllDropdowns(); confirmFreezeEdition({{ ed.id }}, '{{ ed.name }}', '{{ ed.code }}')">
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#475569" stroke-width="2"><path d="M12 2v20M2 12h20M4.93 4.93l14.14 14.14M4.93 19.07 19.07 4.93"/></svg>
+                      <span>Freeze Registrations</span>
+                    </button>
+                    {% endif %}
+
+                    <div class="dropdown-divider"></div>
+                    <div class="dropdown-header">Audit &amp; Archival</div>
+
+                    <button type="button" class="dropdown-item" onclick="closeAllDropdowns(); openEditionHistoryModal({{ ed.id }}, '{{ ed.name }}')">
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#2563EB" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                      <span>View Audit Trail</span>
+                    </button>
+
+                    {% if not ed.archived_at %}
+                    <button type="button" class="dropdown-item text-danger" onclick="closeAllDropdowns(); confirmArchiveEdition({{ ed.id }}, '{{ ed.name }}', '{{ ed.code }}')">
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#DC2626" stroke-width="2"><polyline points="21 8 21 21 3 21 3 8"></polyline><rect x="1" y="3" width="22" height="5"></rect><line x1="10" y1="12" x2="14" y2="12"></line></svg>
+                      <span>Archive Season</span>
+                    </button>
+                    {% endif %}
+                  </div>
+                </div>
+              </div>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="admin-empty-state" style="margin: 2rem;">
+      <svg class="admin-empty-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+        <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1-2.5-2.5Z"/>
+        <path d="M6 6h10M6 10h10"/>
+      </svg>
+      <h3 class="admin-empty-title">No Competition Seasons Found</h3>
+      <p class="admin-empty-desc">No academic seasons have been created yet. Click "Create New Season" above to initialize the first competition cycle.</p>
+      <button type="button" class="btn btn-primary btn-sm" onclick="openCreateEditionModal()" style="margin-top: 0.5rem;">
+        + Create First Season
+      </button>
+    </div>
+    {% endif %}
+  </div>
+</div>
+
+<!-- Modal Dialogs Include -->
+{% include "administration/super_admin/modals/edition_create.html" %}
+{% include "administration/super_admin/modals/edition_edit.html" %}
+{% include "administration/super_admin/modals/edition_confirm.html" %}
+{% include "administration/super_admin/modals/edition_details.html" %}
+{% include "administration/super_admin/modals/edition_history.html" %}
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="/static/js/administration/super_admin/editions.js"></script>
+{% endblock %}

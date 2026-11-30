@@ -1,0 +1,1006 @@
+{% extends "administration/shared/layout.html" %}
+
+{% block title %}Governance &amp; Approvals &bull; Super Admin &bull; Poly Techfest 2026–27{% endblock %}
+
+{% block extra_head %}
+<style>
+  /* Scoped Governance & Approvals Styles */
+  .gov-kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 1.25rem;
+    margin-bottom: 1.75rem;
+  }
+
+  .gov-stat-card {
+    background: #FFFFFF;
+    border: 1px solid var(--border-subtle, #E2E8F0);
+    border-radius: var(--radius-md, 10px);
+    padding: 1.25rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+  }
+  .gov-stat-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.08);
+  }
+
+  /* Responsive Grid for Overrides */
+  .gov-override-grid {
+    display: grid;
+    grid-template-columns: minmax(320px, 420px) 1fr;
+    gap: 1.5rem;
+    align-items: start;
+  }
+  @media (max-width: 992px) {
+    .gov-override-grid {
+      grid-template-columns: 1fr;
+    }
+    .gov-nav-tabs {
+      flex-wrap: wrap;
+    }
+  }
+  @media (max-width: 600px) {
+    .gov-kpi-grid {
+      grid-template-columns: repeat(2, 1fr);
+      gap: 0.75rem;
+    }
+    .gov-stat-card {
+      padding: 1rem;
+    }
+    .gov-stat-value {
+      font-size: 1.5rem;
+    }
+  }
+
+  .gov-stat-value {
+    font-size: 1.85rem;
+    font-weight: 800;
+    color: var(--text-main, #0F172A);
+    font-family: var(--font-display, 'Plus Jakarta Sans', sans-serif);
+    margin: 0.5rem 0 0.25rem 0;
+    line-height: 1.2;
+  }
+
+  .gov-stat-subtext {
+    font-size: 0.8rem;
+    color: var(--text-muted, #64748B);
+  }
+
+  /* Policy Alert Banner */
+  .gov-policy-banner {
+    background: #EFF6FF;
+    border: 1px solid #BFDBFE;
+    border-left: 4px solid #2563EB;
+    border-radius: var(--radius-md, 8px);
+    padding: 1.15rem 1.35rem;
+    margin-bottom: 1.75rem;
+    display: flex;
+    align-items: flex-start;
+    gap: 1rem;
+  }
+  .gov-policy-banner-icon {
+    color: #2563EB;
+    flex-shrink: 0;
+    margin-top: 0.15rem;
+  }
+  .gov-policy-banner-title {
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: #1E3A8A;
+    margin-bottom: 0.25rem;
+  }
+  .gov-policy-banner-desc {
+    font-size: 0.85rem;
+    color: #1E40AF;
+    line-height: 1.5;
+  }
+
+  /* Section Tabs */
+  .gov-nav-tabs {
+    display: flex;
+    gap: 0.5rem;
+    border-bottom: 2px solid var(--border-subtle, #E2E8F0);
+    margin-bottom: 1.5rem;
+  }
+  .gov-tab-btn {
+    padding: 0.75rem 1.25rem;
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--text-muted, #64748B);
+    border: none;
+    background: transparent;
+    border-bottom: 2px solid transparent;
+    margin-bottom: -2px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    transition: all 0.2s ease;
+  }
+  .gov-tab-btn:hover {
+    color: var(--primary, #2563EB);
+  }
+  .gov-tab-btn.active {
+    color: var(--primary, #2563EB);
+    border-bottom-color: var(--primary, #2563EB);
+    font-weight: 700;
+  }
+  .gov-tab-badge {
+    padding: 0.15rem 0.5rem;
+    border-radius: 999px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    background: #E2E8F0;
+    color: #475569;
+  }
+  .gov-tab-btn.active .gov-tab-badge {
+    background: #DBEAFE;
+    color: #1D4ED8;
+  }
+
+  /* Card Layouts */
+  .gov-card {
+    background: #FFFFFF;
+    border: 1px solid var(--border-subtle, #E2E8F0);
+    border-radius: var(--radius-md, 10px);
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+    margin-bottom: 1.75rem;
+    overflow: hidden;
+  }
+  .gov-card-header {
+    padding: 1.15rem 1.35rem;
+    border-bottom: 1px solid var(--border-subtle, #E2E8F0);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: #FAFAFA;
+  }
+  .gov-card-title {
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--text-main, #0F172A);
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin: 0;
+  }
+  .gov-card-body {
+    padding: 1.35rem;
+  }
+
+  /* Score Comparison Pill */
+  .score-compare-box {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    background: #F8FAFC;
+    border: 1px solid #E2E8F0;
+    padding: 0.35rem 0.65rem;
+    border-radius: 6px;
+    font-family: var(--font-mono, monospace);
+    font-size: 0.85rem;
+  }
+  .score-old {
+    color: #64748B;
+    text-decoration: line-through;
+  }
+  .score-arrow {
+    color: #94A3B8;
+  }
+  .score-new {
+    font-weight: 700;
+    color: #0F172A;
+  }
+  .score-diff-pos {
+    color: #16A34A;
+    font-weight: 700;
+    font-size: 0.8rem;
+  }
+  .score-diff-neg {
+    color: #DC2626;
+    font-weight: 700;
+    font-size: 0.8rem;
+  }
+
+  /* Table styling */
+  .gov-table-wrapper {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  .gov-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.875rem;
+  }
+  .gov-table th {
+    text-align: left;
+    padding: 0.75rem 1rem;
+    background: #F8FAFC;
+    color: #475569;
+    font-weight: 600;
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    border-bottom: 1px solid #E2E8F0;
+  }
+  .gov-table td {
+    padding: 0.9rem 1rem;
+    border-bottom: 1px solid #F1F5F9;
+    color: #1E293B;
+    vertical-align: middle;
+  }
+  .gov-table tbody tr:hover {
+    background: #F8FAFC;
+  }
+
+  /* Empty State */
+  .gov-empty-state {
+    padding: 3rem 1.5rem;
+    text-align: center;
+    color: #64748B;
+  }
+  .gov-empty-icon {
+    width: 48px;
+    height: 48px;
+    margin: 0 auto 1rem auto;
+    color: #94A3B8;
+  }
+
+  /* Form Elements */
+  .gov-form-group {
+    margin-bottom: 1.25rem;
+  }
+  .gov-form-label {
+    display: block;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: #334155;
+    margin-bottom: 0.4rem;
+  }
+  .gov-form-control {
+    width: 100%;
+    padding: 0.65rem 0.85rem;
+    font-size: 0.9rem;
+    border: 1px solid #CBD5E1;
+    border-radius: 6px;
+    background: #FFFFFF;
+    color: #0F172A;
+    box-sizing: border-box;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  }
+  .gov-form-control:focus {
+    outline: none;
+    border-color: #2563EB;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+  }
+  .gov-char-count {
+    font-size: 0.75rem;
+    color: #64748B;
+    text-align: right;
+    margin-top: 0.25rem;
+  }
+
+  /* Action Buttons */
+  .btn-gov-approve {
+    background: #16A34A;
+    color: #FFFFFF;
+    border: 1px solid #15803D;
+    padding: 0.35rem 0.75rem;
+    border-radius: 6px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    transition: background 0.15s ease;
+  }
+  .btn-gov-approve:hover:not(:disabled) {
+    background: #15803D;
+  }
+  .btn-gov-reject {
+    background: #FFFFFF;
+    color: #DC2626;
+    border: 1px solid #FCA5A5;
+    padding: 0.35rem 0.75rem;
+    border-radius: 6px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    transition: all 0.15s ease;
+  }
+  .btn-gov-reject:hover:not(:disabled) {
+    background: #FEF2F2;
+    border-color: #DC2626;
+  }
+  .btn-gov-disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  /* Danger Card */
+  .gov-danger-alert {
+    background: #FEF2F2;
+    border: 1px solid #FECACA;
+    border-left: 4px solid #DC2626;
+    border-radius: 6px;
+    padding: 0.9rem 1.1rem;
+    margin-bottom: 1.25rem;
+    display: flex;
+    align-items: flex-start;
+    gap: 0.75rem;
+  }
+  .gov-danger-icon {
+    color: #DC2626;
+    flex-shrink: 0;
+    margin-top: 0.1rem;
+  }
+  .gov-danger-text {
+    font-size: 0.825rem;
+    color: #991B1B;
+    line-height: 1.45;
+  }
+
+  /* Modal Styles */
+  .gov-modal-backdrop {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(15, 23, 42, 0.6);
+    backdrop-filter: blur(2px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+    padding: 1rem;
+  }
+  .gov-modal-backdrop.open {
+    display: flex;
+  }
+  .gov-modal-container {
+    background: #FFFFFF;
+    border-radius: 10px;
+    max-width: 580px;
+    width: 100%;
+    box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+    border: 1px solid #E2E8F0;
+    overflow: hidden;
+    animation: govModalFadeIn 0.2s ease-out;
+  }
+  @keyframes govModalFadeIn {
+    from { opacity: 0; transform: scale(0.97); }
+    to { opacity: 1; transform: scale(1); }
+  }
+  .gov-modal-header {
+    padding: 1.15rem 1.5rem;
+    border-bottom: 1px solid #E2E8F0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .gov-modal-title {
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: #0F172A;
+    margin: 0;
+  }
+  .gov-modal-close {
+    background: transparent;
+    border: none;
+    color: #94A3B8;
+    cursor: pointer;
+    font-size: 1.25rem;
+    line-height: 1;
+    padding: 0.25rem;
+  }
+  .gov-modal-close:hover {
+    color: #0F172A;
+  }
+  .gov-modal-body {
+    padding: 1.5rem;
+    font-size: 0.9rem;
+    color: #334155;
+  }
+  .gov-modal-footer {
+    padding: 1rem 1.5rem;
+    border-top: 1px solid #E2E8F0;
+    background: #F8FAFC;
+    display: flex;
+    justify-content: flex-end;
+    gap: 0.75rem;
+  }
+
+  /* Toast Notification */
+  .gov-toast {
+    position: fixed;
+    bottom: 2rem;
+    right: 2rem;
+    background: #0F172A;
+    color: #FFFFFF;
+    padding: 0.85rem 1.25rem;
+    border-radius: 8px;
+    box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+    font-size: 0.875rem;
+    display: none;
+    align-items: center;
+    gap: 0.75rem;
+    z-index: 1100;
+    animation: govToastSlide 0.25s ease-out;
+  }
+  .gov-toast.show {
+    display: flex;
+  }
+  .gov-toast.success {
+    background: #065F46;
+    border-left: 4px solid #10B981;
+  }
+  .gov-toast.error {
+    background: #991B1B;
+    border-left: 4px solid #EF4444;
+  }
+  @keyframes govToastSlide {
+    from { transform: translateY(100%); opacity: 0; }
+    to { transform: translateY(0); opacity: 1; }
+  }
+</style>
+{% endblock %}
+
+{% block admin_content %}
+<!-- Page Header -->
+<div class="admin-page-header">
+  <div class="admin-page-title-wrap">
+    <div class="admin-breadcrumb">
+      <a href="/admin/dashboard">Super Admin</a>
+      <span class="breadcrumb-separator">/</span>
+      <span class="breadcrumb-current">Governance &amp; Approvals</span>
+    </div>
+    <h1 class="admin-page-title">Governance &amp; Approvals Desk</h1>
+    <p class="admin-page-subtitle">DEC-017 two-person integrity score correction review desk and audited emergency project state override console.</p>
+  </div>
+</div>
+
+<!-- 1. KPI Metrics Grid -->
+<div class="gov-kpi-grid">
+  <div class="gov-stat-card">
+    <div class="gov-stat-label">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+      Pending Approvals
+    </div>
+    <div class="gov-stat-value" id="kpi-pending-count">{{ pending_count }}</div>
+    <div class="gov-stat-subtext">Awaiting two-person review</div>
+  </div>
+
+  <div class="gov-stat-card">
+    <div class="gov-stat-label">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>
+      Approved Corrections
+    </div>
+    <div class="gov-stat-value" id="kpi-approved-count">{{ approved_count }}</div>
+    <div class="gov-stat-subtext">Authorized score elevations</div>
+  </div>
+
+  <div class="gov-stat-card">
+    <div class="gov-stat-label">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"></circle><line x1="15" y1="9" x2="9" y2="15"></line><line x1="9" y1="9" x2="15" y2="15"></line></svg>
+      Rejected Corrections
+    </div>
+    <div class="gov-stat-value" id="kpi-rejected-count">{{ rejected_count }}</div>
+    <div class="gov-stat-subtext">Disallowed requests</div>
+  </div>
+
+  <div class="gov-stat-card">
+    <div class="gov-stat-label">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="7.86 2 16.14 2 22 7.86 22 16.14 16.14 22 7.86 22 2 16.14 2 7.86 7.86 2"></polygon><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
+      Emergency Overrides
+    </div>
+    <div class="gov-stat-value" id="kpi-emergency-count">{{ emergency_count }}</div>
+    <div class="gov-stat-subtext">Audited state transitions</div>
+  </div>
+</div>
+
+<!-- 2. DEC-017 Policy Banner -->
+<div class="gov-policy-banner">
+  <div class="gov-policy-banner-icon">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
+  </div>
+  <div>
+    <div class="gov-policy-banner-title">DEC-017 Two-Person Integrity Governance Invariant</div>
+    <div class="gov-policy-banner-desc">
+      Under Section 10 of the State Governance Charter, score corrections requested by Admins, Juries, or State Directors require independent secondary review by Super Admin or State Director. <strong>Self-approval is strictly forbidden and cryptographically blocked.</strong> Emergency state interventions require mandatory justification and produce immutable audit events.
+    </div>
+  </div>
+</div>
+
+<!-- 3. Navigation Tabs -->
+<div class="gov-nav-tabs">
+  <button type="button" class="gov-tab-btn active" id="tab-btn-corrections" data-target="section-corrections">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line></svg>
+    DEC-017 Score Corrections
+    <span class="gov-tab-badge" id="badge-pending-count">{{ pending_count }}</span>
+  </button>
+  <button type="button" class="gov-tab-btn" id="tab-btn-overrides" data-target="section-overrides">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="7.86 2 16.14 2 22 7.86 22 16.14 16.14 22 7.86 22 2 16.14 2 7.86 7.86 2"></polygon><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
+    Emergency System Overrides
+    <span class="gov-tab-badge">{{ emergency_count }}</span>
+  </button>
+</div>
+
+<!-- ======================================================================
+     SECTION 1: DEC-017 SCORE CORRECTION GOVERNANCE DESK
+     ====================================================================== -->
+<div class="gov-tab-content" id="section-corrections">
+
+  <!-- A. Pending Correction Requests Queue -->
+  <div class="gov-card">
+    <div class="gov-card-header">
+      <h2 class="gov-card-title">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+        Pending Score Correction Requests
+      </h2>
+      <span class="badge badge-warning" id="pending-queue-badge">{{ pending_count }} Pending</span>
+    </div>
+    <div class="gov-card-body" style="padding: 0;">
+      <div class="gov-table-wrapper">
+        <table class="gov-table" id="pending-requests-table">
+          <thead>
+            <tr>
+              <th style="width: 70px;">Req ID</th>
+              <th>Project &amp; Team</th>
+              <th>Evaluation Criterion</th>
+              <th>Score Comparison</th>
+              <th>Requester Justification</th>
+              <th>Submitted By</th>
+              <th style="width: 170px; text-align: right;">Action</th>
+            </tr>
+          </thead>
+          <tbody id="pending-requests-tbody">
+            {% if pending_requests %}
+              {% for req in pending_requests %}
+                <tr id="req-row-{{ req.id }}" data-req-id="{{ req.id }}" data-project="{{ req.project_title }}" data-criterion="{{ req.criterion_name }}" data-old="{{ req.old_score }}" data-new="{{ req.new_score }}" data-diff="{{ req.diff_str }}" data-reason="{{ req.reason }}" data-is-own="{{ 'true' if req.is_own_request else 'false' }}">
+                  <td>
+                    <span class="badge badge-neutral" style="font-family: monospace;">#{{ req.id }}</span>
+                  </td>
+                  <td>
+                    <div style="font-weight: 600; color: #0F172A;">{{ req.project_title }}</div>
+                    {% if req.permanent_project_id %}
+                      <div style="font-size: 0.75rem; color: #64748B;">ID: {{ req.permanent_project_id }}</div>
+                    {% endif %}
+                  </td>
+                  <td>
+                    <div style="font-weight: 500;">{{ req.criterion_name }}</div>
+                    <div style="font-size: 0.75rem; color: #64748B;">Max: {{ req.max_score }} pts</div>
+                  </td>
+                  <td>
+                    <div class="score-compare-box">
+                      <span class="score-old">{{ "%.2f"|format(req.old_score) }}</span>
+                      <span class="score-arrow">&rarr;</span>
+                      <span class="score-new">{{ "%.2f"|format(req.new_score) }}</span>
+                      {% if req.diff > 0 %}
+                        <span class="score-diff-pos">({{ req.diff_str }})</span>
+                      {% else %}
+                        <span class="score-diff-neg">({{ req.diff_str }})</span>
+                      {% endif %}
+                    </div>
+                  </td>
+                  <td>
+                    <div style="font-size: 0.85rem; color: #334155; max-width: 280px; word-break: break-word;">
+                      &ldquo;{{ req.reason }}&rdquo;
+                    </div>
+                  </td>
+                  <td>
+                    <div style="font-weight: 600; font-size: 0.85rem;">{{ req.requester_name }}</div>
+                    <div style="font-size: 0.75rem; color: #64748B;">
+                      <span class="badge badge-info" style="font-size: 0.7rem; padding: 0.1rem 0.4rem;">{{ req.requester_role }}</span>
+                      {{ req.created_at }}
+                    </div>
+                  </td>
+                  <td style="text-align: right; white-space: nowrap;">
+                    {% if req.is_own_request %}
+                      <span class="badge badge-warning" title="DEC-017 requires an independent secondary reviewer to authorize this request.">
+                        Self-Requested
+                      </span>
+                    {% else %}
+                      <button type="button" class="btn-gov-approve btn-approve-action" data-req-id="{{ req.id }}" title="Authorize score correction under DEC-017">
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                        Approve
+                      </button>
+                      <button type="button" class="btn-gov-reject btn-reject-action" data-req-id="{{ req.id }}" title="Reject score correction request">
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+                        Reject
+                      </button>
+                    {% endif %}
+                  </td>
+                </tr>
+              {% endfor %}
+            {% else %}
+              <tr id="pending-empty-row">
+                <td colspan="7">
+                  <div class="gov-empty-state">
+                    <svg class="gov-empty-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+                    <div style="font-weight: 600; color: #0F172A; margin-bottom: 0.25rem;">No Pending Correction Requests</div>
+                    <div style="font-size: 0.85rem;">All score correction submissions have been processed and resolved.</div>
+                  </div>
+                </td>
+              </tr>
+            {% endif %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- B. Resolved Score Corrections History -->
+  <div class="gov-card">
+    <div class="gov-card-header">
+      <h2 class="gov-card-title">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 8v4l3 3"></path><circle cx="12" cy="12" r="10"></circle></svg>
+        Resolved Corrections History
+      </h2>
+      <span class="badge badge-neutral">{{ resolved_requests|length }} Records</span>
+    </div>
+    <div class="gov-card-body" style="padding: 0;">
+      <div class="gov-table-wrapper">
+        <table class="gov-table" id="resolved-history-table">
+          <thead>
+            <tr>
+              <th style="width: 70px;">Req ID</th>
+              <th>Resolved At (IST)</th>
+              <th>Project &amp; Criterion</th>
+              <th>Score Shift</th>
+              <th>Decision</th>
+              <th>Requester</th>
+              <th>Reviewer Authority</th>
+              <th>Rationale / Remarks</th>
+            </tr>
+          </thead>
+          <tbody id="resolved-history-tbody">
+            {% if resolved_requests %}
+              {% for res in resolved_requests %}
+                <tr>
+                  <td><span class="badge badge-neutral" style="font-family: monospace;">#{{ res.id }}</span></td>
+                  <td style="font-size: 0.8rem; color: #64748B; white-space: nowrap;">{{ res.resolved_at }}</td>
+                  <td>
+                    <div style="font-weight: 600; color: #0F172A;">{{ res.project_title }}</div>
+                    <div style="font-size: 0.75rem; color: #64748B;">{{ res.criterion_name }}</div>
+                  </td>
+                  <td>
+                    <div class="score-compare-box">
+                      <span class="score-old">{{ "%.2f"|format(res.old_score) }}</span>
+                      <span class="score-arrow">&rarr;</span>
+                      <span class="score-new">{{ "%.2f"|format(res.new_score) }}</span>
+                    </div>
+                  </td>
+                  <td>
+                    {% if res.status == "APPROVED" %}
+                      <span class="badge badge-success">Approved</span>
+                    {% elif res.status == "REJECTED" %}
+                      <span class="badge badge-danger">Rejected</span>
+                    {% else %}
+                      <span class="badge badge-neutral">{{ res.status }}</span>
+                    {% endif %}
+                  </td>
+                  <td>
+                    <div style="font-weight: 500;">{{ res.requester_name }}</div>
+                    <div style="font-size: 0.75rem; color: #64748B;">{{ res.requester_role }}</div>
+                  </td>
+                  <td>
+                    <div style="font-weight: 500;">{{ res.reviewer_name }}</div>
+                    <div style="font-size: 0.75rem; color: #64748B;">{{ res.reviewer_role }}</div>
+                  </td>
+                  <td>
+                    {% if res.rejection_reason %}
+                      <div style="font-size: 0.8rem; color: #DC2626;"><strong>Rejection:</strong> {{ res.rejection_reason }}</div>
+                    {% else %}
+                      <div style="font-size: 0.8rem; color: #475569;">{{ res.reason }}</div>
+                    {% endif %}
+                  </td>
+                </tr>
+              {% endfor %}
+            {% else %}
+              <tr>
+                <td colspan="8">
+                  <div class="gov-empty-state">
+                    <div style="font-size: 0.85rem; color: #64748B;">No resolved score correction history available.</div>
+                  </div>
+                </td>
+              </tr>
+            {% endif %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- ======================================================================
+     SECTION 2: EMERGENCY SYSTEM OVERRIDE DESK
+     ====================================================================== -->
+<div class="gov-tab-content" id="section-overrides" style="display: none;">
+
+  <!-- Form and History Grid -->
+  <div class="gov-override-grid">
+
+    <!-- Left: Emergency State Override Form -->
+    <div class="gov-card">
+      <div class="gov-card-header" style="background: #FEF2F2; border-bottom: 1px solid #FECACA;">
+        <h2 class="gov-card-title" style="color: #991B1B;">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="7.86 2 16.14 2 22 7.86 22 16.14 16.14 22 7.86 22 2 16.14 2 7.86 7.86 2"></polygon><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
+          Emergency State Override Console
+        </h2>
+      </div>
+      <div class="gov-card-body">
+        <div class="gov-danger-alert">
+          <div class="gov-danger-icon">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
+          </div>
+          <div class="gov-danger-text">
+            <strong>Apex Super Admin Privilege:</strong> Forcibly transitions project lifecycle state during technical deadlocks or administrative emergencies. Every intervention permanently emits an immutable <code>EMERGENCY_STATE_OVERRIDE</code> audit log.
+          </div>
+        </div>
+
+        <form id="emergency-override-form">
+          <!-- Project Selection -->
+          <div class="gov-form-group">
+            <label class="gov-form-label" for="override-project-select">Target Project <span style="color: #DC2626;">*</span></label>
+            <select class="gov-form-control" id="override-project-select" required>
+              <option value="">-- Select Project --</option>
+              {% for p in projects %}
+                <option value="{{ p.id }}" data-status="{{ p.status }}" data-title="{{ p.title }}" data-perm-id="{{ p.permanent_project_id or '' }}">
+                  #{{ p.id }} - {{ p.title }}
+                </option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <!-- Current State Display -->
+          <div class="gov-form-group">
+            <label class="gov-form-label">Current Project State</label>
+            <div id="current-status-badge" style="padding: 0.5rem 0.75rem; background: #F1F5F9; border-radius: 6px; font-weight: 600; font-size: 0.85rem; color: #475569;">
+              No project selected
+            </div>
+          </div>
+
+          <!-- Target Status Selection -->
+          <div class="gov-form-group">
+            <label class="gov-form-label" for="override-target-status">Target Lifecycle Status <span style="color: #DC2626;">*</span></label>
+            <select class="gov-form-control" id="override-target-status" required>
+              <option value="">-- Select Target Status --</option>
+              {% for status_val in valid_statuses %}
+                <option value="{{ status_val }}">{{ status_val }}</option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <!-- Mandatory Justification -->
+          <div class="gov-form-group">
+            <label class="gov-form-label" for="override-justification">Mandatory Justification (min 10 chars) <span style="color: #DC2626;">*</span></label>
+            <textarea class="gov-form-control" id="override-justification" rows="4" minlength="10" required placeholder="Specify administrative reason, fault ticket, or technical emergency justification for this state override..."></textarea>
+            <div class="gov-char-count">
+              <span id="char-counter">0</span> / 10 minimum characters
+            </div>
+          </div>
+
+          <div style="margin-top: 1.5rem;">
+            <button type="submit" class="btn btn-danger" id="btn-submit-override" style="width: 100%; display: flex; align-items: center; justify-content: center; gap: 0.5rem;">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="7.86 2 16.14 2 22 7.86 22 16.14 16.14 22 7.86 22 2 16.14 2 7.86 7.86 2"></polygon><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
+              Initiate Emergency Override
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Right: Emergency Intervention History Table -->
+    <div class="gov-card">
+      <div class="gov-card-header">
+        <h2 class="gov-card-title">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line></svg>
+          Emergency Intervention History (Audit Logs)
+        </h2>
+        <span class="badge badge-neutral" id="emergency-history-count">{{ emergency_overrides|length }} Audited Overrides</span>
+      </div>
+      <div class="gov-card-body" style="padding: 0;">
+        <div class="gov-table-wrapper">
+          <table class="gov-table" id="emergency-history-table">
+            <thead>
+              <tr>
+                <th>Timestamp (IST)</th>
+                <th>Project Target</th>
+                <th>State Transition</th>
+                <th>Super Admin Authority</th>
+                <th>Mandatory Justification</th>
+                <th>Client IP</th>
+              </tr>
+            </thead>
+            <tbody id="emergency-history-tbody">
+              {% if emergency_overrides %}
+                {% for log in emergency_overrides %}
+                  <tr>
+                    <td style="font-size: 0.8rem; color: #64748B; white-space: nowrap;">{{ log.timestamp }}</td>
+                    <td>
+                      <div style="font-weight: 600; color: #0F172A;">{{ log.project_title }}</div>
+                      <div style="font-size: 0.75rem; color: #64748B;">ID: #{{ log.project_id }}</div>
+                    </td>
+                    <td>
+                      <div style="display: inline-flex; align-items: center; gap: 0.35rem; font-size: 0.8rem;">
+                        <span class="badge badge-neutral">{{ log.old_status }}</span>
+                        <span style="color: #94A3B8;">&rarr;</span>
+                        <span class="badge badge-danger">{{ log.new_status }}</span>
+                      </div>
+                    </td>
+                    <td>
+                      <div style="font-weight: 600; font-size: 0.85rem;">{{ log.actor_name }}</div>
+                      <div style="font-size: 0.75rem; color: #64748B;">{{ log.actor_email }}</div>
+                    </td>
+                    <td>
+                      <div style="font-size: 0.825rem; color: #334155; max-width: 250px; word-break: break-word;">
+                        &ldquo;{{ log.justification }}&rdquo;
+                      </div>
+                    </td>
+                    <td style="font-family: monospace; font-size: 0.75rem; color: #64748B;">{{ log.ip_address }}</td>
+                  </tr>
+                {% endfor %}
+              {% else %}
+                <tr id="emergency-empty-row">
+                  <td colspan="6">
+                    <div class="gov-empty-state">
+                      <div style="font-size: 0.85rem; color: #64748B;">No emergency project state overrides have been recorded.</div>
+                    </div>
+                  </td>
+                </tr>
+              {% endif %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+</div>
+
+<!-- ======================================================================
+     MODALS
+     ====================================================================== -->
+
+<!-- 1. Approval Confirmation Modal -->
+<div class="gov-modal-backdrop" id="modal-approve">
+  <div class="gov-modal-container">
+    <div class="gov-modal-header">
+      <h3 class="gov-modal-title">Confirm DEC-017 Score Correction Approval</h3>
+      <button type="button" class="gov-modal-close" data-dismiss="modal">&times;</button>
+    </div>
+    <div class="gov-modal-body">
+      <p style="margin-top: 0; color: #475569;">
+        You are about to authorize the following score modification under DEC-017. This change will recalculate the jury score and log an immutable audit event.
+      </p>
+
+      <div style="background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 8px; padding: 1rem; margin-bottom: 1rem;">
+        <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;">
+          <span style="color: #64748B; font-size: 0.8rem;">Request ID:</span>
+          <span style="font-weight: 600;" id="modal-appr-req-id">#--</span>
+        </div>
+        <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;">
+          <span style="color: #64748B; font-size: 0.8rem;">Project:</span>
+          <span style="font-weight: 600;" id="modal-appr-project">--</span>
+        </div>
+        <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;">
+          <span style="color: #64748B; font-size: 0.8rem;">Criterion:</span>
+          <span style="font-weight: 600;" id="modal-appr-criterion">--</span>
+        </div>
+        <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;">
+          <span style="color: #64748B; font-size: 0.8rem;">Score Adjustment:</span>
+          <span id="modal-appr-score-shift">--</span>
+        </div>
+        <div style="margin-top: 0.75rem; border-top: 1px solid #E2E8F0; padding-top: 0.75rem;">
+          <div style="color: #64748B; font-size: 0.8rem; margin-bottom: 0.25rem;">Requester Justification:</div>
+          <div style="font-style: italic; color: #0F172A; font-size: 0.85rem;" id="modal-appr-reason">&ldquo;--&rdquo;</div>
+        </div>
+      </div>
+
+      <div class="gov-policy-banner" style="margin-bottom: 0; padding: 0.75rem 1rem;">
+        <div style="font-size: 0.8rem; color: #1E40AF;">
+          <strong>Two-Person Separation Check:</strong> By confirming, you verify that you are not the original requester of this correction.
+        </div>
+      </div>
+    </div>
+    <div class="gov-modal-footer">
+      <button type="button" class="btn btn-outline-secondary" data-dismiss="modal">Cancel</button>
+      <button type="button" class="btn btn-success" id="btn-confirm-approve">Confirm &amp; Authorize</button>
+    </div>
+  </div>
+</div>
+
+<!-- 2. Rejection Modal -->
+<div class="gov-modal-backdrop" id="modal-reject">
+  <div class="gov-modal-container">
+    <div class="gov-modal-header">
+      <h3 class="gov-modal-title">Reject Score Correction Request</h3>
+      <button type="button" class="gov-modal-close" data-dismiss="modal">&times;</button>
+    </div>
+    <div class="gov-modal-body">
+      <p style="margin-top: 0; color: #475569;">
+        Please provide a specific rejection rationale. The requester and administrative team will receive this explanation.
+      </p>
+
+      <div style="background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 8px; padding: 0.85rem 1rem; margin-bottom: 1.25rem;">
+        <div style="font-weight: 600; color: #0F172A;" id="modal-rej-project">--</div>
+        <div style="font-size: 0.8rem; color: #64748B;" id="modal-rej-criterion">--</div>
+      </div>
+
+      <div class="gov-form-group" style="margin-bottom: 0;">
+        <label class="gov-form-label" for="modal-rej-reason">Mandatory Rejection Reason <span style="color: #DC2626;">*</span></label>
+        <textarea class="gov-form-control" id="modal-rej-reason" rows="3" required placeholder="State the reason for rejecting this score correction..."></textarea>
+        <div id="modal-rej-error" style="color: #DC2626; font-size: 0.75rem; margin-top: 0.25rem; display: none;">Rejection reason is required.</div>
+      </div>
+    </div>
+    <div class="gov-modal-footer">
+      <button type="button" class="btn btn-outline-secondary" data-dismiss="modal">Cancel</button>
+      <button type="button" class="btn btn-danger" id="btn-confirm-reject">Confirm Rejection</button>
+    </div>
+  </div>
+</div>
+
+<!-- 3. Emergency Override Confirmation Modal -->
+<div class="gov-modal-backdrop" id="modal-emergency">
+  <div class="gov-modal-container">
+    <div class="gov-modal-header" style="background: #FEF2F2; border-bottom: 1px solid #FECACA;">
+      <h3 class="gov-modal-title" style="color: #991B1B;">Authorize Emergency State Override</h3>
+      <button type="button" class="gov-modal-close" data-dismiss="modal">&times;</button>
+    </div>
+    <div class="gov-modal-body">
+      <div class="gov-danger-alert" style="margin-bottom: 1rem;">
+        <div class="gov-danger-icon">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
+        </div>
+        <div class="gov-danger-text">
+          <strong>CRITICAL WARNING:</strong> This action forces a state transition bypassing the standard student/validator lifecycle. This override is permanently recorded in the immutable audit log under your identity.
+        </div>
+      </div>
+
+      <div style="background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 8px; padding: 1rem; margin-bottom: 1rem;">
+        <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;">
+          <span style="color: #64748B; font-size: 0.8rem;">Project:</span>
+          <span style="font-weight: 600;" id="modal-em-project">--</span>
+        </div>
+        <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;">
+          <span style="color: #64748B; font-size: 0.8rem;">Current State:</span>
+          <span class="badge badge-neutral" id="modal-em-old-status">--</span>
+        </div>
+        <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;">
+          <span style="color: #64748B; font-size: 0.8rem;">Target State:</span>
+          <span class="badge badge-danger" id="modal-em-new-status">--</span>
+        </div>
+        <div style="margin-top: 0.75rem; border-top: 1px solid #E2E8F0; padding-top: 0.75rem;">
+          <div style="color: #64748B; font-size: 0.8rem; margin-bottom: 0.25rem;">Logged Justification:</div>
+          <div style="font-style: italic; color: #0F172A; font-size: 0.85rem;" id="modal-em-reason">--</div>
+        </div>
+      </div>
+    </div>
+    <div class="gov-modal-footer">
+      <button type="button" class="btn btn-outline-secondary" data-dismiss="modal">Cancel</button>
+      <button type="button" class="btn btn-danger" id="btn-confirm-override">Authorize Emergency Override</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast Container -->
+<div class="gov-toast" id="gov-toast-notification">
+  <span id="gov-toast-message">Notification message</span>
+</div>
+
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="/static/js/administration/super_admin/governance.js"></script>
+{% endblock %}

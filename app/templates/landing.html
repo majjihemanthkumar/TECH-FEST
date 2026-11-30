@@ -1,0 +1,412 @@
+{% extends "base.html" %}
+
+{% block title %}Statewide Polytechnic Innovation Festival &bull; Poly Techfest 2026–27{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section style="padding: 3rem 0 5rem 0; position: relative;">
+  <div style="display: grid; grid-template-columns: 1.2fr 0.8fr; gap: 3rem; align-items: center;" class="hero-grid">
+    <div>
+      <div style="display: inline-flex; align-items: center; gap: 0.5rem; background: var(--primary-subtle); border: 1px solid var(--primary-border); padding: 0.35rem 0.85rem; border-radius: var(--radius-full); margin-bottom: 1.25rem;">
+        <span style="width: 8px; height: 8px; border-radius: 50%; background: var(--primary); display: inline-block; box-shadow: 0 0 8px var(--primary);"></span>
+        <span style="font-size: 0.8rem; font-weight: 700; color: var(--primary); letter-spacing: 0.05em; text-transform: uppercase;">
+          Annual State Technical Exhibition 2026–27
+        </span>
+      </div>
+
+      <h1 style="font-size: clamp(2.2rem, 4.5vw, 3.6rem); font-weight: 800; line-height: 1.15; letter-spacing: -0.03em; color: var(--text-main); margin-bottom: 1.25rem;">
+        Empowering Next-Gen <span style="background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">Diploma Engineers</span> Across Andhra Pradesh
+      </h1>
+
+      <p style="font-size: 1.15rem; line-height: 1.7; color: var(--text-secondary); margin-bottom: 2rem; max-width: 620px;">
+        Andhra Pradesh's premier technical exhibition and competitive innovation festival for polytechnic institutions. From initial departmental concept to functional prototype and State Grand Finale.
+      </p>
+
+      <div style="display: flex; gap: 1rem; align-items: center; flex-wrap: wrap;">
+        <a href="/showcase" class="btn btn-primary btn-lg" style="box-shadow: var(--shadow-hover);">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><polygon points="10 8 16 12 10 16 10 8"></polygon></svg>
+          <span>Explore Public Showcase</span>
+        </a>
+        <a href="/login" class="btn btn-secondary btn-lg">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"></path><polyline points="10 17 15 12 10 7"></polyline><line x1="15" y1="12" x2="3" y2="12"></line></svg>
+          <span>Official Portal Login</span>
+        </a>
+      </div>
+
+      <!-- Trust Badges -->
+      <div style="display: flex; gap: 2rem; align-items: center; margin-top: 2.75rem; padding-top: 1.75rem; border-top: 1px solid var(--border-subtle); flex-wrap: wrap;">
+        <div style="display: flex; align-items: center; gap: 0.5rem; font-size: 0.85rem; color: var(--text-muted);">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--success)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+          <span>Department of Technical Education, Government of Andhra Pradesh</span>
+        </div>
+        <div style="display: flex; align-items: center; gap: 0.5rem; font-size: 0.85rem; color: var(--text-muted);">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--primary)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+          <span>110-Point Rigorous Scoring Rubric</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Hero Abstract Technical Element -->
+    <div class="spotlight-card card" style="padding: 2.25rem; border: 1px solid var(--border-subtle); background: linear-gradient(145deg, #FFFFFF 0%, #F8FAFC 100%);">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+        <span class="badge badge-primary">STATEWIDE COMPETITION HUB</span>
+        <span style="font-family: var(--font-mono); font-size: 0.75rem; color: var(--text-muted);">LIVE EDITION 2026–27</span>
+      </div>
+
+      <div style="display: flex; flex-direction: column; gap: 1rem;">
+        <div style="background: var(--bg-surface); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); padding: 1rem; display: flex; align-items: center; gap: 1rem;">
+          <div style="width: 44px; height: 44px; border-radius: var(--radius-sm); background: var(--primary-subtle); color: var(--primary); display: flex; align-items: center; justify-content: center; font-size: 1.2rem;">
+            🏆
+          </div>
+          <div>
+            <div style="font-weight: 700; color: var(--text-main); font-size: 0.95rem;">State Grand Finale</div>
+            <div style="font-size: 0.8rem; color: var(--text-muted);">Top qualifiers from 6 zones compete for ₹10L+ in prizes</div>
+          </div>
+        </div>
+
+        <div style="background: var(--bg-surface); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); padding: 1rem; display: flex; align-items: center; gap: 1rem;">
+          <div style="width: 44px; height: 44px; border-radius: var(--radius-sm); background: var(--success-subtle); color: var(--success); display: flex; align-items: center; justify-content: center; font-size: 1.2rem;">
+            ⚡
+          </div>
+          <div>
+            <div style="font-weight: 700; color: var(--text-main); font-size: 0.95rem;">Working Hardware Prototypes</div>
+            <div style="font-size: 0.8rem; color: var(--text-muted);">Strict milestone gating ensures verified, functional builds</div>
+          </div>
+        </div>
+
+        <div style="background: var(--bg-surface); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); padding: 1rem; display: flex; align-items: center; gap: 1rem;">
+          <div style="width: 44px; height: 44px; border-radius: var(--radius-sm); background: var(--secondary-subtle); color: var(--secondary); display: flex; align-items: center; justify-content: center; font-size: 1.2rem;">
+            🛡️
+          </div>
+          <div>
+            <div style="font-weight: 700; color: var(--text-main); font-size: 0.95rem;">Permanent Project Identity</div>
+            <div style="font-size: 0.8rem; color: var(--text-muted);">Tamper-evident QR codes & student privacy allowlists</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Statewide Statistics Section -->
+<section style="margin-bottom: 5rem;" class="reveal-init">
+  <div style="text-align: center; margin-bottom: 2.5rem;">
+    <span class="badge badge-primary" style="margin-bottom: 0.5rem;">STATEWIDE REACH & METRICS</span>
+    <h2 style="font-size: 2rem; font-weight: 800; color: var(--text-main);">Polytechnic Innovation at Scale</h2>
+    <p style="color: var(--text-secondary); max-width: 600px; margin: 0.5rem auto 0 auto;">
+      A unified framework connecting colleges, faculty mentors, and aspiring student innovators.
+    </p>
+  </div>
+
+  <div class="grid-metrics">
+    <div class="metric-tile">
+      <div class="metric-label">Competition Zones</div>
+      <div class="metric-val" data-count="6">6</div>
+      <div class="metric-sub">Across Andhra Pradesh State</div>
+    </div>
+    <div class="metric-tile">
+      <div class="metric-label">Administrative Districts</div>
+      <div class="metric-val" data-count="26">26</div>
+      <div class="metric-sub">Complete Geographic Coverage</div>
+    </div>
+    <div class="metric-tile">
+      <div class="metric-label">Evaluation Rubric</div>
+      <div class="metric-val" data-count="110" data-suffix=".00">110.00</div>
+      <div class="metric-sub">Comprehensive 8-Criterion Scale</div>
+    </div>
+    <div class="metric-tile">
+      <div class="metric-label">Student Team Size</div>
+      <div class="metric-val">3–5</div>
+      <div class="metric-sub">Students + 1 Faculty Mentor</div>
+    </div>
+  </div>
+</section>
+
+<!-- 5-Stage Competition Journey (Timeline) -->
+<section id="timeline" style="margin-bottom: 5rem;" class="reveal-init">
+  <div style="text-align: center; margin-bottom: 3rem;">
+    <span class="badge badge-role" style="margin-bottom: 0.5rem;">LIFECYCLE PIPELINE</span>
+    <h2 style="font-size: 2rem; font-weight: 800; color: var(--text-main);">From Concept to State Grand Finale</h2>
+    <p style="color: var(--text-secondary); max-width: 600px; margin: 0.5rem auto 0 auto;">
+      The 5-stage progression governed by the official FRS v1.0 specification.
+    </p>
+  </div>
+
+  <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1.5rem;">
+    <div class="card spotlight-card">
+      <div style="font-family: var(--font-mono); font-weight: 800; color: var(--primary); font-size: 1.2rem; margin-bottom: 0.75rem;">01</div>
+      <h3 style="font-size: 1.1rem; font-weight: 700; margin-bottom: 0.5rem;">HoS Department Nomination</h3>
+      <p style="font-size: 0.85rem; color: var(--text-secondary); line-height: 1.5;">
+        Head of Section formulates project proposal, selects 3–5 students, and assigns designated faculty mentor.
+      </p>
+    </div>
+
+    <div class="card spotlight-card">
+      <div style="font-family: var(--font-mono); font-weight: 800; color: var(--secondary); font-size: 1.2rem; margin-bottom: 0.75rem;">02</div>
+      <h3 style="font-size: 1.1rem; font-weight: 700; margin-bottom: 0.5rem;">Principal Institutional Gate</h3>
+      <p style="font-size: 0.85rem; color: var(--text-secondary); line-height: 1.5;">
+        Principal reviews and approves proposal, generating permanent project ID (e.g. 26-PTC-XXXX) and cryptographic QR code.
+      </p>
+    </div>
+
+    <div class="card spotlight-card">
+      <div style="font-family: var(--font-mono); font-weight: 800; color: var(--info); font-size: 1.2rem; margin-bottom: 0.75rem;">03</div>
+      <h3 style="font-size: 1.1rem; font-weight: 700; margin-bottom: 0.5rem;">Weekly Milestones & Prototype</h3>
+      <p style="font-size: 0.85rem; color: var(--text-secondary); line-height: 1.5;">
+        Mandatory 7-day progress logging tracks development until the physical working prototype milestone is unlocked.
+      </p>
+    </div>
+
+    <div class="card spotlight-card">
+      <div style="font-family: var(--font-mono); font-weight: 800; color: var(--warning); font-size: 1.2rem; margin-bottom: 0.75rem;">04</div>
+      <h3 style="font-size: 1.1rem; font-weight: 700; margin-bottom: 0.5rem;">Zonal Exhibition & Jury Scoring</h3>
+      <p style="font-size: 0.85rem; color: var(--text-secondary); line-height: 1.5;">
+        Teams check in at zonal centers, occupy allocated stalls, and undergo blind evaluation on the 110-point rubric.
+      </p>
+    </div>
+
+    <div class="card spotlight-card">
+      <div style="font-family: var(--font-mono); font-weight: 800; color: var(--success); font-size: 1.2rem; margin-bottom: 0.75rem;">05</div>
+      <h3 style="font-size: 1.1rem; font-weight: 700; margin-bottom: 0.5rem;">State Finale & Certification</h3>
+      <p style="font-size: 0.85rem; color: var(--text-secondary); line-height: 1.5;">
+        Zonal winners advance to the State Grand Finale. Conferred awards and digital certificates verifiable via public QR.
+      </p>
+    </div>
+  </div>
+</section>
+
+<!-- 6 Competition Zones & Host Polytechs -->
+<section id="zones" style="margin-bottom: 5rem;" class="reveal-init">
+  <div style="text-align: center; margin-bottom: 3rem;">
+    <span class="badge badge-primary" style="margin-bottom: 0.5rem;">GEOGRAPHIC DIVISIONS</span>
+    <h2 style="font-size: 2rem; font-weight: 800; color: var(--text-main);">6 Zonal Exhibition Hubs</h2>
+    <p style="color: var(--text-secondary); max-width: 600px; margin: 0.5rem auto 0 auto;">
+      Exhibition operations and preliminary competitions coordinated across designated regional centers.
+    </p>
+  </div>
+
+  <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 1.5rem;">
+    <div class="card card-hoverable">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem;">
+        <span class="badge badge-primary">ZONE 1 &bull; CODE: VZ</span>
+        <span style="font-size: 0.8rem; color: var(--text-muted); font-weight: 600;">North Coastal Andhra</span>
+      </div>
+      <h3 style="font-size: 1.2rem; font-weight: 700; color: var(--text-main); margin-bottom: 0.5rem;">Visakhapatnam Zone</h3>
+      <p style="font-size: 0.85rem; color: var(--text-secondary); line-height: 1.5;">
+        Covering Visakhapatnam, Vizianagaram, Srikakulam, Anakapalli, Parvathipuram Manyam, and ASR polytechnic institutions.
+      </p>
+    </div>
+
+    <div class="card card-hoverable">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem;">
+        <span class="badge badge-primary">ZONE 2 &bull; CODE: KZ</span>
+        <span style="font-size: 0.8rem; color: var(--text-muted); font-weight: 600;">Godavari Region</span>
+      </div>
+      <h3 style="font-size: 1.2rem; font-weight: 700; color: var(--text-main); margin-bottom: 0.5rem;">Kakinada / Godavari Zone</h3>
+      <p style="font-size: 0.85rem; color: var(--text-secondary); line-height: 1.5;">
+        Covering Kakinada, East Godavari, Dr. B.R. Ambedkar Konaseema, West Godavari, and Eluru polytechnic colleges.
+      </p>
+    </div>
+
+    <div class="card card-hoverable">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem;">
+        <span class="badge badge-primary">ZONE 3 &bull; CODE: VJ</span>
+        <span style="font-size: 0.8rem; color: var(--text-muted); font-weight: 600;">Krishna & Amaravati</span>
+      </div>
+      <h3 style="font-size: 1.2rem; font-weight: 700; color: var(--text-main); margin-bottom: 0.5rem;">Vijayawada / Krishna Zone</h3>
+      <p style="font-size: 0.85rem; color: var(--text-secondary); line-height: 1.5;">
+        Covering NTR District, Krishna District, Machilipatnam, and surrounding polytechnic engineering departments.
+      </p>
+    </div>
+
+    <div class="card card-hoverable">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem;">
+        <span class="badge badge-primary">ZONE 4 &bull; CODE: GZ</span>
+        <span style="font-size: 0.8rem; color: var(--text-muted); font-weight: 600;">Central Andhra</span>
+      </div>
+      <h3 style="font-size: 1.2rem; font-weight: 700; color: var(--text-main); margin-bottom: 0.5rem;">Guntur Zone</h3>
+      <p style="font-size: 0.85rem; color: var(--text-secondary); line-height: 1.5;">
+        Covering Guntur, Bapatla, Palnadu, and Prakasam technical polytechnic centers.
+      </p>
+    </div>
+
+    <div class="card card-hoverable">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem;">
+        <span class="badge badge-primary">ZONE 5 &bull; CODE: TZ</span>
+        <span style="font-size: 0.8rem; color: var(--text-muted); font-weight: 600;">South Coastal & Tirupati</span>
+      </div>
+      <h3 style="font-size: 1.2rem; font-weight: 700; color: var(--text-main); margin-bottom: 0.5rem;">Tirupati Zone</h3>
+      <p style="font-size: 0.85rem; color: var(--text-secondary); line-height: 1.5;">
+        Covering Tirupati, Chittoor, Sri Potti Sriramulu Nellore, and Annamayya polytechnic institutions.
+      </p>
+    </div>
+
+    <div class="card card-hoverable">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem;">
+        <span class="badge badge-primary">ZONE 6 &bull; CODE: RZ</span>
+        <span style="font-size: 0.8rem; color: var(--text-muted); font-weight: 600;">Rayalaseema</span>
+      </div>
+      <h3 style="font-size: 1.2rem; font-weight: 700; color: var(--text-main); margin-bottom: 0.5rem;">Kurnool / Rayalaseema Zone</h3>
+      <p style="font-size: 0.85rem; color: var(--text-secondary); line-height: 1.5;">
+        Covering Kurnool, Nandyal, Ananthapuramu, Sri Sathya Sai, and YSR Kadapa polytechnics.
+      </p>
+    </div>
+  </div>
+</section>
+
+<!-- 110-Point Evaluation Rubric Overview -->
+<section id="rubric" style="margin-bottom: 5rem;" class="reveal-init">
+  <div class="card" style="padding: 2.5rem; background: linear-gradient(180deg, #FFFFFF 0%, #F8FAFC 100%);">
+    <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 1.5rem; margin-bottom: 2rem;">
+      <div>
+        <span class="badge badge-primary" style="margin-bottom: 0.5rem;">OBJECTIVE EVALUATION STANDARDS</span>
+        <h2 style="font-size: 1.8rem; font-weight: 800; color: var(--text-main); margin: 0;">
+          The Official 110-Point Scoring Rubric
+        </h2>
+        <p style="color: var(--text-secondary); margin-top: 0.35rem; max-width: 650px;">
+          All projects are evaluated by accredited jury panels using an 8-criterion rubric to ensure objective, transparent, and reproducible rankings.
+        </p>
+      </div>
+      <div style="background: var(--primary-subtle); border: 1px solid var(--primary-border); padding: 0.75rem 1.25rem; border-radius: var(--radius-md); text-align: right;">
+        <div style="font-size: 0.75rem; text-transform: uppercase; font-weight: 700; color: var(--primary);">Total Baseline</div>
+        <div style="font-size: 1.8rem; font-weight: 800; color: var(--primary); font-family: var(--font-display);">110.00 Marks</div>
+      </div>
+    </div>
+
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1.25rem;">
+      <div style="padding: 1rem; background: var(--bg-surface); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm);">
+        <div style="display: flex; justify-content: space-between; font-weight: 700; margin-bottom: 0.35rem;">
+          <span>1. Innovation & Originality</span>
+          <span style="color: var(--primary);">20.00</span>
+        </div>
+        <p style="font-size: 0.8rem; color: var(--text-muted);">Novelty of idea, patented elements, or creative problem approach.</p>
+      </div>
+
+      <div style="padding: 1rem; background: var(--bg-surface); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm);">
+        <div style="display: flex; justify-content: space-between; font-weight: 700; margin-bottom: 0.35rem;">
+          <span>2. Technical Rigor & Architecture</span>
+          <span style="color: var(--primary);">20.00</span>
+        </div>
+        <p style="font-size: 0.8rem; color: var(--text-muted);">Engineering design, circuit complexity, code quality, and robustness.</p>
+      </div>
+
+      <div style="padding: 1rem; background: var(--bg-surface); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm);">
+        <div style="display: flex; justify-content: space-between; font-weight: 700; margin-bottom: 0.35rem;">
+          <span>3. Functional Prototype Demo</span>
+          <span style="color: var(--primary);">20.00</span>
+        </div>
+        <p style="font-size: 0.8rem; color: var(--text-muted);">Working demonstration, real-time actuation, sensor response, and reliability.</p>
+      </div>
+
+      <div style="padding: 1rem; background: var(--bg-surface); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm);">
+        <div style="display: flex; justify-content: space-between; font-weight: 700; margin-bottom: 0.35rem;">
+          <span>4. Societal & Industrial Impact</span>
+          <span style="color: var(--primary);">15.00</span>
+        </div>
+        <p style="font-size: 0.8rem; color: var(--text-muted);">Relevance to agricultural, health, industrial, or rural challenges.</p>
+      </div>
+
+      <div style="padding: 1rem; background: var(--bg-surface); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm);">
+        <div style="display: flex; justify-content: space-between; font-weight: 700; margin-bottom: 0.35rem;">
+          <span>5. Engineering Methodology</span>
+          <span style="color: var(--primary);">10.00</span>
+        </div>
+        <p style="font-size: 0.8rem; color: var(--text-muted);">Structured testing, component selection, safety standards, and efficiency.</p>
+      </div>
+
+      <div style="padding: 1rem; background: var(--bg-surface); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm);">
+        <div style="display: flex; justify-content: space-between; font-weight: 700; margin-bottom: 0.35rem;">
+          <span>6. Presentation & Defense</span>
+          <span style="color: var(--primary);">10.00</span>
+        </div>
+        <p style="font-size: 0.8rem; color: var(--text-muted);">Student team clarity, Q&A defense, and deep understanding of principles.</p>
+      </div>
+
+      <div style="padding: 1rem; background: var(--bg-surface); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm);">
+        <div style="display: flex; justify-content: space-between; font-weight: 700; margin-bottom: 0.35rem;">
+          <span>7. Documentation & Drawings</span>
+          <span style="color: var(--primary);">10.00</span>
+        </div>
+        <p style="font-size: 0.8rem; color: var(--text-muted);">Completeness of technical report, schematics, CAD files, and references.</p>
+      </div>
+
+      <div style="padding: 1rem; background: var(--bg-surface); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm);">
+        <div style="display: flex; justify-content: space-between; font-weight: 700; margin-bottom: 0.35rem;">
+          <span>8. Commercial / Scale Potential</span>
+          <span style="color: var(--primary);">5.00</span>
+        </div>
+        <p style="font-size: 0.8rem; color: var(--text-muted);">Cost efficiency, production readiness, and potential startup incubation.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Frequently Asked Questions (FAQ) -->
+<section id="faq" style="margin-bottom: 5rem;" class="reveal-init">
+  <div style="text-align: center; margin-bottom: 3rem;">
+    <span class="badge badge-primary" style="margin-bottom: 0.5rem;">QUICK CLARIFICATIONS</span>
+    <h2 style="font-size: 2rem; font-weight: 800; color: var(--text-main);">Frequently Asked Questions</h2>
+    <p style="color: var(--text-secondary); max-width: 600px; margin: 0.5rem auto 0 auto;">
+      Guidelines and policies governing student participation and project ownership.
+    </p>
+  </div>
+
+  <div style="max-width: 820px; margin: 0 auto; display: flex; flex-direction: column; gap: 1rem;">
+    <div class="card" style="padding: 1.25rem 1.5rem;">
+      <h3 style="font-size: 1.05rem; font-weight: 700; color: var(--text-main); margin-bottom: 0.4rem;">
+        How do students register for POLYTECHFEST?
+      </h3>
+      <p style="font-size: 0.875rem; color: var(--text-secondary); line-height: 1.6;">
+        Under FRS v1.0 specifications, students do not possess individual login accounts. All project proposals, student rosters (3 to 5 students), and mentor nominations are created and managed directly by the designated Head of Section (HoS) of each polytechnic department.
+      </p>
+    </div>
+
+    <div class="card" style="padding: 1.25rem 1.5rem;">
+      <h3 style="font-size: 1.05rem; font-weight: 700; color: var(--text-main); margin-bottom: 0.4rem;">
+        What is the Permanent Project ID and QR Code?
+      </h3>
+      <p style="font-size: 0.875rem; color: var(--text-secondary); line-height: 1.6;">
+        Once an institutional Principal approves a proposal, the system automatically assigns an immutable Permanent Project ID (e.g. <code>26-PTC-XXXXX</code>) and generates a cryptographic QR code. This code links to the official public verification page while strictly suppressing student and mentor personal phone numbers and emails.
+      </p>
+    </div>
+
+    <div class="card" style="padding: 1.25rem 1.5rem;">
+      <h3 style="font-size: 1.05rem; font-weight: 700; color: var(--text-main); margin-bottom: 0.4rem;">
+        What happens if a weekly progress report is overdue?
+      </h3>
+      <p style="font-size: 0.875rem; color: var(--text-secondary); line-height: 1.6;">
+        The system requires a progress update every 7 days during development. Projects exceeding 7 days without an update receive an automated overdue flag. HoS faculty can submit updates and milestones anytime from their dashboard to restore active standing.
+      </p>
+    </div>
+
+    <div class="card" style="padding: 1.25rem 1.5rem;">
+      <h3 style="font-size: 1.05rem; font-weight: 700; color: var(--text-main); margin-bottom: 0.4rem;">
+        How are certificates issued and verified?
+      </h3>
+      <p style="font-size: 0.875rem; color: var(--text-secondary); line-height: 1.6;">
+        Digital certificates are conferred only after zonal and state results are officially published. Each certificate features an encrypted serial number and tamper-evident QR verification that anyone can validate through the public portal.
+      </p>
+    </div>
+  </div>
+</section>
+
+<!-- Call to Action Banner -->
+<section style="margin-bottom: 4rem;" class="reveal-init">
+  <div class="card" style="background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%); color: #FFFFFF; padding: 3.5rem 2rem; text-align: center; border-radius: var(--radius-xl); box-shadow: var(--shadow-xl);">
+    <h2 style="font-size: clamp(1.8rem, 3vw, 2.5rem); font-weight: 800; color: #FFFFFF; margin-bottom: 1rem;">
+      Ready to Showcase Your Polytechnic Innovation?
+    </h2>
+    <p style="font-size: 1.1rem; color: rgba(255, 255, 255, 0.9); max-width: 600px; margin: 0 auto 2rem auto;">
+      Explore hundreds of verified student projects or sign in to your official institutional dashboard.
+    </p>
+    <div style="display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap;">
+      <a href="/showcase" class="btn btn-secondary btn-lg" style="background: #FFFFFF; color: var(--primary); border: none;">
+        <span>Browse Project Showcase</span>
+      </a>
+      <a href="/login" class="btn btn-outline btn-lg" style="color: #FFFFFF; border-color: rgba(255, 255, 255, 0.5);">
+        <span>Staff & Jury Sign In</span>
+      </a>
+    </div>
+  </div>
+</section>
+{% endblock %}

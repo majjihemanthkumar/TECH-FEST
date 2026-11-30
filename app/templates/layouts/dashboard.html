@@ -1,0 +1,46 @@
+{% extends "layouts/base.html" %}
+
+{% block body_class %}dashboard-body{% endblock %}
+
+{% block content %}
+<!-- Mobile Dashboard Top Bar (Visible on viewports <= 1024px) -->
+<div class="dashboard-mobile-bar">
+  <div class="dashboard-mobile-bar-left">
+    <button type="button" class="dashboard-sidebar-toggle" id="sidebar-toggle-btn" aria-label="Toggle Navigation Drawer">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <line x1="3" y1="12" x2="21" y2="12"></line>
+        <line x1="3" y1="6" x2="21" y2="6"></line>
+        <line x1="3" y1="18" x2="21" y2="18"></line>
+      </svg>
+    </button>
+    <span class="sidebar-brand-title dashboard-mobile-title">POLYTECHFEST</span>
+  </div>
+  <span class="badge badge-role">{{ user.role.replace('_', ' ') if user and user.role else 'STAFF' }}</span>
+</div>
+
+<!-- Mobile Sidebar Backdrop -->
+<div class="sidebar-backdrop" id="sidebar-backdrop"></div>
+
+<!-- Locked Navigation Sidebar (Desktop & Mobile Drawer) -->
+{% include "components/sidebar.html" %}
+
+<!-- Main Dashboard Work Area -->
+<div class="dashboard-layout-container">
+  <!-- Shared Top Context Header -->
+  {% include "components/header.html" %}
+
+  <!-- Primary Dashboard Content Slot -->
+  <main class="main-content dashboard-main-content" id="main-content">
+    {% block dashboard_content %}{% endblock %}
+  </main>
+
+  <!-- Clean Minimal Staff Footer -->
+  <footer class="dashboard-footer">
+    <div>&copy; 2026–27 Department of Technical Education, Government of Andhra Pradesh. All rights reserved.</div>
+    <div class="dashboard-footer-meta">
+      <span>Role: <strong class="dashboard-footer-role">{{ user.role.replace('_', ' ') if user and user.role else 'STAFF' }}</strong></span>
+      <span>Security: <strong>FRS v1.0 Role-Locked Session</strong></span>
+    </div>
+  </footer>
+</div>
+{% endblock %}

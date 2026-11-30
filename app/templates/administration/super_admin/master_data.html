@@ -1,0 +1,29 @@
+{% extends "administration/shared/layout.html" %}
+
+{% block title %}Master Data Management &bull; Super Admin &bull; Poly Techfest 2026–27{% endblock %}
+
+{% block admin_content %}
+<div class="admin-page-header">
+  <div class="admin-page-title-wrap">
+    <div class="admin-breadcrumb">
+      <a href="/admin/dashboard">Super Admin</a>
+      <span class="breadcrumb-separator">/</span>
+      <span class="breadcrumb-current">Master Data Management</span>
+    </div>
+    <h1 class="admin-page-title">Master Data Configuration Console</h1>
+    <p class="admin-page-subtitle">Configure the four foundational pillars: 1. Districts &rarr; 2. Six Competition Zones &rarr; 3. Academic Departments &rarr; 4. Polytechnic Institutions.</p>
+  </div>
+</div>
+
+<div class="admin-card">
+  <div class="admin-card-header">
+    <h2 class="admin-card-title">Master Data Governance (Phase 2 Skeleton)</h2>
+  </div>
+  <div class="admin-card-body">
+    <p>This view is routed and integrated with the shared administration shell. In Phase 5, the four strictly ordered subsections (Districts &rarr; Zones &rarr; Departments &rarr; Institutions) will be populated with active mapping tables and re-allocation dialogs.</p>
+    <div style="margin-top: 1rem; color: var(--text-muted, #64748B); font-size: 0.9rem;">
+      <strong>Viewing Season Context:</strong> {{ viewing_edition.name if viewing_edition else 'Default Season' }}
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,683 @@
+{% extends "administration/shared/layout.html" %}
+
+{% block title %}System &amp; Security Settings &bull; Super Admin &bull; Poly Techfest 2026–27{% endblock %}
+
+{% block extra_head %}
+<link rel="stylesheet" href="/static/css/components/badges.css">
+<style>
+  /* ==========================================================================
+     PHASE 8: SYSTEM & SECURITY SETTINGS STYLES
+     Strict Light Theme — Linear / Vercel / Stripe Aesthetic
+     ========================================================================== */
+
+  /* Section Card & Grid */
+  .settings-section-card {
+    background: #FFFFFF;
+    border: 1px solid var(--border-subtle, #E2E8F0);
+    border-radius: var(--radius-sm, 8px);
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+    margin-bottom: 1.75rem;
+    overflow: hidden;
+  }
+
+  .settings-section-header {
+    padding: 1.15rem 1.5rem;
+    border-bottom: 1px solid var(--border-subtle, #E2E8F0);
+    background: #FFFFFF;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+
+  .settings-section-title-wrap {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+  }
+
+  .settings-section-icon {
+    width: 34px;
+    height: 34px;
+    border-radius: var(--radius-xs, 6px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .settings-icon-blue { background: #EFF6FF; color: #2563EB; }
+  .settings-icon-amber { background: #FFFBEB; color: #D97706; }
+  .settings-icon-purple { background: #FAF5FF; color: #7C3AED; }
+  .settings-icon-emerald { background: #ECFDF5; color: #10B981; }
+
+  .settings-section-title {
+    font-size: 1.05rem;
+    font-weight: 800;
+    color: var(--text-main, #0F172A);
+    margin: 0;
+  }
+
+  .settings-section-subtitle {
+    font-size: 0.8rem;
+    color: var(--text-muted, #64748B);
+    margin: 0.15rem 0 0 0;
+  }
+
+  .settings-section-body {
+    padding: 1.5rem;
+  }
+
+  /* Key-Value Properties Grid */
+  .settings-grid-2col {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 1.25rem;
+  }
+
+  .settings-grid-3col {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 1.25rem;
+  }
+
+  .property-card {
+    background: #F8FAFC;
+    border: 1px solid var(--border-subtle, #E2E8F0);
+    border-radius: var(--radius-xs, 6px);
+    padding: 1rem 1.15rem;
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+  }
+
+  .property-card:hover {
+    background: #FFFFFF;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
+  }
+
+  .property-label {
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--text-muted, #64748B);
+    margin-bottom: 0.35rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .property-value {
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: var(--text-main, #0F172A);
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    word-break: break-word;
+  }
+
+  .property-subtext {
+    font-size: 0.775rem;
+    color: var(--text-muted, #64748B);
+    margin-top: 0.35rem;
+    line-height: 1.4;
+  }
+
+  /* Infrastructure Services Cards Grid */
+  .services-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+    gap: 1.25rem;
+  }
+
+  .service-card {
+    background: #FFFFFF;
+    border: 1px solid var(--border-subtle, #E2E8F0);
+    border-radius: var(--radius-xs, 6px);
+    padding: 1.25rem;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+  }
+
+  .service-card:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06);
+  }
+
+  .service-card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 0.85rem;
+  }
+
+  .service-name {
+    font-size: 0.95rem;
+    font-weight: 800;
+    color: var(--text-main, #0F172A);
+    margin: 0 0 0.2rem 0;
+  }
+
+  .service-type {
+    font-size: 0.75rem;
+    color: var(--text-muted, #64748B);
+    font-weight: 500;
+  }
+
+  .service-probe-row {
+    font-size: 0.8rem;
+    color: var(--text-secondary, #475569);
+    background: #F8FAFC;
+    border: 1px solid var(--border-subtle, #E2E8F0);
+    border-radius: 4px;
+    padding: 0.4rem 0.65rem;
+    margin: 0.65rem 0;
+    font-family: var(--font-mono, monospace);
+  }
+
+  .service-details {
+    font-size: 0.775rem;
+    color: var(--text-muted, #64748B);
+    line-height: 1.4;
+  }
+
+  /* Status Dots & Badges */
+  .status-dot {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    margin-right: 0.35rem;
+  }
+  .status-dot-success { background-color: #10B981; box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.2); }
+  .status-dot-warning { background-color: #F59E0B; box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.2); }
+  .status-dot-danger { background-color: #EF4444; box-shadow: 0 0 0 2px rgba(239, 68, 68, 0.2); }
+  .status-dot-neutral { background-color: #94A3B8; }
+
+  .badge-unmonitored {
+    background-color: #F1F5F9;
+    color: #64748B;
+    border: 1px solid #CBD5E1;
+  }
+
+  /* Policy Highlight Callout */
+  .policy-callout-box {
+    background: #F8FAFC;
+    border-left: 4px solid var(--primary, #2563EB);
+    padding: 1rem 1.25rem;
+    border-radius: 0 var(--radius-xs, 6px) var(--radius-xs, 6px) 0;
+    margin-top: 1.25rem;
+    font-size: 0.85rem;
+    line-height: 1.55;
+  }
+
+  .policy-callout-box h4 {
+    margin: 0 0 0.35rem 0;
+    font-size: 0.875rem;
+    font-weight: 800;
+    color: var(--text-main, #0F172A);
+  }
+
+  /* Rotation Animation for Refresh Button */
+  @keyframes spin {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+  }
+  .refresh-icon.rotating {
+    animation: spin 0.8s linear infinite;
+  }
+
+  /* Telemetry Toast Notification */
+  .telemetry-toast {
+    position: fixed;
+    bottom: 2rem;
+    right: 2rem;
+    padding: 0.75rem 1.25rem;
+    border-radius: var(--radius-sm, 8px);
+    font-size: 0.85rem;
+    font-weight: 600;
+    box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+    z-index: 10000;
+    opacity: 0;
+    transform: translateY(10px);
+    transition: opacity 0.25s ease, transform 0.25s ease;
+    pointer-events: none;
+  }
+  .telemetry-toast.is-visible {
+    opacity: 1;
+    transform: translateY(0);
+    pointer-events: auto;
+  }
+  .toast-success { background: #065F46; color: #FFFFFF; }
+  .toast-error { background: #991B1B; color: #FFFFFF; }
+</style>
+{% endblock %}
+
+{% block admin_content %}
+<!-- ======================================================================= -->
+<!-- SECTION HEADER & BREADCRUMB -->
+<!-- ======================================================================= -->
+<div class="admin-page-header">
+  <div class="admin-page-title-wrap">
+    <div class="admin-breadcrumb">
+      <a href="/admin/dashboard">Super Admin</a>
+      <span class="breadcrumb-separator">/</span>
+      <span class="breadcrumb-current">System &amp; Security Settings</span>
+    </div>
+    <h1 class="admin-page-title">System &amp; Security Telemetry</h1>
+    <p class="admin-page-subtitle">
+      Tier 1 Governance Oversight &bull; Centralized read-only inspection of authentication policies, brute-force rate-limiting status, sanitized application settings, and live infrastructure probes.
+    </p>
+  </div>
+  <div class="admin-page-actions" style="display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap;">
+    <span class="badge badge-success" id="live-status-summary-badge" style="padding: 0.45rem 0.85rem; font-size: 0.825rem; font-weight: 700;">
+      <span class="status-dot status-dot-success"></span>
+      All Systems Operational
+    </span>
+    <button type="button" class="btn btn-secondary btn-sm" id="btn-refresh-telemetry" style="display: inline-flex; align-items: center; gap: 0.4rem;">
+      <svg class="refresh-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"/>
+      </svg>
+      Refresh Telemetry
+    </button>
+  </div>
+</div>
+
+<!-- Contextual Governance Notice -->
+<div class="admin-alert admin-alert-info" role="alert" style="margin-bottom: 1.5rem; display: flex; align-items: flex-start; gap: 0.75rem;">
+  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2563EB" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0; margin-top: 0.15rem;">
+    <circle cx="12" cy="12" r="10"></circle>
+    <line x1="12" y1="16" x2="12" y2="12"></line>
+    <line x1="12" y1="8" x2="12.01" y2="8"></line>
+  </svg>
+  <div style="flex: 1;">
+    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem;">
+      <strong style="color: #1E3A8A; font-size: 0.9rem;">Authoritative Telemetry &amp; Read-Only Governance Invariant</strong>
+      <span style="font-size: 0.75rem; color: #1E40AF; font-weight: 600;">
+        Last Checked: <strong id="telemetry-last-checked">{{ last_checked_ist }}</strong>
+      </span>
+    </div>
+    <span style="color: #1D4ED8; font-size: 0.825rem; line-height: 1.45; display: block; margin-top: 0.25rem;">
+      In accordance with <strong>Report v1.2 §9</strong> and the <strong>Super Admin Security Architecture</strong>, this telemetry portal is strictly informational and read-only. Sensitive assets (including database passwords, JWT secret keys, session hashes, and SMTP credentials) are shielded at the architectural boundary and cannot be disclosed via UI or API payloads.
+    </span>
+  </div>
+</div>
+
+<!-- ======================================================================= -->
+<!-- SECTION 1: AUTHENTICATION POLICIES -->
+<!-- ======================================================================= -->
+<div class="settings-section-card" id="section-auth-policies">
+  <div class="settings-section-header">
+    <div class="settings-section-title-wrap">
+      <div class="settings-section-icon settings-icon-blue">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+          <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+        </svg>
+      </div>
+      <div>
+        <h2 class="settings-section-title">Authentication &amp; Session Policies</h2>
+        <p class="settings-section-subtitle">Password strength standards, bcrypt hashing configuration, and role-based session timeout invariants.</p>
+      </div>
+    </div>
+    <span class="badge badge-primary">OWASP &bull; FRS &sect;10 Compliant</span>
+  </div>
+
+  <div class="settings-section-body">
+    <div class="settings-grid-3col">
+      <!-- 1. Password Policy -->
+      <div class="property-card">
+        <div class="property-label">
+          <span>Minimum Password Length</span>
+          <span class="badge badge-success" style="font-size: 0.65rem;">Enforced</span>
+        </div>
+        <div class="property-value" id="auth-min-password-length">
+          {{ auth_policies.min_password_length }} Characters
+        </div>
+        <div class="property-subtext">
+          Statutory constraint validated across all user creation, admin provisioning, and self-service reset workflows.
+        </div>
+      </div>
+
+      <!-- 2. Hashing Algorithm -->
+      <div class="property-card">
+        <div class="property-label">
+          <span>Password Hashing Engine</span>
+          <span class="badge badge-primary" style="font-size: 0.65rem;">Bcrypt</span>
+        </div>
+        <div class="property-value" id="auth-password-hashing">
+          {{ auth_policies.password_hashing }}
+        </div>
+        <div class="property-subtext">
+          Slow, adaptive cryptographic hashing with 12 computational cost rounds. Passwords capped at 72 bytes.
+        </div>
+      </div>
+
+      <!-- 3. Super Admin Session -->
+      <div class="property-card">
+        <div class="property-label">
+          <span>Super Admin Session Timeout</span>
+          <span class="badge badge-warning" style="font-size: 0.65rem;">Privileged</span>
+        </div>
+        <div class="property-value" id="auth-timeout-super-admin">
+          {{ auth_policies.session_timeout_super_admin_minutes }} Minutes
+        </div>
+        <div class="property-subtext">
+          Mandated high-privilege session expiration window under Decision Register DEC-02 and Security Roadmap.
+        </div>
+      </div>
+
+      <!-- 4. Admin Session -->
+      <div class="property-card">
+        <div class="property-label">
+          <span>Admin Session Timeout</span>
+          <span class="badge badge-primary" style="font-size: 0.65rem;">Tier 2</span>
+        </div>
+        <div class="property-value" id="auth-timeout-admin">
+          {{ auth_policies.session_timeout_admin_minutes }} Minutes (2 Hours)
+        </div>
+        <div class="property-subtext">
+          Operational Admin account session life configured via <code>ADMIN_SESSION_EXPIRE_MINUTES</code>.
+        </div>
+      </div>
+
+      <!-- 5. General User Session -->
+      <div class="property-card">
+        <div class="property-label">
+          <span>General User Session (JWT TTL)</span>
+          <span class="badge badge-primary" style="font-size: 0.65rem;">Default</span>
+        </div>
+        <div class="property-value" id="auth-timeout-general">
+          {{ auth_policies.session_timeout_general_minutes }} Minutes (8 Hours)
+        </div>
+        <div class="property-subtext">
+          Default student, mentor, validator, and jury evaluation session duration via <code>ACCESS_TOKEN_EXPIRE_MINUTES</code>.
+        </div>
+      </div>
+
+      <!-- 6. Cookie & Token Transport -->
+      <div class="property-card">
+        <div class="property-label">
+          <span>Cookie &amp; Token Hardening</span>
+          <span class="badge badge-success" style="font-size: 0.65rem;">Active</span>
+        </div>
+        <div class="property-value" style="font-size: 0.85rem;" id="auth-cookie-attributes">
+          {{ auth_policies.cookie_name }}
+        </div>
+        <div class="property-subtext">
+          Flags: <code>HttpOnly={{ auth_policies.cookie_httponly }}</code>, <code>SameSite={{ auth_policies.cookie_samesite }}</code>, <code>Algorithm={{ auth_policies.jwt_algorithm }}</code>.
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ======================================================================= -->
+<!-- SECTION 2: SECURITY & RATE LIMITING POLICIES -->
+<!-- ======================================================================= -->
+<div class="settings-section-card" id="section-security-policies">
+  <div class="settings-section-header">
+    <div class="settings-section-title-wrap">
+      <div class="settings-section-icon settings-icon-amber">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+        </svg>
+      </div>
+      <div>
+        <h2 class="settings-section-title">Security &amp; Rate-Limiting Controls</h2>
+        <p class="settings-section-subtitle">Brute-force protection thresholds, public anti-scraping limits, and account status governance.</p>
+      </div>
+    </div>
+    <span class="badge badge-warning">DEC-018 &bull; RateLimiter Active</span>
+  </div>
+
+  <div class="settings-section-body">
+    <div class="settings-grid-3col">
+      <!-- 1. Max Failed Attempts -->
+      <div class="property-card">
+        <div class="property-label">
+          <span>Brute-Force Threshold</span>
+          <span class="badge badge-danger" style="font-size: 0.65rem;">Trigger</span>
+        </div>
+        <div class="property-value" id="sec-max-login-attempts">
+          {{ security_policies.max_login_attempts }} Failed Attempts
+        </div>
+        <div class="property-subtext">
+          Maximum permitted incorrect authentication attempts before IP &amp; email key triggers lockout (<code>MAX_LOGIN_ATTEMPTS</code>).
+        </div>
+      </div>
+
+      <!-- 2. Lockout Duration -->
+      <div class="property-card">
+        <div class="property-label">
+          <span>Temporary Lockout Window</span>
+          <span class="badge badge-warning" style="font-size: 0.65rem;">Duration</span>
+        </div>
+        <div class="property-value" id="sec-lockout-duration">
+          {{ security_policies.login_lockout_minutes }} Minutes Lockout
+        </div>
+        <div class="property-subtext">
+          Duration of automated transient rejection (HTTP 429 Too Many Requests) configured via <code>LOGIN_LOCKOUT_MINUTES</code>.
+        </div>
+      </div>
+
+      <!-- 3. Anti-Scraping Limit -->
+      <div class="property-card">
+        <div class="property-label">
+          <span>Public Anti-Scraping Limit</span>
+          <span class="badge badge-primary" style="font-size: 0.65rem;">Sliding Window</span>
+        </div>
+        <div class="property-value" id="sec-anti-scraping-limit">
+          {{ security_policies.anti_scraping_rate_limit }}
+        </div>
+        <div class="property-subtext">
+          Sliding 60-second window rate limiting public project and certificate lookup routes (DEC-018 &amp; Report v1.2 &sect;9.3).
+        </div>
+      </div>
+    </div>
+
+    <!-- Governance Distinction Callout -->
+    <div class="policy-callout-box">
+      <h4>Platform Governance Note: Temporary Lockout vs. Account Deactivation</h4>
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1rem; margin-top: 0.5rem;">
+        <div>
+          <strong style="color: #B45309; display: block; margin-bottom: 0.2rem;">&bull; Transient Rate-Limit Lockout (15 min)</strong>
+          <span style="color: var(--text-secondary, #475569); font-size: 0.8rem;">
+            Maintained in-memory by <code>RateLimiter</code> on client IP + email pairs. Automatically releases after 15 minutes of inactivity without requiring administrative action or database writes.
+          </span>
+        </div>
+        <div>
+          <strong style="color: #DC2626; display: block; margin-bottom: 0.2rem;">&bull; Persistent Account Deactivation (Permanent)</strong>
+          <span style="color: var(--text-secondary, #475569); font-size: 0.8rem;">
+            Governed by the database column <code>User.is_active = False</code>. Immediately rejects authentication with HTTP 403 Forbidden until a Super Admin explicitly reactivates the account in <a href="/admin/admins">Admin Management</a>.
+          </span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ======================================================================= -->
+<!-- SECTION 3: SYSTEM CONFIGURATION (SAFE OVERVIEW) -->
+<!-- ======================================================================= -->
+<div class="settings-section-card" id="section-system-config">
+  <div class="settings-section-header">
+    <div class="settings-section-title-wrap">
+      <div class="settings-section-icon settings-icon-purple">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="3"></circle>
+          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+        </svg>
+      </div>
+      <div>
+        <h2 class="settings-section-title">Application &amp; Runtime Configuration</h2>
+        <p class="settings-section-subtitle">Sanitized environment configuration, file storage paths, and safe database metadata.</p>
+      </div>
+    </div>
+    <span class="badge badge-role">Sanitized Metadata</span>
+  </div>
+
+  <div class="settings-section-body">
+    <div class="settings-grid-3col">
+      <!-- 1. App Title -->
+      <div class="property-card">
+        <div class="property-label">
+          <span>Application Title</span>
+        </div>
+        <div class="property-value" id="cfg-app-title">
+          {{ sys_config.app_title }}
+        </div>
+        <div class="property-subtext">System instance display branding.</div>
+      </div>
+
+      <!-- 2. Environment -->
+      <div class="property-card">
+        <div class="property-label">
+          <span>Runtime Environment</span>
+          <span class="badge badge-neutral" style="font-size: 0.65rem;">APP_ENV</span>
+        </div>
+        <div class="property-value" id="cfg-environment" style="text-transform: capitalize;">
+          {{ sys_config.environment }}
+          {% if sys_config.debug_mode %}
+          <span class="badge badge-warning" style="font-size: 0.7rem; margin-left: 0.25rem;">Debug Mode</span>
+          {% else %}
+          <span class="badge badge-success" style="font-size: 0.7rem; margin-left: 0.25rem;">Production</span>
+          {% endif %}
+        </div>
+        <div class="property-subtext">Active process execution profile.</div>
+      </div>
+
+      <!-- 3. Timezone -->
+      <div class="property-card">
+        <div class="property-label">
+          <span>Platform Timezone</span>
+        </div>
+        <div class="property-value" id="cfg-timezone">
+          {{ sys_config.timezone_offset }}
+        </div>
+        <div class="property-subtext">Authoritative time standard for all registration windows and audit records.</div>
+      </div>
+
+      <!-- 4. Database Engine -->
+      <div class="property-card">
+        <div class="property-label">
+          <span>Database Engine</span>
+          <span class="badge badge-primary" style="font-size: 0.65rem;" id="cfg-db-dialect">{{ sys_config.database_dialect|upper }}</span>
+        </div>
+        <div class="property-value" id="cfg-db-status">
+          {{ sys_config.database_status }}
+        </div>
+        <div class="property-subtext">
+          Driver: <code>{{ sys_config.database_driver }}</code> &bull; Pool: {{ sys_config.database_pool_size }} (Overflow: {{ sys_config.database_max_overflow }}).
+        </div>
+      </div>
+
+      <!-- 5. Database Credentials Shield -->
+      <div class="property-card">
+        <div class="property-label">
+          <span>Database Credentials</span>
+          <span class="badge badge-success" style="font-size: 0.65rem;">Protected</span>
+        </div>
+        <div class="property-value" style="font-family: var(--font-mono, monospace); font-size: 0.85rem; color: #059669;" id="cfg-db-credentials">
+          {{ sys_config.database_credentials }}
+        </div>
+        <div class="property-subtext">
+          Database passwords, connection strings, and hosts are strictly withheld from UI disclosure.
+        </div>
+      </div>
+
+      <!-- 6. Upload Storage -->
+      <div class="property-card">
+        <div class="property-label">
+          <span>Project Document Uploads</span>
+        </div>
+        <div class="property-value" id="cfg-upload-dir">
+          {{ sys_config.upload_dir }}
+        </div>
+        <div class="property-subtext">
+          Local directory store &bull; Max limit: <strong>{{ sys_config.max_file_size_mb }} MB</strong> per document.
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ======================================================================= -->
+<!-- SECTION 4: INFRASTRUCTURE HEALTH TELEMETRY -->
+<!-- ======================================================================= -->
+<div class="settings-section-card" id="section-infrastructure-health">
+  <div class="settings-section-header">
+    <div class="settings-section-title-wrap">
+      <div class="settings-section-icon settings-icon-emerald">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline>
+        </svg>
+      </div>
+      <div>
+        <h2 class="settings-section-title">Infrastructure Health Probes</h2>
+        <p class="settings-section-subtitle">Real-time status probes verifying database responsiveness, migration schema state, and background processing.</p>
+      </div>
+    </div>
+    <span class="badge badge-success" id="infra-overall-badge">Probes Responsive</span>
+  </div>
+
+  <div class="settings-section-body">
+    <div class="services-grid">
+      {% for s in services %}
+      <div class="service-card" id="service-card-{{ s.id }}">
+        <div>
+          <div class="service-card-header">
+            <div>
+              <h3 class="service-name">{{ s.name }}</h3>
+              <span class="service-type">{{ s.type }}</span>
+            </div>
+            <div>
+              {% if s.status_code == 'operational' %}
+              <span class="badge badge-success" id="status-badge-{{ s.id }}">
+                <span class="status-dot status-dot-success"></span>{{ s.status }}
+              </span>
+              {% elif s.status_code == 'degraded' %}
+              <span class="badge badge-danger" id="status-badge-{{ s.id }}">
+                <span class="status-dot status-dot-danger"></span>{{ s.status }}
+              </span>
+              {% elif s.status_code == 'unmonitored' %}
+              <span class="badge badge-unmonitored" id="status-badge-{{ s.id }}">
+                <span class="status-dot status-dot-neutral"></span>{{ s.status }}
+              </span>
+              {% else %}
+              <span class="badge badge-warning" id="status-badge-{{ s.id }}">
+                <span class="status-dot status-dot-warning"></span>{{ s.status }}
+              </span>
+              {% endif %}
+            </div>
+          </div>
+
+          <div class="service-probe-row" id="status-probe-{{ s.id }}">
+            Probe: {{ s.probe }}
+          </div>
+        </div>
+
+        <div class="service-details">
+          {% if s.id == 'alembic' %}
+          Current migration head: <code id="telemetry-alembic-head" style="font-weight: 700; color: #2563EB;">{{ alembic_head }}</code>
+          {% else %}
+          {{ s.details }}
+          {% endif %}
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+
+<!-- Telemetry Toast Popup -->
+<div id="telemetry-toast" class="telemetry-toast" role="status" aria-live="polite"></div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="/static/js/administration/super_admin/system_security.js"></script>
+{% endblock %}

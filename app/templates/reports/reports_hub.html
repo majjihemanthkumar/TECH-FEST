@@ -1,0 +1,241 @@
+{% extends "base.html" %}
+
+{% block is_dashboard %}true{% endblock %}
+
+{% block title %}Reports & Export Hub — Poly Techfest 2026–27{% endblock %}
+
+{% block content %}
+<div class="container" style="max-width: 1240px; margin: 2rem auto; padding: 0 1.5rem;">
+  
+  <!-- Header Block -->
+  <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 2.25rem; flex-wrap: wrap; gap: 1.25rem;">
+    <div>
+      <div style="display: inline-flex; align-items: center; gap: 0.4rem; font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--color-primary); font-weight: 700; margin-bottom: 0.35rem;">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+        <span>Executive Intelligence Center</span>
+      </div>
+      <h1 style="font-size: 2rem; font-weight: 800; color: #0f172a; margin: 0 0 0.5rem 0; letter-spacing: -0.02em;">
+        Analytical Reporting & Export Center
+      </h1>
+      <p style="color: var(--color-text-muted); margin: 0; font-size: 0.96rem;">
+        Official real-time analytics, role-scoped data extracts, and verified Excel/PDF generation.
+      </p>
+    </div>
+    <div>
+      <span class="badge" style="background: #eff6ff; color: var(--color-primary); border: 1px solid #bfdbfe; padding: 0.55rem 1.15rem; font-size: 0.85rem; font-weight: 700;">
+        Access Scope: {{ user.role }}
+      </span>
+    </div>
+  </div>
+
+  <!-- Quick Export Action Cards -->
+  <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 1.5rem; margin-bottom: 2.5rem;">
+    
+    <!-- Statewide Exports (Super Admin / State Director) -->
+    {% if user.role in ['SUPER_ADMIN', 'ADMIN', 'STATE_DIRECTOR'] %}
+    <div class="card spotlight-card" style="padding: 1.75rem;">
+      <div style="display: flex; align-items: center; gap: 0.85rem; margin-bottom: 1rem;">
+        <span style="background: #eff6ff; color: var(--color-primary); width: 44px; height: 44px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 1.25rem; box-shadow: 0 2px 6px rgba(37, 99, 235, 0.15);">
+          🏛️
+        </span>
+        <div>
+          <h3 style="margin: 0; font-size: 1.15rem; font-weight: 800; color: #0f172a;">Statewide Report</h3>
+          <span style="font-size: 0.75rem; color: var(--color-text-muted); font-weight: 600;">Andhra Pradesh DTE Master Roll</span>
+        </div>
+      </div>
+      <p style="color: var(--color-text-muted); font-size: 0.88rem; line-height: 1.5; margin-bottom: 1.5rem;">
+        Comprehensive state-level participation, milestone audit, zone distribution, and award statistics.
+      </p>
+      <div style="display: flex; gap: 0.75rem;">
+        <a href="/api/reports/export/excel/statewide" class="btn btn-primary" style="flex: 1; text-align: center; justify-content: center; padding: 0.55rem; font-size: 0.85rem;">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="16" y2="17"/></svg>
+          Excel (.xlsx)
+        </a>
+        <a href="/api/reports/export/pdf/statewide" class="btn btn-outline" style="flex: 1; text-align: center; justify-content: center; padding: 0.55rem; font-size: 0.85rem;">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+          PDF Summary
+        </a>
+      </div>
+    </div>
+    {% endif %}
+
+    <!-- Zonal Exports (Zonal Principal / Admins) -->
+    {% if user.role in ['ZONAL_PRINCIPAL', 'SUPER_ADMIN', 'ADMIN', 'STATE_DIRECTOR'] %}
+    <div class="card spotlight-card" style="padding: 1.75rem;">
+      <div style="display: flex; align-items: center; gap: 0.85rem; margin-bottom: 1rem;">
+        <span style="background: #f0fdf4; color: var(--color-success); width: 44px; height: 44px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 1.25rem; box-shadow: 0 2px 6px rgba(22, 163, 74, 0.15);">
+          📍
+        </span>
+        <div>
+          <h3 style="margin: 0; font-size: 1.15rem; font-weight: 800; color: #0f172a;">Zonal Performance</h3>
+          <span style="font-size: 0.75rem; color: var(--color-text-muted); font-weight: 600;">Exhibition Center Audit</span>
+        </div>
+      </div>
+      <p style="color: var(--color-text-muted); font-size: 0.88rem; line-height: 1.5; margin-bottom: 1.5rem;">
+        Zone-specific evaluation completion rates, stall check-ins, score distribution, and state qualifiers.
+      </p>
+      {% set target_zone_id = user.assigned_zone_id if user.assigned_zone_id else 1 %}
+      <div style="display: flex; gap: 0.75rem;">
+        <a href="/api/reports/export/excel/zonal/{{ target_zone_id }}" class="btn btn-primary" style="flex: 1; text-align: center; justify-content: center; padding: 0.55rem; font-size: 0.85rem;">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="16" y2="17"/></svg>
+          Excel (.xlsx)
+        </a>
+        <a href="/api/reports/export/pdf/zonal/{{ target_zone_id }}" class="btn btn-outline" style="flex: 1; text-align: center; justify-content: center; padding: 0.55rem; font-size: 0.85rem;">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+          PDF Summary
+        </a>
+      </div>
+    </div>
+    {% endif %}
+
+    <!-- Institutional Exports (Principal / Admins) -->
+    {% if user.role in ['PRINCIPAL', 'SUPER_ADMIN', 'ADMIN', 'STATE_DIRECTOR'] %}
+    <div class="card spotlight-card" style="padding: 1.75rem;">
+      <div style="display: flex; align-items: center; gap: 0.85rem; margin-bottom: 1rem;">
+        <span style="background: #faf5ff; color: #7c3aed; width: 44px; height: 44px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 1.25rem; box-shadow: 0 2px 6px rgba(124, 58, 237, 0.15);">
+          🏫
+        </span>
+        <div>
+          <h3 style="margin: 0; font-size: 1.15rem; font-weight: 800; color: #0f172a;">Institutional Report</h3>
+          <span style="font-size: 0.75rem; color: var(--color-text-muted); font-weight: 600;">Polytechnic College Overview</span>
+        </div>
+      </div>
+      <p style="color: var(--color-text-muted); font-size: 0.88rem; line-height: 1.5; margin-bottom: 1.5rem;">
+        College-level proposal submission counts, departmental breakdown, prototypes, and awards won.
+      </p>
+      {% set target_inst_id = user.institution_id if user.institution_id else 1 %}
+      <div style="display: flex; gap: 0.75rem;">
+        <a href="/api/reports/export/excel/institutional/{{ target_inst_id }}" class="btn btn-primary" style="flex: 1; text-align: center; justify-content: center; padding: 0.55rem; font-size: 0.85rem;">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="16" y2="17"/></svg>
+          Excel (.xlsx)
+        </a>
+        <a href="/api/reports/export/pdf/institutional/{{ target_inst_id }}" class="btn btn-outline" style="flex: 1; text-align: center; justify-content: center; padding: 0.55rem; font-size: 0.85rem;">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+          PDF Summary
+        </a>
+      </div>
+    </div>
+    {% endif %}
+
+  </div>
+
+  <!-- Competition Event Exports Table -->
+  <div class="card" style="padding: 1.75rem; margin-bottom: 2.5rem;">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.25rem; flex-wrap: wrap; gap: 0.75rem;">
+      <div>
+        <h3 style="font-size: 1.25rem; font-weight: 800; color: #0f172a; margin: 0 0 0.25rem 0;">
+          Event-Specific Operational Extracts
+        </h3>
+        <p style="color: var(--color-text-muted); font-size: 0.88rem; margin: 0;">
+          Download jury scoring pads, participant master rosters, and official ranked results per event.
+        </p>
+      </div>
+      <span class="badge" style="background: #f1f5f9; color: var(--color-text-muted); font-weight: 700;">
+        {{ events|length }} Events Scheduled
+      </span>
+    </div>
+
+    <div style="overflow-x: auto;">
+      <table class="data-table" style="width: 100%; border-collapse: collapse; font-size: 0.9rem;">
+        <thead>
+          <tr>
+            <th>Event Name</th>
+            <th>Type</th>
+            <th>Event Date</th>
+            <th>Results Status</th>
+            <th style="text-align: right;">Available Extracts</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for ev in events %}
+          <tr>
+            <td style="font-weight: 700; color: #0f172a;">{{ ev.name }}</td>
+            <td>
+              <span class="badge badge-role">{{ ev.event_type }}</span>
+            </td>
+            <td style="color: var(--color-text-muted); font-size: 0.85rem;">{{ ev.event_date }}</td>
+            <td>
+              {% if ev.is_results_published %}
+                <span class="badge badge-success">
+                  <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>
+                  Published
+                </span>
+              {% else %}
+                <span class="badge badge-warning">Unpublished / Confidential</span>
+              {% endif %}
+            </td>
+            <td style="text-align: right;">
+              <div style="display: inline-flex; gap: 0.4rem; justify-content: flex-end;">
+                <a href="/api/reports/export/excel/master-roster/{{ ev.id }}" class="btn btn-outline btn-sm" title="Download Master Roster (.xlsx)">
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+                  Roster
+                </a>
+                <a href="/api/reports/export/excel/jury-scoring/{{ ev.id }}" class="btn btn-outline btn-sm" title="Download Jury Scoring (.xlsx)">
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+                  Scoring
+                </a>
+                <a href="/api/reports/export/excel/ranked-results/{{ ev.id }}" class="btn btn-primary btn-sm" title="Download Ranked Results (.xlsx)">
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="7"/><polyline points="8.21 13.89 7 23 12 20 17 23 15.79 13.88"/></svg>
+                  Results
+                </a>
+              </div>
+            </td>
+          </tr>
+          {% else %}
+          <tr>
+            <td colspan="5" style="padding: 2.5rem; text-align: center; color: var(--color-text-muted);">
+              No competition events scheduled for the current academic edition.
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Live Analytics Preview Block (Statewide Zone Breakdown) -->
+  {% if statewide_report %}
+  <div class="card" style="padding: 1.75rem;">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.25rem;">
+      <h3 style="font-size: 1.25rem; font-weight: 800; color: #0f172a; margin: 0;">
+        Statewide Competition Zone Breakdown
+      </h3>
+      <span class="badge" style="background: #eff6ff; color: var(--color-primary); font-weight: 700;">
+        Live Data
+      </span>
+    </div>
+    <div style="overflow-x: auto;">
+      <table class="data-table" style="width: 100%; border-collapse: collapse; font-size: 0.88rem;">
+        <thead>
+          <tr>
+            <th>Zone Code</th>
+            <th>Zone Name</th>
+            <th>Colleges</th>
+            <th>Proposals</th>
+            <th>Approved</th>
+            <th>Prototypes</th>
+            <th>Zonal Reg</th>
+            <th>State Finalists</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for z in statewide_report.zone_breakdown %}
+          <tr>
+            <td><strong style="color: var(--color-primary);">{{ z.zone_code }}</strong></td>
+            <td style="font-weight: 600; color: #0f172a;">{{ z.zone_name }}</td>
+            <td>{{ z.total_institutions }}</td>
+            <td>{{ z.total_projects }}</td>
+            <td><span class="badge badge-success">{{ z.approved_projects }}</span></td>
+            <td>{{ z.prototype_completed }}</td>
+            <td>{{ z.zonal_registered }}</td>
+            <td><strong style="color: #7c3aed;">{{ z.state_qualified }}</strong></td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+  {% endif %}
+
+</div>
+{% endblock %}

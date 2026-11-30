@@ -1,0 +1,116 @@
+<!-- ======================================================================
+     POLYTECHFEST 2026–27 — SUPER ADMIN AUTHORITATIVE NAVIGATION MENU
+     Contains EXACTLY the eight authoritative primary sections in order:
+     1. Dashboard
+     2. Edition Management
+     3. Master Data Management (Districts, Zones, Departments, Institutions)
+     4. Admin Management
+     5. Event & Evaluation Configuration
+     6. System & Security Settings
+     7. Audit Logs
+     8. Governance & Approvals
+     ====================================================================== -->
+
+<div class="admin-nav-group">
+  <div class="admin-nav-heading">Apex Governance</div>
+
+  <!-- 1. Dashboard -->
+  <a href="/admin/dashboard" class="admin-nav-item {% if active_nav_id == 'dashboard' %}active{% endif %}" data-nav-id="dashboard" title="Statewide Governance Overview &amp; Live Telemetry">
+    <div class="admin-nav-icon">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="3" y="3" width="7" height="7" rx="1"></rect>
+        <rect x="14" y="3" width="7" height="7" rx="1"></rect>
+        <rect x="14" y="14" width="7" height="7" rx="1"></rect>
+        <rect x="3" y="14" width="7" height="7" rx="1"></rect>
+      </svg>
+    </div>
+    <span class="admin-nav-label">Dashboard</span>
+  </a>
+
+  <!-- 2. Edition Management -->
+  <a href="/admin/editions" class="admin-nav-item {% if active_nav_id == 'editions' %}active{% endif %}" data-nav-id="editions" title="Competition Seasons &amp; Lifecycle State Machine">
+    <div class="admin-nav-icon">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+        <line x1="16" y1="2" x2="16" y2="6"></line>
+        <line x1="8" y1="2" x2="8" y2="6"></line>
+        <line x1="3" y1="10" x2="21" y2="10"></line>
+      </svg>
+    </div>
+    <span class="admin-nav-label">Edition Management</span>
+  </a>
+
+  <!-- 3. Master Data Management -->
+  <a href="/admin/master-data" class="admin-nav-item {% if active_nav_id == 'master-data' %}active{% endif %}" data-nav-id="master-data" title="Districts, 6 Zones, Departments, and Institutions Catalog">
+    <div class="admin-nav-icon">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path>
+        <polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline>
+        <line x1="12" y1="22.08" x2="12" y2="12"></line>
+      </svg>
+    </div>
+    <span class="admin-nav-label">Master Data Management</span>
+  </a>
+</div>
+
+<div class="admin-nav-group">
+  <div class="admin-nav-heading">Administration &amp; Oversight</div>
+
+  <!-- 4. Admin Management -->
+  <a href="/admin/admins" class="admin-nav-item {% if active_nav_id == 'admins' %}active{% endif %}" data-nav-id="admins" title="Tier 2 Operational Admin Account Provisioning &amp; Status">
+    <div class="admin-nav-icon">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+        <circle cx="9" cy="7" r="4"></circle>
+        <path d="M22 21v-2a4 4 0 0 0-3-3.87"></path>
+        <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+      </svg>
+    </div>
+    <span class="admin-nav-label">Admin Management</span>
+  </a>
+
+  <!-- 5. Event & Evaluation Configuration -->
+  <a href="/admin/event-config" class="admin-nav-item {% if active_nav_id == 'event-config' %}active{% endif %}" data-nav-id="event-config" title="Competition Structure, Windows, and 110-Point Rubric Rules">
+    <div class="admin-nav-icon">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
+      </svg>
+    </div>
+    <span class="admin-nav-label">Event &amp; Evaluation Config</span>
+  </a>
+
+  <!-- 6. System & Security Settings -->
+  <a href="/admin/system-settings" class="admin-nav-item {% if active_nav_id == 'system-settings' %}active{% endif %}" data-nav-id="system-settings" title="Authentication Policies, Session Governance, and Infrastructure Telemetry">
+    <div class="admin-nav-icon">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+        <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+      </svg>
+    </div>
+    <span class="admin-nav-label">System &amp; Security Settings</span>
+  </a>
+
+  <!-- 7. Audit Logs -->
+  <a href="/admin/audit-logs" class="admin-nav-item {% if active_nav_id == 'audit-logs' %}active{% endif %}" data-nav-id="audit-logs" title="Immutable Platform Audit Trails &amp; Security Access Logs">
+    <div class="admin-nav-icon">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+        <polyline points="14 2 14 8 20 8"></polyline>
+        <line x1="16" y1="13" x2="8" y2="13"></line>
+        <line x1="16" y1="17" x2="8" y2="17"></line>
+        <polyline points="10 9 9 9 8 9"></polyline>
+      </svg>
+    </div>
+    <span class="admin-nav-label">Audit Logs</span>
+  </a>
+
+  <!-- 8. Governance & Approvals -->
+  <a href="/admin/governance" class="admin-nav-item {% if active_nav_id == 'governance' %}active{% endif %}" data-nav-id="governance" title="DEC-017 Two-Person Score Approvals &amp; Audited Emergency Overrides">
+    <div class="admin-nav-icon">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+      </svg>
+    </div>
+    <span class="admin-nav-label">Governance &amp; Approvals</span>
+  </a>
+</div>

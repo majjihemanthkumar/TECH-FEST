@@ -1,0 +1,349 @@
+{% extends "base.html" %}
+
+{% block is_dashboard %}true{% endblock %}
+
+{% block title %}
+  {% if user.role == 'HOS' %}
+    Department Project Proposals &amp; Weekly Milestones
+  {% elif user.role == 'PRINCIPAL' %}
+    Institutional Projects &amp; Approvals Roster
+  {% elif user.role == 'ZONAL_PRINCIPAL' %}
+    Zonal Regional Projects Roster
+  {% else %}
+    Projects Operational Roster
+  {% endif %}
+  &bull; Poly Techfest 2026–27
+{% endblock %}
+
+{% block content %}
+<div class="container" style="max-width: 1400px; margin: 1.75rem auto; padding: 0 1.5rem;">
+
+  <!-- Page Header -->
+  <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 2rem; flex-wrap: wrap; gap: 1.25rem;">
+    <div>
+      <div style="display: inline-flex; align-items: center; gap: 0.4rem; font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--primary); font-weight: 700; margin-bottom: 0.35rem;">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path></svg>
+        <span>Project Lifecycle &amp; Development Queue</span>
+      </div>
+      <h1 style="font-size: 2rem; font-weight: 800; color: var(--text-main); margin: 0 0 0.4rem 0; letter-spacing: -0.02em;">
+        {% if user.role == 'HOS' %}
+          Department Project Proposals &amp; Weekly Milestones
+        {% elif user.role == 'PRINCIPAL' %}
+          Institutional Projects &amp; Approvals Roster
+        {% elif user.role == 'ZONAL_PRINCIPAL' %}
+          Zonal Regional Projects Roster
+        {% else %}
+          Statewide Projects Operational Roster
+        {% endif %}
+      </h1>
+      <p style="color: var(--text-muted); margin: 0; font-size: 0.95rem; max-width: 850px;">
+        Track student innovation proposals, Permanent Project IDs, team rosters, weekly milestone logs, and prototype verification.
+      </p>
+    </div>
+
+    <div style="display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap;">
+      <span class="badge badge-primary" style="font-size: 0.85rem; padding: 0.5rem 1rem; font-weight: 700;">
+        Scope: {{ user.role.replace('_', ' ') }}
+      </span>
+      {% if user.role == 'HOS' %}
+        <a href="/projects/create" class="btn btn-primary btn-sm" style="display: inline-flex; align-items: center; gap: 0.4rem;">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+          Propose New Project
+        </a>
+      {% endif %}
+      <a href="/dashboard" class="btn btn-secondary btn-sm" style="display: inline-flex; align-items: center; gap: 0.4rem;">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
+        Dashboard
+      </a>
+    </div>
+  </div>
+
+  <!-- KPI Metric Cards -->
+  {% if metrics %}
+  <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1.25rem; margin-bottom: 2rem;">
+    <!-- Total Proposals -->
+    <a href="/dashboard/projects" class="card card-elevated" style="text-decoration: none; padding: 1.25rem; border-left: 4px solid var(--primary); display: flex; align-items: center; gap: 1rem; cursor: pointer; transition: transform 0.15s ease, box-shadow 0.15s ease; {% if not selected_status and not overdue_only %}background: var(--bg-surface-hover); box-shadow: var(--shadow-md);{% endif %}" title="View all proposals in scope">
+      <div style="width: 44px; height: 44px; border-radius: 10px; background: rgba(37, 99, 235, 0.1); color: var(--primary); display: flex; align-items: center; justify-content: center;">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path></svg>
+      </div>
+      <div>
+        <div style="font-size: 1.75rem; font-weight: 800; color: var(--text-main); line-height: 1;">{{ metrics.total_projects }}</div>
+        <div style="font-size: 0.8rem; color: var(--text-muted); font-weight: 600; margin-top: 0.25rem;">Total Proposals in Scope</div>
+      </div>
+    </a>
+
+    <!-- Approved for Development -->
+    <a href="/dashboard/projects?status_filter=Approved+for+Development" class="card card-elevated" style="text-decoration: none; padding: 1.25rem; border-left: 4px solid var(--success); display: flex; align-items: center; gap: 1rem; cursor: pointer; transition: transform 0.15s ease, box-shadow 0.15s ease; {% if selected_status == 'Approved for Development' %}background: var(--bg-surface-hover); box-shadow: var(--shadow-md);{% endif %}" title="Filter proposals approved for development">
+      <div style="width: 44px; height: 44px; border-radius: 10px; background: rgba(16, 185, 129, 0.1); color: var(--success); display: flex; align-items: center; justify-content: center;">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+      </div>
+      <div>
+        <div style="font-size: 1.75rem; font-weight: 800; color: var(--text-main); line-height: 1;">{{ metrics.approved_count }}</div>
+        <div style="font-size: 0.8rem; color: var(--text-muted); font-weight: 600; margin-top: 0.25rem;">Approved for Development</div>
+      </div>
+    </a>
+
+    <!-- Working Prototypes Built -->
+    <a href="/dashboard/projects?status_filter=Functional+Prototype+Built" class="card card-elevated" style="text-decoration: none; padding: 1.25rem; border-left: 4px solid #8b5cf6; display: flex; align-items: center; gap: 1rem; cursor: pointer; transition: transform 0.15s ease, box-shadow 0.15s ease; {% if selected_status == 'Functional Prototype Built' %}background: var(--bg-surface-hover); box-shadow: var(--shadow-md);{% endif %}" title="Filter proposals with working prototypes built">
+      <div style="width: 44px; height: 44px; border-radius: 10px; background: rgba(139, 92, 246, 0.1); color: #8b5cf6; display: flex; align-items: center; justify-content: center;">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18"/><path d="M9 21V9"/></svg>
+      </div>
+      <div>
+        <div style="font-size: 1.75rem; font-weight: 800; color: var(--text-main); line-height: 1;">{{ metrics.prototype_built_count }}</div>
+        <div style="font-size: 0.8rem; color: var(--text-muted); font-weight: 600; margin-top: 0.25rem;">Prototypes Built</div>
+      </div>
+    </a>
+
+    <!-- Overdue Reports -->
+    <a href="/dashboard/projects?overdue_only=true" class="card card-elevated" style="text-decoration: none; padding: 1.25rem; border-left: 4px solid {% if metrics.overdue_count > 0 %}var(--danger){% else %}var(--success){% endif %}; display: flex; align-items: center; gap: 1rem; cursor: pointer; transition: transform 0.15s ease, box-shadow 0.15s ease; {% if overdue_only %}background: var(--bg-surface-hover); box-shadow: var(--shadow-md);{% endif %}" title="Filter proposals with overdue weekly updates">
+      <div style="width: 44px; height: 44px; border-radius: 10px; background: {% if metrics.overdue_count > 0 %}rgba(239, 68, 68, 0.1){% else %}rgba(16, 185, 129, 0.1){% endif %}; color: {% if metrics.overdue_count > 0 %}var(--danger){% else %}var(--success){% endif %}; display: flex; align-items: center; justify-content: center;">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+      </div>
+      <div>
+        <div style="font-size: 1.75rem; font-weight: 800; color: var(--text-main); line-height: 1;">{{ metrics.overdue_count }}</div>
+        <div style="font-size: 0.8rem; color: var(--text-muted); font-weight: 600; margin-top: 0.25rem;">
+          {% if metrics.overdue_count > 0 %}
+            <span style="color: var(--danger);">⚠ Reports Overdue (>7d)</span>
+          {% else %}
+            Weekly Logs on Track
+          {% endif %}
+        </div>
+      </div>
+    </a>
+  </div>
+  {% endif %}
+
+  <!-- Filter & Query Bar -->
+  <div class="card card-elevated" style="margin-bottom: 2rem; padding: 1.25rem 1.5rem;">
+    <form method="GET" action="/dashboard/projects" style="display: flex; gap: 1rem; flex-wrap: wrap; align-items: flex-end;">
+      <!-- Search Input -->
+      <div style="flex: 2; min-width: 240px;">
+        <label class="form-label" style="font-size: 0.78rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-muted); margin-bottom: 0.4rem;">
+          Search Projects
+        </label>
+        <input
+          type="text"
+          name="search"
+          id="project-search-input"
+          class="form-control"
+          placeholder="Filter by title, permanent ID, mentor..."
+          value="{{ search_query }}"
+          onkeyup="instantFilterProjectTable(this.value)"
+        >
+      </div>
+
+      <!-- Discipline Filter -->
+      <div style="flex: 1.5; min-width: 200px;">
+        <label class="form-label" style="font-size: 0.78rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-muted); margin-bottom: 0.4rem;">
+          Discipline
+        </label>
+        <select name="discipline" class="form-control" onchange="this.form.submit()">
+          <option value="">All Disciplines</option>
+          {% for d in disciplines %}
+            <option value="{{ d }}" {% if selected_discipline == d %}selected{% endif %}>{{ d }}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <!-- Status Filter -->
+      <div style="flex: 1.5; min-width: 180px;">
+        <label class="form-label" style="font-size: 0.78rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-muted); margin-bottom: 0.4rem;">
+          Lifecycle Status
+        </label>
+        <select name="status_filter" class="form-control" onchange="this.form.submit()">
+          <option value="">All Statuses</option>
+          {% if user.role not in ['PRINCIPAL', 'ZONAL_PRINCIPAL'] %}
+            <option value="Draft" {% if selected_status == 'Draft' %}selected{% endif %}>Draft</option>
+          {% endif %}
+          <option value="Under Review" {% if selected_status == 'Under Review' %}selected{% endif %}>Under Review</option>
+          <option value="Submitted" {% if selected_status == 'Submitted' %}selected{% endif %}>Submitted</option>
+          <option value="Approved for Development" {% if selected_status == 'Approved for Development' %}selected{% endif %}>Approved for Development</option>
+          <option value="Functional Prototype Built" {% if selected_status == 'Functional Prototype Built' %}selected{% endif %}>Functional Prototype Built</option>
+          <option value="Returned for Correction" {% if selected_status == 'Returned for Correction' %}selected{% endif %}>Returned for Correction</option>
+          <option value="Withdrawn" {% if selected_status == 'Withdrawn' %}selected{% endif %}>Withdrawn</option>
+        </select>
+      </div>
+
+      <!-- Overdue Filter Checkbox -->
+      <div style="display: flex; align-items: center; padding-bottom: 0.5rem;">
+        <label style="display: flex; align-items: center; gap: 0.5rem; font-size: 0.85rem; cursor: pointer;">
+          <input type="checkbox" name="overdue_only" value="true" {% if overdue_only %}checked{% endif %} onchange="this.form.submit()" style="accent-color: var(--danger); width: 16px; height: 16px;">
+          <span style="font-weight: 600; color: {% if overdue_only %}var(--danger){% else %}var(--text-main){% endif %};">Overdue Logs Only</span>
+        </label>
+      </div>
+
+      <!-- Submit & Clear Buttons -->
+      <div style="display: flex; gap: 0.5rem; align-items: center;">
+        <button type="submit" class="btn btn-primary" style="padding: 0.6rem 1.15rem; font-size: 0.85rem;">
+          Filter
+        </button>
+        {% if search_query or selected_discipline or selected_status or overdue_only %}
+          <a href="/dashboard/projects" class="btn btn-secondary" style="padding: 0.6rem 1rem; font-size: 0.85rem;" title="Reset filters">
+            Clear
+          </a>
+        {% endif %}
+      </div>
+    </form>
+  </div>
+
+  <!-- Projects Table Card -->
+  <div class="card card-elevated" style="margin-bottom: 2.5rem;">
+    <div class="card-header" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+      <div>
+        <h2 class="card-title" style="margin: 0; font-size: 1.25rem;">Projects Roster</h2>
+        <p class="card-subtitle" style="margin: 0.25rem 0 0 0;">
+          Showing {{ enriched_projects|length }} project proposal{% if enriched_projects|length != 1 %}s{% endif %} scoped to your authorization.
+        </p>
+      </div>
+
+      <div style="display: flex; gap: 0.5rem; align-items: center;">
+        <span class="badge badge-role" style="font-size: 0.78rem; font-family: var(--font-mono);">
+          {{ enriched_projects|length }} Proposals
+        </span>
+      </div>
+    </div>
+
+    <div class="table-responsive">
+      <table class="data-table" id="projects-table">
+        <thead>
+          <tr>
+            <th style="min-width: 140px;">ID / Ref</th>
+            <th style="min-width: 250px;">Project Title</th>
+            <th style="min-width: 180px;">Discipline</th>
+            <th style="min-width: 160px;">Team Roster</th>
+            <th style="min-width: 160px;">Lifecycle Status</th>
+            <th style="min-width: 160px;">Health &amp; Milestones</th>
+            <th style="text-align: right; min-width: 130px;">Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for item in enriched_projects %}
+          {% set p = item.project %}
+          <tr data-search-target="{{ (p.title ~ ' ' ~ (p.permanent_project_id or '') ~ ' ' ~ (p.discipline or '') ~ ' ' ~ (p.mentor.full_name if p.mentor else '') ~ ' ' ~ (p.institution.name if p.institution else ''))|lower }}">
+            <!-- ID / Ref -->
+            <td>
+              {% if p.permanent_project_id %}
+                <span class="badge badge-primary" style="font-family: var(--font-mono); font-weight: 700; font-size: 0.78rem;">
+                  {{ p.permanent_project_id }}
+                </span>
+              {% else %}
+                <span style="font-size: 0.8rem; color: var(--text-muted); font-family: var(--font-mono);">Draft #{{ p.id }}</span>
+              {% endif %}
+            </td>
+
+            <!-- Title & Details -->
+            <td>
+              <div style="font-weight: 700; color: var(--text-main); font-size: 0.92rem;">
+                {{ p.title }}
+              </div>
+              {% if user.role in ['PRINCIPAL', 'SUPER_ADMIN', 'ADMIN', 'STATE_DIRECTOR', 'ZONAL_PRINCIPAL'] and p.institution %}
+                <div style="font-size: 0.75rem; color: var(--text-muted); margin-top: 0.15rem;">
+                  {{ p.institution.name }}{% if p.department %} &bull; {{ p.department.name }}{% endif %}
+                </div>
+              {% endif %}
+            </td>
+
+            <!-- Discipline -->
+            <td>
+              <span class="badge badge-role" style="font-size: 0.78rem;">{{ p.discipline }}</span>
+            </td>
+
+            <!-- Roster -->
+            <td>
+              <div style="font-size: 0.85rem; font-weight: 600; color: var(--text-main);">
+                {{ p.students|length }} student{% if p.students|length != 1 %}s{% endif %}
+              </div>
+              <div style="font-size: 0.75rem; color: var(--text-muted); margin-top: 0.1rem;">
+                Mentor: {{ p.mentor.full_name if p.mentor else '—' }}
+              </div>
+            </td>
+
+            <!-- Lifecycle Status -->
+            <td>
+              {% if p.status == 'Approved for Development' %}
+                <span class="badge badge-success">Approved</span>
+              {% elif p.status == 'Functional Prototype Built' %}
+                <span class="badge badge-primary" style="font-weight: 700;">Prototype Built</span>
+              {% elif p.status in ['Under Review', 'Submitted'] %}
+                <span class="badge badge-warning">Under Review</span>
+              {% elif p.status == 'Returned for Correction' %}
+                <span class="badge badge-danger">Returned</span>
+              {% elif p.status == 'Withdrawn' %}
+                <span class="badge" style="font-weight: 700; color: #64748b; background: #f1f5f9; border: 1px solid #cbd5e1;">WITHDRAWN</span>
+              {% else %}
+                <span class="badge badge-role">{{ p.status }}</span>
+              {% endif %}
+            </td>
+
+            <!-- Health & Milestones -->
+            <td>
+              <div style="display: flex; flex-direction: column; gap: 0.25rem;">
+                {% if p.prototype_built_milestone and p.status != 'Withdrawn' %}
+                  <span class="badge badge-success" style="font-size: 0.72rem; width: fit-content;">✔ Prototype Built</span>
+                {% elif p.status == 'Withdrawn' %}
+                  <span class="badge" style="font-size: 0.72rem; width: fit-content; background: #f1f5f9; color: #64748b; border: 1px solid #cbd5e1;">Withdrawn</span>
+                {% endif %}
+
+                {% if item.is_overdue and p.status != 'Withdrawn' %}
+                  <span class="badge badge-danger" style="font-size: 0.72rem; width: fit-content;">⚠ Overdue ({{ item.days_since_last_update }}d)</span>
+                {% elif item.last_progress_update_at and p.status != 'Withdrawn' %}
+                  <span style="font-size: 0.75rem; color: var(--text-muted);">Logged {{ item.days_since_last_update }}d ago</span>
+                {% elif p.status != 'Withdrawn' %}
+                  <span style="font-size: 0.75rem; color: var(--text-muted);">No log yet</span>
+                {% endif %}
+              </div>
+            </td>
+
+            <!-- Action Button -->
+            <td style="text-align: right;">
+              <a href="/dashboard/projects/{{ p.id }}" class="btn btn-secondary btn-sm" style="font-size: 0.78rem; padding: 0.35rem 0.75rem;">
+                {% if user.role == 'PRINCIPAL' and p.status in ['Under Review', 'Submitted'] %}
+                  Review Proposal &rarr;
+                {% else %}
+                  View Details &rarr;
+                {% endif %}
+              </a>
+            </td>
+          </tr>
+          {% else %}
+          <tr>
+            <td colspan="7" style="text-align: center; color: var(--text-muted); padding: 3.5rem 1.5rem;">
+              <div style="font-size: 2.5rem; margin-bottom: 0.75rem;">📂</div>
+              <div style="font-size: 1.1rem; font-weight: 700; color: var(--text-main); margin-bottom: 0.35rem;">No Project Proposals Found</div>
+              <p style="font-size: 0.9rem; max-width: 480px; margin: 0 auto; color: var(--text-muted);">
+                {% if selected_status == 'Withdrawn' %}
+                  No withdrawn project proposals found matching the selected filters.
+                {% elif selected_status == 'Functional Prototype Built' %}
+                  No project proposals with completed functional prototypes found.
+                {% elif user.role == 'HOS' %}
+                  You have not proposed any projects matching the current filter criteria yet. Click below to formulate your department's proposal.
+                {% else %}
+                  No project proposals currently match your query or filters.
+                {% endif %}
+              </p>
+              {% if user.role == 'HOS' and selected_status not in ['Withdrawn', 'Functional Prototype Built'] %}
+                <div style="margin-top: 1.25rem;">
+                  <a href="/projects/create" class="btn btn-primary btn-sm">+ Propose Project Now</a>
+                </div>
+              {% endif %}
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  function instantFilterProjectTable(query) {
+    const q = query.toLowerCase().trim();
+    const rows = document.querySelectorAll('#projects-table tbody tr[data-search-target]');
+    rows.forEach(row => {
+      const text = row.getAttribute('data-search-target') || '';
+      row.style.display = text.includes(q) ? '' : 'none';
+    });
+  }
+</script>
+{% endblock %}

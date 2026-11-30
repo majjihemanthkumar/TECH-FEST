@@ -1,0 +1,405 @@
+{% extends "base.html" %}
+
+{% block title %}Propose New Project &bull; Poly Techfest 2026–27{% endblock %}
+
+{% block content %}
+<div class="container-narrow">
+  
+  <!-- Header Navigation & Title -->
+  <div style="margin-bottom: 2rem;">
+    <a href="/dashboard" class="btn btn-secondary btn-sm" style="margin-bottom: 0.75rem; display: inline-flex; align-items: center; gap: 0.35rem;">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>
+      <span>Back to Dashboard</span>
+    </a>
+    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+      <div>
+        <h1 style="font-size: 1.85rem; font-weight: 800; color: var(--text-main); margin: 0;">
+          Formulate &amp; Propose Project Idea
+        </h1>
+        <p style="color: var(--text-secondary); font-size: 0.9rem; margin-top: 0.25rem;">
+          Head of Section: <strong>{{ user.full_name }}</strong> &bull; Dept: <strong>{{ user.department.name if user.department else 'Engineering' }}</strong> ({{ user.institution.name if user.institution else '' }})
+        </p>
+      </div>
+      <span class="badge badge-primary">Phase 5 Active</span>
+    </div>
+  </div>
+
+  <div id="alert-banner" style="display: none; padding: 0.95rem 1.25rem; border-radius: var(--radius-sm); margin-bottom: 1.5rem; font-size: 0.9rem; font-weight: 500;"></div>
+
+  <form id="project-form" onsubmit="submitProjectProposal(event)">
+    
+    <!-- 1. Core Project Information -->
+    <div class="card" style="margin-bottom: 1.75rem; padding: 2rem;">
+      <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 1.25rem;">
+        <span style="width: 28px; height: 28px; border-radius: 50%; background: var(--primary-subtle); color: var(--primary); display: inline-flex; align-items: center; justify-content: center; font-weight: 800; font-size: 0.85rem;">1</span>
+        <h2 style="font-size: 1.25rem; font-weight: 700; color: var(--text-main); margin: 0;">
+          Core Project Details (FRS Mandatory)
+        </h2>
+      </div>
+      
+      <div class="form-group">
+        <label class="form-label" for="p-title">Project Title *</label>
+        <input type="text" id="p-title" required minlength="5" maxlength="255" class="form-control" placeholder="e.g. IoT-Based Smart Irrigation &amp; Soil Quality Monitoring System">
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="p-discipline-select">Engineering Discipline / Branch *</label>
+        <select id="p-discipline-select" class="form-control" onchange="handleDisciplineChange()" required>
+          <option value="" disabled selected>-- Select Engineering Discipline / Branch --</option>
+          <option value="Computer Science &amp; Engineering">Computer Science &amp; Engineering (CME / CSE)</option>
+          <option value="Electronics &amp; Communication Engineering">Electronics &amp; Communication Engineering (ECE)</option>
+          <option value="Electrical &amp; Electronics Engineering">Electrical &amp; Electronics Engineering (EEE)</option>
+          <option value="Mechanical Engineering">Mechanical Engineering</option>
+          <option value="Civil Engineering">Civil Engineering</option>
+          <option value="Automobile Engineering">Automobile Engineering</option>
+          <option value="Chemical Engineering">Chemical Engineering</option>
+          <option value="Information Technology">Information Technology</option>
+          <option value="Mechatronics Engineering">Mechatronics Engineering</option>
+          <option value="Metallurgical Engineering">Metallurgical Engineering</option>
+          <option value="Mining Engineering">Mining Engineering</option>
+          <option value="Artificial Intelligence &amp; Machine Learning">Artificial Intelligence &amp; Machine Learning</option>
+          <option value="Applied Electronics &amp; Instrumentation">Applied Electronics &amp; Instrumentation</option>
+          <option value="Architectural Assistantship">Architectural Assistantship</option>
+          <option value="Biomedical Engineering">Biomedical Engineering</option>
+          <option value="Commercial &amp; Computer Practice">Commercial &amp; Computer Practice (CCP)</option>
+          <option value="Other">Other (Specify custom branch)</option>
+        </select>
+        <div id="p-discipline-other-container" style="display: none; margin-top: 0.65rem;">
+          <label class="form-label" for="p-discipline-other" style="font-size: 0.82rem; color: var(--text-secondary);">Specify Custom Branch / Discipline *</label>
+          <input type="text" id="p-discipline-other" class="form-control" placeholder="Enter branch / discipline name" maxlength="100">
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="p-problem">Problem Statement / Identified Need *</label>
+        <textarea id="p-problem" required minlength="20" rows="3" class="form-control" placeholder="Describe the real-world agricultural, industrial, or societal challenge being addressed..."></textarea>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="p-solution">Proposed Technical Solution &amp; Innovation *</label>
+        <textarea id="p-solution" required minlength="20" rows="3" class="form-control" placeholder="Explain the technical methodology, sensors, microcontroller/edge devices, and software architecture..."></textarea>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="p-objectives">Project Objectives *</label>
+        <textarea id="p-objectives" required minlength="10" rows="2" class="form-control" placeholder="1. Design embedded sensor node; 2. Automate water pump actuation; 3. Telemetry dashboard..."></textarea>
+      </div>
+
+      <div class="form-group" style="margin-bottom: 0;">
+        <label class="form-label" for="p-abstract">Executive Abstract *</label>
+        <textarea id="p-abstract" required minlength="20" rows="3" class="form-control" placeholder="Provide a concise 150-word overview of the project concept and expected outcomes..."></textarea>
+      </div>
+    </div>
+
+    <!-- 2. Student Team Roster (3 to 5 Members) -->
+    <div class="card" style="margin-bottom: 1.75rem; padding: 2rem;">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.25rem; flex-wrap: wrap; gap: 0.75rem;">
+        <div style="display: flex; align-items: center; gap: 0.5rem;">
+          <span style="width: 28px; height: 28px; border-radius: 50%; background: var(--secondary-subtle); color: var(--secondary); display: inline-flex; align-items: center; justify-content: center; font-weight: 800; font-size: 0.85rem;">2</span>
+          <div>
+            <h2 style="font-size: 1.25rem; font-weight: 700; color: var(--text-main); margin: 0;">Student Team Roster</h2>
+            <p style="font-size: 0.8rem; color: var(--text-muted); margin-top: 0.15rem;">
+              Strict Invariant: Minimum 3 and maximum 5 students. Students do not hold portal accounts.
+            </p>
+          </div>
+        </div>
+        <button type="button" class="btn btn-secondary btn-sm" id="add-student-btn" onclick="addStudentRow()">+ Add Student Member</button>
+      </div>
+
+      <div id="students-container" style="display: flex; flex-direction: column; gap: 0.85rem;">
+        <!-- Rendered dynamically -->
+      </div>
+    </div>
+
+    <!-- 3. Designated Faculty Mentor -->
+    <div class="card" style="margin-bottom: 1.75rem; padding: 2rem;">
+      <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 1.25rem;">
+        <span style="width: 28px; height: 28px; border-radius: 50%; background: var(--info-subtle); color: var(--info); display: inline-flex; align-items: center; justify-content: center; font-weight: 800; font-size: 0.85rem;">3</span>
+        <div>
+          <h2 style="font-size: 1.25rem; font-weight: 700; color: var(--text-main); margin: 0;">Designated Faculty Mentor</h2>
+          <p style="font-size: 0.8rem; color: var(--text-muted); margin-top: 0.15rem;">
+            Invariant: Exactly one mentor per project. Contact details are strictly private under FRS §11.
+          </p>
+        </div>
+      </div>
+
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1rem;">
+        <div class="form-group" style="margin-bottom: 0;">
+          <label class="form-label" for="m-name">Mentor Full Name *</label>
+          <input type="text" id="m-name" required minlength="2" class="form-control" placeholder="Prof. Raghavendra M.">
+        </div>
+        <div class="form-group" style="margin-bottom: 0;">
+          <label class="form-label" for="m-desig">Designation</label>
+          <input type="text" id="m-desig" class="form-control" placeholder="Senior Lecturer / Selection Grade">
+        </div>
+      </div>
+
+      <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1rem;">
+        <div class="form-group" style="margin-bottom: 0;">
+          <label class="form-label" for="m-dept">Department</label>
+          <input type="text" id="m-dept" class="form-control" value="{{ user.department.code if user.department else '' }}" placeholder="CS">
+        </div>
+        <div class="form-group" style="margin-bottom: 0;">
+          <label class="form-label" for="m-email">Email (Private)</label>
+          <input type="email" id="m-email" class="form-control" placeholder="raghavendra@gpt.ac.in">
+        </div>
+        <div class="form-group" style="margin-bottom: 0;">
+          <label class="form-label" for="m-phone">Phone (Private)</label>
+          <input type="tel" id="m-phone" class="form-control" placeholder="+91 98450 12345">
+        </div>
+      </div>
+    </div>
+
+    <!-- 4. HoS Declaration & Submission -->
+    <div class="card" style="margin-bottom: 2.5rem; padding: 2rem;">
+      <div style="display: flex; align-items: flex-start; gap: 0.75rem; margin-bottom: 1.5rem;">
+        <input type="checkbox" id="p-declaration" required style="margin-top: 0.25rem; width: 1.15rem; height: 1.15rem; accent-color: var(--primary);">
+        <label for="p-declaration" style="font-size: 0.85rem; line-height: 1.5; color: var(--text-primary); cursor: pointer;">
+          <strong>HoS Academic Declaration:</strong> I hereby declare that this project proposal is an original concept developed by the bona fide final-year diploma students of this department, guided by the designated mentor, and complies with all Poly Techfest 2026–27 academic criteria.
+        </label>
+      </div>
+
+      <div style="display: flex; gap: 1rem; justify-content: flex-end;">
+        <button type="submit" class="btn btn-primary btn-lg" id="save-btn" style="padding: 0.75rem 2.25rem;">
+          <span>Save as Draft Proposal &rarr;</span>
+        </button>
+      </div>
+    </div>
+
+  </form>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+  let studentCount = 0;
+
+  function renderStudentRow(idx) {
+    return `
+      <div class="student-row" id="student-row-${idx}" style="background: var(--bg-surface-hover); padding: 1.25rem; border-radius: var(--radius-sm); border: 1px solid var(--border-subtle);">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem;">
+          <span style="font-size: 0.85rem; font-weight: 700; color: var(--primary);">Student Member #${idx}</span>
+          ${idx > 3 ? `<button type="button" class="btn btn-ghost btn-sm" onclick="removeStudentRow(${idx})" style="color: var(--danger); font-size: 0.75rem; padding: 0.2rem 0.5rem;">Remove Member</button>` : ''}
+        </div>
+        <div style="display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 0.75rem; margin-bottom: 0.75rem;">
+          <div>
+            <label class="form-label" style="font-size: 0.75rem; margin-bottom: 0.2rem;">Full Name *</label>
+            <input type="text" class="form-control s-name" required placeholder="Student Legal Name" style="font-size: 0.85rem;">
+          </div>
+          <div>
+            <label class="form-label" style="font-size: 0.75rem; margin-bottom: 0.2rem;">Roll / Reg No.</label>
+            <input type="text" class="form-control s-roll" placeholder="26CS01" style="font-size: 0.85rem;">
+          </div>
+          <div>
+            <label class="form-label" style="font-size: 0.75rem; margin-bottom: 0.2rem;">Semester</label>
+            <input type="text" class="form-control s-sem" placeholder="6th Sem" style="font-size: 0.85rem;">
+          </div>
+        </div>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem;">
+          <div>
+            <label class="form-label" style="font-size: 0.75rem; margin-bottom: 0.2rem;">Email (Private)</label>
+            <input type="email" class="form-control s-email" placeholder="student@gpt.ac.in" style="font-size: 0.85rem;">
+          </div>
+          <div>
+            <label class="form-label" style="font-size: 0.75rem; margin-bottom: 0.2rem;">Phone (Private)</label>
+            <input type="tel" class="form-control s-phone" placeholder="+91 90000 00000" style="font-size: 0.85rem;">
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  function initializeStudents() {
+    const container = document.getElementById('students-container');
+    container.innerHTML = '';
+    studentCount = 0;
+    for (let i = 1; i <= 3; i++) {
+      addStudentRow();
+    }
+  }
+
+  function addStudentRow() {
+    if (studentCount >= 5) {
+      alert("Maximum 5 students allowed per team (FRS strict invariant).");
+      return;
+    }
+    studentCount++;
+    const container = document.getElementById('students-container');
+    const div = document.createElement('div');
+    div.innerHTML = renderStudentRow(studentCount);
+    container.appendChild(div.firstElementChild);
+    checkAddButton();
+  }
+
+  function removeStudentRow(idx) {
+    if (studentCount <= 3) {
+      alert("Minimum 3 students required per team (FRS strict invariant).");
+      return;
+    }
+    const row = document.getElementById(`student-row-${idx}`);
+    if (row) {
+      row.remove();
+      studentCount--;
+      renumberStudentRows();
+      checkAddButton();
+    }
+  }
+
+  function renumberStudentRows() {
+    const rows = document.querySelectorAll('.student-row');
+    rows.forEach((row, i) => {
+      const newIdx = i + 1;
+      row.id = `student-row-${newIdx}`;
+      row.querySelector('span').textContent = `Student Member #${newIdx}`;
+    });
+  }
+
+  function checkAddButton() {
+    const btn = document.getElementById('add-student-btn');
+    if (studentCount >= 5) {
+      btn.disabled = true;
+      btn.style.opacity = '0.5';
+    } else {
+      btn.disabled = false;
+      btn.style.opacity = '1';
+    }
+  }
+
+  function showAlert(msg, isSuccess = true) {
+    const banner = document.getElementById('alert-banner');
+    banner.style.display = 'block';
+    banner.className = isSuccess ? 'alert alert-success' : 'alert alert-danger';
+    banner.textContent = msg;
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function handleDisciplineChange() {
+    const select = document.getElementById('p-discipline-select');
+    const otherContainer = document.getElementById('p-discipline-other-container');
+    const otherInput = document.getElementById('p-discipline-other');
+    if (select.value === 'Other') {
+      otherContainer.style.display = 'block';
+      otherInput.required = true;
+      otherInput.focus();
+    } else {
+      otherContainer.style.display = 'none';
+      otherInput.required = false;
+    }
+  }
+
+  function initDiscipline() {
+    const defaultBranch = {{ (user.department.name if user.department else 'Computer Science & Engineering')|tojson }};
+    const select = document.getElementById('p-discipline-select');
+    const otherContainer = document.getElementById('p-discipline-other-container');
+    const otherInput = document.getElementById('p-discipline-other');
+    if (!select) return;
+
+    let matched = false;
+    for (let i = 0; i < select.options.length; i++) {
+      if (select.options[i].value.toLowerCase() === (defaultBranch || '').toLowerCase()) {
+        select.selectedIndex = i;
+        matched = true;
+        break;
+      }
+    }
+
+    if (!matched && defaultBranch) {
+      select.value = 'Other';
+      otherContainer.style.display = 'block';
+      otherInput.value = defaultBranch;
+      otherInput.required = true;
+    }
+  }
+
+  async function submitProjectProposal(e) {
+    e.preventDefault();
+
+    const title = document.getElementById('p-title').value.trim();
+    const selectVal = document.getElementById('p-discipline-select').value;
+    let discipline = selectVal;
+    if (selectVal === 'Other') {
+      discipline = document.getElementById('p-discipline-other').value.trim();
+      if (!discipline || discipline.length < 2) {
+        showAlert('Please specify your custom engineering branch / discipline name.', false);
+        document.getElementById('p-discipline-other').focus();
+        return;
+      }
+    } else if (!selectVal) {
+      showAlert('Please select an engineering discipline / branch from the dropdown.', false);
+      document.getElementById('p-discipline-select').focus();
+      return;
+    }
+
+    const problem_statement = document.getElementById('p-problem').value.trim();
+    const proposed_solution = document.getElementById('p-solution').value.trim();
+    const objectives = document.getElementById('p-objectives').value.trim();
+    const abstract = document.getElementById('p-abstract').value.trim();
+    const is_declaration_accepted = document.getElementById('p-declaration').checked;
+
+    const mentor = {
+      full_name: document.getElementById('m-name').value.trim(),
+      designation: document.getElementById('m-desig').value.trim() || null,
+      department: document.getElementById('m-dept').value.trim() || null,
+      email: document.getElementById('m-email').value.trim() || null,
+      phone: document.getElementById('m-phone').value.trim() || null,
+    };
+
+    const studentRows = document.querySelectorAll('.student-row');
+    const students = [];
+    studentRows.forEach((row, i) => {
+      students.push({
+        full_name: row.querySelector('.s-name').value.trim(),
+        enrollment_no: row.querySelector('.s-roll').value.trim() || null,
+        semester: row.querySelector('.s-sem').value.trim() || null,
+        email: row.querySelector('.s-email').value.trim() || null,
+        phone: row.querySelector('.s-phone').value.trim() || null,
+        sequence_order: i + 1,
+      });
+    });
+
+    const payload = {
+      title,
+      discipline,
+      problem_statement,
+      proposed_solution,
+      objectives,
+      abstract,
+      is_declaration_accepted,
+      mentor,
+      students
+    };
+
+    const saveBtn = document.getElementById('save-btn');
+    saveBtn.disabled = true;
+    saveBtn.textContent = 'Saving proposal...';
+
+    try {
+      const res = await fetch('/api/projects', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      const data = await res.json();
+      if (res.ok) {
+        showAlert('Project proposal created successfully as Draft! Redirecting to project hub...');
+        setTimeout(() => {
+          window.location.href = `/dashboard/projects/${data.id}`;
+        }, 1200);
+      } else {
+        showAlert(data.detail || 'Failed to save project proposal.', false);
+        saveBtn.disabled = false;
+        saveBtn.textContent = 'Save as Draft Proposal →';
+      }
+    } catch (err) {
+      showAlert('Error saving proposal: ' + err.message, false);
+      saveBtn.disabled = false;
+      saveBtn.textContent = 'Save as Draft Proposal →';
+    }
+  }
+
+  document.addEventListener('DOMContentLoaded', () => {
+    initializeStudents();
+    initDiscipline();
+  });
+</script>
+{% endblock %}

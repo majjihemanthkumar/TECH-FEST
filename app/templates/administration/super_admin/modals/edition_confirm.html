@@ -1,0 +1,23 @@
+<!-- Modal: Generic Lifecycle Action Confirmation -->
+<div class="modal-overlay modal-hidden" id="modal-confirm-action" role="dialog" aria-modal="true" aria-labelledby="modal-confirm-title">
+  <div class="modal-dialog modal-dialog-sm">
+    <div class="modal-header">
+      <div style="display: flex; align-items: center; gap: 0.5rem;">
+        <svg id="modal-confirm-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2563EB" stroke-width="2"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+        <h3 class="modal-title" id="modal-confirm-title">Confirm Action</h3>
+      </div>
+      <button type="button" class="modal-close-btn" onclick="closeModal('modal-confirm-action')" aria-label="Close">&times;</button>
+    </div>
+    <div class="modal-body">
+      <div id="confirm-action-message" style="font-size: 0.9rem; color: #334155; line-height: 1.55;">
+        Are you sure you want to proceed with this operation?
+      </div>
+      <div id="confirm-action-warning" style="display: none; margin-top: 0.85rem; padding: 0.75rem; background: #FFFBEB; border: 1px solid #FDE68A; border-radius: var(--radius-sm, 6px); font-size: 0.8rem; color: #92400E;">
+      </div>
+    </div>
+    <div class="modal-footer" style="padding: 1rem 1.5rem; border-top: 1px solid var(--border-subtle, #E2E8F0); display: flex; justify-content: flex-end; gap: 0.75rem; background: #F8FAFC;">
+      <button type="button" class="btn btn-secondary btn-sm" onclick="closeModal('modal-confirm-action')">Cancel</button>
+      <button type="button" id="btn-modal-confirm-execute" class="btn btn-primary btn-sm">Confirm</button>
+    </div>
+  </div>
+</div>

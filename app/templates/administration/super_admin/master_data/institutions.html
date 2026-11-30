@@ -1,0 +1,132 @@
+<!-- Subsection 4: Polytechnic Institutions -->
+<div id="section-institutions" class="master-data-section {% if active_section != 'institutions' %}section-hidden{% endif %}">
+  <div class="admin-card">
+    <div class="admin-card-header" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.75rem;">
+      <div>
+        <div style="display: flex; align-items: center; gap: 0.5rem;">
+          <h2 class="admin-card-title">Polytechnic Institutions</h2>
+          <span class="badge badge-neutral">{{ institutions_catalog|length }} Colleges</span>
+        </div>
+        <p style="margin: 0.25rem 0 0; font-size: 0.8rem; color: var(--text-muted, #64748B);">
+          Government, aided, and private polytechnic institutions across Andhra Pradesh. Administrative zones are <strong>derived strictly from geographic district allocations</strong> for {{ viewing_edition.code if viewing_edition else 'this season' }}.
+        </p>
+      </div>
+      <div>
+        <button type="button" class="btn btn-primary btn-sm" onclick="openCreateInstitutionModal()">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" style="margin-right: 0.3rem;"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          Add Polytechnic
+        </button>
+      </div>
+    </div>
+
+    <div class="admin-card-body" style="padding: 0;">
+      <div class="admin-table-container">
+        <table class="admin-data-table data-table" id="table-institutions">
+          <thead>
+            <tr>
+              <th style="width: 120px;">College Code</th>
+              <th style="min-width: 220px;">Institution Name &amp; Address</th>
+              <th style="width: 140px;">District</th>
+              <th style="width: 180px;">Derived Zone ({{ viewing_edition.code if viewing_edition else 'Season' }})</th>
+              <th style="width: 120px;">Branches</th>
+              <th style="width: 180px;">Principal Contact</th>
+              <th style="width: 100px; text-align: center;">Status</th>
+              <th style="width: 220px; text-align: right;">Administrative Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for inst in institutions_catalog %}
+            <tr id="institution-row-{{ inst.id }}">
+              <td>
+                <span class="season-code-badge">
+                  {{ inst.code }}
+                </span>
+              </td>
+              <td>
+                <div style="font-weight: 700; color: #0F172A; font-size: 0.9rem;">
+                  {{ inst.name }}
+                </div>
+                <div style="font-size: 0.75rem; color: #64748B; margin-top: 0.15rem;">
+                  {{ inst.address }}
+                </div>
+              </td>
+              <td>
+                <strong style="color: #334155; font-size: 0.85rem;">{{ inst.district_name }}</strong>
+              </td>
+              <td>
+                {% if inst.derived_zone_code != 'UNASSIGNED' %}
+                  <div style="display: flex; flex-direction: column; gap: 0.15rem;">
+                    <span class="season-code-badge" style="align-self: flex-start;" title="{{ inst.derived_zone_name }}">
+                      {{ inst.derived_zone_code }} &bull; {{ inst.derived_zone_name }}
+                    </span>
+                    <span style="font-size: 0.65rem; color: #94A3B8; text-transform: uppercase; letter-spacing: 0.04em;">
+                      Derived from District
+                    </span>
+                  </div>
+                {% else %}
+                  <span class="badge badge-warning" style="font-size: 0.725rem;">
+                    Not Mapped in Season
+                  </span>
+                {% endif %}
+              </td>
+              <td>
+                <span class="table-mini-stat" title="Departments in this institution">
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+                  <strong>{{ inst.departments_count }}</strong> Branches
+                </span>
+              </td>
+              <td>
+                <div style="font-size: 0.825rem; font-weight: 600; color: #0F172A;">
+                  {{ inst.principal_name }}
+                </div>
+                <div style="font-size: 0.725rem; color: #64748B;">
+                  {{ inst.contact_email }}
+                </div>
+                {% if inst.contact_phone != 'N/A' %}
+                <div style="font-size: 0.725rem; color: #64748B;">
+                  {{ inst.contact_phone }}
+                </div>
+                {% endif %}
+              </td>
+              <td style="text-align: center;">
+                {% if inst.is_active %}
+                  <span class="badge badge-active">Active</span>
+                {% else %}
+                  <span class="badge badge-inactive">Inactive</span>
+                {% endif %}
+              </td>
+              <td style="text-align: right;">
+                <div class="edition-actions-cell" style="justify-content: flex-end;">
+                  <!-- Edit Master Profile -->
+                  <button type="button" class="btn-action-icon btn-action-primary" title="Edit college details" onclick="openEditInstitutionModal({{ inst.id }}, '{{ inst.code }}', '{{ inst.name }}', {{ inst.district_id }}, '{{ inst.address }}')">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+                    <span>Edit</span>
+                  </button>
+
+                  <!-- Update Contacts -->
+                  <button type="button" class="btn-action-icon" title="Update principal & contact details" onclick="openInstitutionContactsModal({{ inst.id }}, '{{ inst.name }}', '{{ inst.principal_name }}', '{{ inst.principal_designation }}', '{{ inst.contact_email }}', '{{ inst.contact_phone }}', '{{ inst.address }}')">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+                    <span>Contacts</span>
+                  </button>
+
+                  <!-- Toggle Active Status -->
+                  <button type="button" class="btn-action-icon" title="Toggle active status" onclick="toggleInstitutionStatus({{ inst.id }}, {{ 'false' if inst.is_active else 'true' }})">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+                    <span>{{ 'Disable' if inst.is_active else 'Enable' }}</span>
+                  </button>
+
+                  <!-- Delete Institution (with safety block) -->
+                  <button type="button" class="btn-action-icon btn-action-danger" title="Delete polytechnic" onclick="deleteInstitution({{ inst.id }}, '{{ inst.name }}')">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+                    <span>Delete</span>
+                  </button>
+                </div>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}Poly Techfest 2026–27{% endblock %} &bull; Govt of Andhra Pradesh</title>
+  <meta name="description" content="{% block meta_description %}State-level Polytechnic Techfest project lifecycle, zonal evaluation, and ranking platform for Andhra Pradesh polytechnics.{% endblock %}">
+  <link rel="stylesheet" href="/static/css/style.css">
+  <link rel="icon" type="image/svg+xml" href="/static/favicon.svg">
+  <link rel="alternate icon" href="/favicon.ico">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  {% block extra_head %}{% endblock %}
+</head>
+<body class="{% block body_class %}dashboard-body{% endblock %}">
+
+  <!-- Dismissible notification & flash messages -->
+  {% include "components/notifications.html" ignore missing %}
+
+  <!-- Primary content block -->
+  {% block content %}{% endblock %}
+
+  <!-- Global toast notifications container (managed by app.js) -->
+  <div id="toast-container" aria-live="polite" aria-atomic="true"></div>
+
+  <!-- Global client interactive engine -->
+  <script src="/static/js/app.js"></script>
+  {% block extra_scripts %}{% endblock %}
+</body>
+</html>

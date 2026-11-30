@@ -1,0 +1,208 @@
+{% extends "base.html" %}
+
+{% block title %}Public Project Showcase &bull; Poly Techfest 2026–27{% endblock %}
+
+{% block content %}
+<div class="container-wide">
+
+  <!-- Hero Header -->
+  <div class="card spotlight-card" style="text-align: center; margin-bottom: 2.5rem; padding: 3rem 1.5rem; background: linear-gradient(180deg, #FFFFFF 0%, #F8FAFC 100%);">
+    <div style="display: inline-flex; align-items: center; gap: 0.5rem; background: var(--primary-subtle); border: 1px solid var(--primary-border); padding: 0.35rem 0.85rem; border-radius: var(--radius-full); margin-bottom: 1rem;">
+      <span style="width: 8px; height: 8px; border-radius: 50%; background: var(--primary); display: inline-block;"></span>
+      <span style="font-size: 0.8rem; font-weight: 700; color: var(--primary); letter-spacing: 0.05em; text-transform: uppercase;">
+        OFFICIAL STATEWIDE INNOVATION REPOSITORY
+      </span>
+    </div>
+
+    <h1 style="font-size: clamp(2rem, 3.5vw, 2.75rem); font-weight: 800; color: var(--text-main); margin-bottom: 0.75rem; letter-spacing: -0.025em;">
+      Polytechnic Innovation Showcase 2026–27
+    </h1>
+    <p style="font-size: 1.1rem; color: var(--text-secondary); max-width: 720px; margin: 0 auto; line-height: 1.6;">
+      Explore innovative engineering prototypes and applied technology solutions developed by diploma students across all 26 districts of Andhra Pradesh.
+    </p>
+
+    <div style="margin-top: 1.5rem; display: inline-flex; align-items: center; gap: 0.5rem; font-size: 0.8rem; color: var(--text-muted); background: var(--bg-surface-hover); padding: 0.4rem 0.85rem; border-radius: var(--radius-sm); border: 1px solid var(--border-subtle);">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="var(--success)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
+      <span>Verified Projects &bull; FRS §11 Privacy Invariant (Contact Details Withheld)</span>
+    </div>
+  </div>
+
+  <!-- Search & Multi-Criteria Filter Bar -->
+  <div class="card" style="margin-bottom: 2rem; padding: 1.5rem;">
+    <form method="GET" action="/showcase" style="display: grid; grid-template-columns: 2fr 1fr 1fr auto auto; gap: 1rem; align-items: end;" class="filter-form">
+      
+      <!-- Text Search -->
+      <div>
+        <label class="form-label" for="search-input">Search Title, Project ID, or Keywords</label>
+        <input 
+          type="text" 
+          id="search-input"
+          name="search" 
+          value="{{ search_query }}" 
+          placeholder="e.g. Solar, IoT, 26-PTC..." 
+          class="form-control"
+        >
+      </div>
+
+      <!-- Zone Filter -->
+      <div>
+        <label class="form-label" for="zone-filter">Competition Zone</label>
+        <select name="zone_id" id="zone-filter" class="form-control">
+          <option value="">All Zones</option>
+          {% for z in zones %}
+            <option value="{{ z.id }}" {% if selected_zone_id == z.id %}selected{% endif %}>{{ z.name }} ({{ z.code }})</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <!-- Discipline Filter -->
+      <div>
+        <label class="form-label" for="discipline-filter">Engineering Discipline</label>
+        <select name="discipline" id="discipline-filter" class="form-control">
+          <option value="">All Disciplines</option>
+          {% for d in disciplines %}
+            <option value="{{ d }}" {% if selected_discipline == d %}selected{% endif %}>{{ d }}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <!-- Award Winners Checkbox -->
+      <div style="display: flex; align-items: center; padding-bottom: 0.65rem;">
+        <label style="display: flex; align-items: center; gap: 0.5rem; font-size: 0.85rem; cursor: pointer; color: var(--text-primary); font-weight: 600;">
+          <input type="checkbox" name="awards_only" value="true" {% if awards_only %}checked{% endif %} style="width: 18px; height: 18px; accent-color: var(--primary);">
+          <span>Award Winners</span>
+        </label>
+      </div>
+
+      <!-- Submit & Reset -->
+      <div style="display: flex; gap: 0.5rem;">
+        <button type="submit" class="btn btn-primary" style="padding: 0.65rem 1.25rem;">
+          Filter
+        </button>
+        {% if search_query or selected_zone_id or selected_discipline or awards_only %}
+          <a href="/showcase" class="btn btn-secondary" style="padding: 0.65rem 0.85rem;">Reset</a>
+        {% endif %}
+      </div>
+
+    </form>
+  </div>
+
+  <!-- Results Count Header -->
+  <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; flex-wrap: wrap; gap: 0.5rem;">
+    <div style="font-size: 0.95rem; color: var(--text-secondary);">
+      Displaying <strong style="color: var(--text-main);">{{ showcase.projects | length }}</strong> of <strong style="color: var(--text-main);">{{ showcase.total_projects }}</strong> verified projects
+    </div>
+    <div style="font-size: 0.8rem; color: var(--text-muted);">
+      Direct state validation link verified by Directorate of Technical Education.
+    </div>
+  </div>
+
+  <!-- Project Cards Grid -->
+  {% if showcase.projects %}
+    <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(360px, 1fr)); gap: 1.5rem; margin-bottom: 3.5rem;">
+      {% for p in showcase.projects %}
+      <div class="card card-hoverable spotlight-card" style="display: flex; flex-direction: column; justify-content: space-between; height: 100%;">
+        
+        <div>
+          <!-- Top Row: Permanent ID & Discipline Badge -->
+          <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 0.75rem;">
+            <div style="font-size: 0.85rem; font-family: var(--font-mono); font-weight: 700; color: var(--primary); background: var(--primary-subtle); padding: 0.25rem 0.6rem; border-radius: var(--radius-xs); border: 1px solid var(--primary-border);">
+              {{ p.permanent_project_id }}
+            </div>
+            <span class="badge badge-role">
+              {{ p.discipline }}
+            </span>
+          </div>
+
+          <!-- Official Award Banner if Won -->
+          {% if p.award_title %}
+            <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.85rem; padding: 0.45rem 0.75rem; background: var(--warning-subtle); border-left: 3px solid var(--warning); border-radius: 4px;">
+              <span style="font-size: 1.1rem;">🏆</span>
+              <div style="font-size: 0.8rem; font-weight: 700; color: #92400E;">
+                {{ p.award_title }}
+              </div>
+            </div>
+          {% endif %}
+
+          <!-- Title -->
+          <h2 style="font-size: 1.15rem; font-weight: 700; color: var(--text-main); margin-bottom: 0.5rem; line-height: 1.4;">
+            <a href="{{ p.verification_page_url }}" style="color: inherit; text-decoration: none;">
+              {{ p.title }}
+            </a>
+          </h2>
+
+          <!-- Institution & Department -->
+          <div style="font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 0.85rem;">
+            <div style="font-weight: 600; color: var(--text-main);">{{ p.institution_name }}</div>
+            {% if p.department_name %}
+              <div style="color: var(--text-muted);">{{ p.department_name }}</div>
+            {% endif %}
+            {% if p.zone_name %}
+              <div style="font-size: 0.78rem; color: var(--primary); font-weight: 600; margin-top: 0.2rem;">{{ p.zone_name }}</div>
+            {% endif %}
+          </div>
+
+          <!-- Abstract Snippet -->
+          <p style="font-size: 0.85rem; color: var(--text-secondary); line-height: 1.5; margin-bottom: 1rem; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;">
+            {{ p.abstract }}
+          </p>
+        </div>
+
+        <div>
+          <!-- Milestone & Team Info (Allowlist: Names Only) -->
+          <div style="padding-top: 0.75rem; border-top: 1px solid var(--border-subtle); margin-bottom: 1rem;">
+            
+            {% if p.prototype_built_milestone and p.status != 'Withdrawn' %}
+              <div style="display: inline-flex; align-items: center; gap: 0.35rem; font-size: 0.75rem; font-weight: 600; color: var(--success); margin-bottom: 0.5rem;">
+                <span>✔</span> Prototype Built Milestone Achieved
+              </div>
+            {% endif %}
+
+            <div style="font-size: 0.8rem; color: var(--text-secondary);">
+              <strong>Team:</strong> 
+              {% if p.student_names %}
+                {{ p.student_names | join(', ') }}
+              {% else %}
+                Participating Students
+              {% endif %}
+            </div>
+            {% if p.mentor_name %}
+              <div style="font-size: 0.8rem; color: var(--text-muted); margin-top: 0.25rem;">
+                <strong>Faculty Mentor:</strong> {{ p.mentor_name }} {% if p.mentor_designation %}({{ p.mentor_designation }}){% endif %}
+              </div>
+            {% endif %}
+          </div>
+
+          <!-- Action Button -->
+          <div>
+            <a href="{{ p.verification_page_url }}" class="btn btn-outline" style="width: 100%; text-align: center; font-size: 0.85rem; padding: 0.55rem 1rem;">
+              View Verified Project &amp; QR &rarr;
+            </a>
+          </div>
+        </div>
+
+      </div>
+      {% endfor %}
+    </div>
+
+  {% else %}
+    <div class="card" style="text-align: center; padding: 4rem 2rem; margin-bottom: 3.5rem;">
+      <div style="font-size: 2.5rem; margin-bottom: 1rem;">🔍</div>
+      <h3 style="font-size: 1.3rem; font-weight: 700; color: var(--text-main); margin-bottom: 0.5rem;">No Matching Projects</h3>
+      <p style="font-size: 0.95rem; color: var(--text-secondary); max-width: 480px; margin: 0 auto 1.5rem auto;">
+        No approved projects match your current filter parameters. Try expanding your search terms or clearing region filters.
+      </p>
+      <a href="/showcase" class="btn btn-secondary">Reset All Filters</a>
+    </div>
+  {% endif %}
+
+</div>
+
+<style>
+  @media (max-width: 900px) {
+    .filter-form {
+      grid-template-columns: 1fr !important;
+    }
+  }
+</style>
+{% endblock %}

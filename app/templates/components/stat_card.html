@@ -1,0 +1,37 @@
+{# ======================================================================
+   REUSABLE STAT CARD COMPONENT & MACRO
+   Integrates with app.js data-count animated counter engine
+   Zero inline styles — uses external .metric-tile-* classes from style.css
+   Usage:
+     {% from "components/stat_card.html" import render_stat_card %}
+     {{ render_stat_card(label="Active Proposals", value="142", subtext="2026–27 Season", count_target=142, variant="primary") }}
+   ====================================================================== #}
+{% macro render_stat_card(label, value, subtext="", count_target=none, variant="primary", val_variant=none, link_url=none, prefix="", suffix="", is_spotlight=true) %}
+  {% set tile_class = "metric-tile metric-tile-" ~ (variant|default('primary')) ~ (" spotlight-card" if is_spotlight else "") %}
+  {% set val_class = "metric-val" ~ (" metric-val-" ~ val_variant if val_variant else "") %}
+
+  {% if link_url %}
+    <a href="{{ link_url }}" class="{{ tile_class }}">
+  {% else %}
+    <div class="{{ tile_class }}">
+  {% endif %}
+
+    <div class="metric-label">{{ label }}</div>
+
+    <div class="{{ val_class }}"
+         {% if count_target is not none %}data-count="{{ count_target }}"{% endif %}
+         {% if prefix %}data-prefix="{{ prefix }}"{% endif %}
+         {% if suffix %}data-suffix="{{ suffix }}"{% endif %}>
+      {{ prefix }}{{ value }}{{ suffix }}
+    </div>
+
+    {% if subtext %}
+      <div class="metric-sub">{{ subtext }}</div>
+    {% endif %}
+
+  {% if link_url %}
+    </a>
+  {% else %}
+    </div>
+  {% endif %}
+{% endmacro %}

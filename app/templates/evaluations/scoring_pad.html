@@ -1,0 +1,287 @@
+{% extends "base.html" %}
+
+{% block is_dashboard %}true{% endblock %}
+
+{% block title %}Jury Scoring Pad &bull; {{ project.title }} &bull; Poly Techfest{% endblock %}
+
+{% block content %}
+<div class="container-narrow">
+  
+  <!-- Header Bar -->
+  <div style="margin-bottom: 2rem;">
+    <a href="/dashboard" class="btn btn-secondary btn-sm" style="margin-bottom: 0.75rem; display: inline-flex; align-items: center; gap: 0.35rem;">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>
+      <span>Back to Dashboard</span>
+    </a>
+
+    <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 1.5rem;">
+      <div>
+        <h1 style="font-size: 1.75rem; font-weight: 800; color: var(--text-main); margin: 0;">
+          Jury Evaluation Scoring Pad
+        </h1>
+        <p style="color: var(--text-secondary); font-size: 0.9rem; margin-top: 0.35rem;">
+          Event: <strong>{{ event.name }}</strong> ({{ event.event_type }}) &bull; Quorum: <strong>{{ event.required_jury_count }} Evaluators</strong>
+        </p>
+      </div>
+
+      <!-- Sticky Score Indicator -->
+      <div class="card spotlight-card" style="padding: 1rem 1.5rem; text-align: right; min-width: 240px; border: 1px solid var(--primary-border); background: var(--primary-subtle); box-shadow: var(--shadow-sm);">
+        <div style="font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em; font-weight: 700; color: var(--primary);">
+          Total Raw Score (110.00 Base)
+        </div>
+        <div style="font-size: 2.25rem; font-weight: 800; color: var(--text-main); font-family: var(--font-display); line-height: 1.1; margin: 0.2rem 0;">
+          <span id="scoreSumDisplay">{{ "%.2f"|format(evaluation.total_raw_score or 0.0) }}</span> <span style="font-size: 1.1rem; color: var(--text-muted); font-weight: 600;">/ 110.00</span>
+        </div>
+        <div id="statusBadgeContainer">
+          {% if evaluation.is_locked %}
+            <span class="badge badge-success">&#128274; Submitted &amp; Locked</span>
+          {% elif evaluation.is_draft %}
+            <span class="badge badge-warning">&#9998; Draft Saved</span>
+          {% else %}
+            <span class="badge badge-role">Pending Evaluation</span>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Project Summary Card -->
+  <div class="card" style="margin-bottom: 2rem; padding: 1.5rem 1.75rem;">
+    <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border-subtle); padding-bottom: 0.85rem; margin-bottom: 0.85rem; flex-wrap: wrap; gap: 0.5rem;">
+      <h2 style="font-size: 1.25rem; font-weight: 800; color: var(--text-main); margin: 0;">{{ project.title }}</h2>
+      <span class="badge badge-primary" style="font-family: var(--font-mono); font-weight: 700; font-size: 0.85rem;">
+        {{ project.permanent_project_id or 'ID Pending' }}
+      </span>
+    </div>
+
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 0.75rem; font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 1rem;">
+      <div><strong>Discipline:</strong> {{ project.discipline }}</div>
+      <div><strong>Polytechnic:</strong> {{ project.institution.name if project.institution else 'N/A' }}</div>
+      <div><strong>Department:</strong> {{ project.department.name if project.department else 'N/A' }}</div>
+      <div>
+        <strong>Conflict Status:</strong> 
+        {% if assignment.is_conflict_declared %}
+          <span style="color: var(--danger); font-weight: 600;">Declared Conflict (Same Institution)</span>
+        {% else %}
+          <span style="color: var(--success); font-weight: 600;">No Conflict Declared</span>
+        {% endif %}
+      </div>
+    </div>
+
+    <div style="font-size: 0.85rem; color: var(--text-secondary);">
+      <strong style="color: var(--text-main);">Executive Abstract:</strong>
+      <p style="margin: 0.25rem 0 0 0; line-height: 1.6;">{{ project.abstract }}</p>
+    </div>
+  </div>
+
+  <!-- Rubric Form -->
+  <form id="scoringPadForm" onsubmit="return false;">
+    <div style="display: flex; flex-direction: column; gap: 1.25rem;">
+      {% for cs in criteria %}
+      <div class="card" style="padding: 1.5rem;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.85rem; flex-wrap: wrap; gap: 0.75rem;">
+          <div>
+            <span style="font-weight: 800; color: var(--primary); font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.05em;">
+              Criterion {{ cs.criterion_index }}
+            </span>
+            <h3 style="font-size: 1.1rem; font-weight: 700; margin: 0.2rem 0 0 0; color: var(--text-main);">
+              {{ cs.criterion_name }}
+            </h3>
+          </div>
+          
+          <div style="display: flex; align-items: center; gap: 0.5rem;">
+            <label class="form-label" style="margin-bottom: 0;">Score:</label>
+            <input 
+              type="number" 
+              class="criterion-input form-control" 
+              id="crit_input_{{ cs.criterion_index }}" 
+              data-index="{{ cs.criterion_index }}" 
+              data-max="{{ cs.max_score }}"
+              min="0" 
+              max="{{ cs.max_score }}" 
+              step="0.25" 
+              value="{{ cs.score_awarded or 0.0 }}" 
+              {% if evaluation.is_locked %}disabled{% endif %}
+              style="width: 95px; font-weight: 800; font-family: var(--font-mono); font-size: 1.05rem; text-align: right; padding: 0.4rem 0.6rem;"
+              oninput="handleScoreChange(this)"
+            />
+            <span style="font-size: 0.95rem; color: var(--text-muted); font-weight: 700;">/ {{ cs.max_score }}</span>
+          </div>
+        </div>
+
+        <!-- Slider Range Control -->
+        <div style="margin-bottom: 0.85rem;">
+          <input 
+            type="range" 
+            id="crit_slider_{{ cs.criterion_index }}" 
+            data-index="{{ cs.criterion_index }}" 
+            data-max="{{ cs.max_score }}"
+            min="0" 
+            max="{{ cs.max_score }}" 
+            step="0.25" 
+            value="{{ cs.score_awarded or 0.0 }}" 
+            {% if evaluation.is_locked %}disabled{% endif %}
+            style="width: 100%; cursor: pointer; accent-color: var(--primary);"
+            oninput="handleSliderChange(this)"
+          />
+        </div>
+
+        <!-- Remarks Input -->
+        <div>
+          <input 
+            type="text" 
+            id="crit_remarks_{{ cs.criterion_index }}" 
+            class="form-control"
+            placeholder="Criterion evaluation remarks or notes (optional)..." 
+            value="{{ cs.remarks or '' }}" 
+            {% if evaluation.is_locked %}disabled{% endif %}
+            style="font-size: 0.85rem; padding: 0.45rem 0.75rem;"
+          />
+        </div>
+      </div>
+      {% endfor %}
+
+      <!-- Overall Remarks -->
+      <div class="card" style="padding: 1.5rem;">
+        <h3 style="font-size: 1.05rem; font-weight: 700; margin: 0 0 0.5rem 0; color: var(--text-main);">
+          Overall Evaluator Remarks &amp; Feedback
+        </h3>
+        <textarea 
+          id="overallRemarks" 
+          rows="3" 
+          class="form-control"
+          placeholder="General constructive feedback, prototype observations, or commendations..." 
+          {% if evaluation.is_locked %}disabled{% endif %}
+        >{{ evaluation.overall_remarks or '' }}</textarea>
+      </div>
+
+      <!-- Action Buttons -->
+      {% if not evaluation.is_locked %}
+      <div style="display: flex; justify-content: flex-end; gap: 1rem; margin-top: 1rem;">
+        <button type="button" class="btn btn-secondary btn-lg" onclick="saveDraft()">
+          &#9998; Save Draft Score
+        </button>
+        <button type="button" class="btn btn-primary btn-lg" onclick="confirmAndSubmit()">
+          &#128274; Submit &amp; Lock Evaluation
+        </button>
+      </div>
+      {% else %}
+      <div class="alert alert-success" style="justify-content: center; text-align: center; font-weight: 600;">
+        This evaluation was submitted on {{ evaluation.submitted_at.strftime('%Y-%m-%d %H:%M UTC') if evaluation.submitted_at else 'N/A' }} and is immutably locked per FRS §10.2. Any score corrections require authorized administrative action.
+      </div>
+      {% endif %}
+    </div>
+  </form>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+const EVALUATION_ID = {{ evaluation.id }};
+const ASSIGNMENT_ID = {{ assignment.id }};
+
+function handleScoreChange(inputElem) {
+  const idx = inputElem.getAttribute("data-index");
+  const max = parseFloat(inputElem.getAttribute("data-max"));
+  let val = parseFloat(inputElem.value) || 0;
+  if (val < 0) val = 0;
+  if (val > max) val = max;
+  inputElem.value = val;
+  const slider = document.getElementById("crit_slider_" + idx);
+  if (slider) slider.value = val;
+  recomputeSum();
+}
+
+function handleSliderChange(sliderElem) {
+  const idx = sliderElem.getAttribute("data-index");
+  const val = sliderElem.value;
+  const input = document.getElementById("crit_input_" + idx);
+  if (input) input.value = val;
+  recomputeSum();
+}
+
+function recomputeSum() {
+  const inputs = document.querySelectorAll(".criterion-input");
+  let sum = 0.0;
+  inputs.forEach(inp => {
+    sum += parseFloat(inp.value) || 0.0;
+  });
+  const display = document.getElementById("scoreSumDisplay");
+  if (display) {
+    display.textContent = sum.toFixed(2);
+  }
+}
+
+function buildPayload() {
+  const inputs = document.querySelectorAll(".criterion-input");
+  const scores = [];
+  inputs.forEach(inp => {
+    const idx = parseInt(inp.getAttribute("data-index"));
+    const val = parseFloat(inp.value) || 0.0;
+    const remarksInput = document.getElementById("crit_remarks_" + idx);
+    const rem = remarksInput ? remarksInput.value.trim() : null;
+    scores.push({
+      criterion_index: idx,
+      score_awarded: val,
+      remarks: rem || null
+    });
+  });
+  const overall = document.getElementById("overallRemarks").value.trim();
+  return {
+    criterion_scores: scores,
+    overall_remarks: overall || null
+  };
+}
+
+async function saveDraft() {
+  const payload = buildPayload();
+  try {
+    const res = await fetch(`/api/evaluations/${EVALUATION_ID}/draft`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload)
+    });
+    if (!res.ok) {
+      const err = await res.json();
+      alert("Failed to save draft: " + (err.detail || "Server error"));
+      return;
+    }
+    const data = await res.json();
+    if (window.showToast) {
+      window.showToast(`Draft saved! Total score: ${data.total_raw_score.toFixed(2)} / 110.00`, 'success');
+    } else {
+      alert("Draft successfully saved! Total: " + data.total_raw_score.toFixed(2) + " / 110.00");
+    }
+  } catch (e) {
+    alert("Network error while saving draft: " + e.message);
+  }
+}
+
+async function confirmAndSubmit() {
+  const payload = buildPayload();
+  let sum = 0.0;
+  payload.criterion_scores.forEach(c => sum += c.score_awarded);
+
+  if (!confirm(`Are you sure you want to SUBMIT and LOCK this evaluation?\n\nTotal Score: ${sum.toFixed(2)} / 110.00\n\nPer FRS §10.2, once submitted, scores cannot be modified by the evaluator.`)) {
+    return;
+  }
+
+  try {
+    const res = await fetch(`/api/evaluations/${EVALUATION_ID}/submit`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload)
+    });
+    if (!res.ok) {
+      const err = await res.json();
+      alert("Submission error: " + (err.detail || "Server error"));
+      return;
+    }
+    alert("Evaluation submitted and locked successfully!");
+    window.location.reload();
+  } catch (e) {
+    alert("Network error submitting evaluation: " + e.message);
+  }
+}
+</script>
+{% endblock %}

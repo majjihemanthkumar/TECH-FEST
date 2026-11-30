@@ -1,0 +1,192 @@
+/* ==========================================================================
+   POLYTECHFEST 2026–27 — CARDS, SURFACES & METRIC TILES
+   ========================================================================== */
+
+.card {
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  padding: 1.75rem;
+  box-shadow: var(--shadow-sm);
+  transition: all var(--transition-normal);
+  position: relative;
+}
+
+.card-hoverable:hover {
+  transform: translateY(-3px);
+  box-shadow: var(--shadow-hover);
+  border-color: var(--primary-border);
+}
+
+.card-elevated {
+  background-color: var(--bg-surface);
+  box-shadow: var(--shadow-md);
+}
+
+.card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1.25rem;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.card-title {
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: var(--text-main);
+}
+
+.card-subtitle {
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  margin-top: 0.25rem;
+}
+
+/* Spotlight Card Effect Container */
+.spotlight-card {
+  position: relative;
+  overflow: hidden;
+}
+
+.spotlight-card::before {
+  content: '';
+  position: absolute;
+  top: var(--mouse-y, -1000px);
+  left: var(--mouse-x, -1000px);
+  transform: translate(-50%, -50%);
+  width: 400px;
+  height: 400px;
+  background: radial-gradient(circle, rgba(37, 99, 235, 0.08) 0%, rgba(37, 99, 235, 0) 70%);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity var(--transition-fast);
+  z-index: 1;
+}
+
+.spotlight-card:hover::before {
+  opacity: 1;
+}
+
+/* Statistics & Metric Tiles */
+.grid-metrics {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 1.25rem;
+  margin-bottom: 2rem;
+}
+
+.metric-tile {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  padding: 1.35rem 1.5rem;
+  box-shadow: var(--shadow-sm);
+  transition: all var(--transition-normal);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-height: 136px;
+  box-sizing: border-box;
+}
+
+.metric-tile:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-md);
+}
+
+a.metric-tile {
+  text-decoration: none;
+  color: inherit;
+  cursor: pointer;
+}
+
+a.metric-tile:hover {
+  transform: translateY(-3px);
+  box-shadow: var(--shadow-lg);
+  border-color: var(--border-hover);
+}
+
+.metric-label {
+  font-size: 0.8rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-muted);
+  margin-bottom: 0.5rem;
+}
+
+.metric-val {
+  font-family: var(--font-display);
+  font-size: 2.25rem;
+  font-weight: 800;
+  color: var(--text-main);
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+}
+
+.metric-sub {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  margin-top: 0.5rem;
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+/* Stat Card Modifiers */
+.metric-tile-primary {
+  border-top: 3px solid var(--primary);
+}
+
+.metric-tile-success {
+  border-top: 3px solid var(--success);
+}
+
+.metric-tile-warning {
+  border-top: 3px solid var(--warning);
+}
+
+.metric-tile-danger {
+  border-top: 3px solid var(--danger);
+}
+
+.metric-tile-info {
+  border-top: 3px solid var(--info);
+}
+
+.metric-tile-dark {
+  border-top: 3px solid #0F172A;
+}
+
+.metric-tile-purple {
+  border-top: 3px solid #8B5CF6;
+}
+
+.metric-val-primary {
+  color: var(--primary);
+}
+
+.metric-val-success {
+  color: var(--success);
+}
+
+.metric-val-warning {
+  color: var(--warning);
+}
+
+.metric-val-danger {
+  color: var(--danger);
+}
+
+.metric-val-purple {
+  color: #8B5CF6;
+}
+
+/* Responsive Metric Grid */
+@media (max-width: 768px) {
+  .grid-metrics {
+    grid-template-columns: 1fr;
+  }
+}

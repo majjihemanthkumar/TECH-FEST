@@ -1,0 +1,101 @@
+<!-- Subsection 3: Academic Departments -->
+<div id="section-departments" class="master-data-section {% if active_section != 'departments' %}section-hidden{% endif %}">
+  <div class="admin-card">
+    <div class="admin-card-header" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.75rem;">
+      <div>
+        <div style="display: flex; align-items: center; gap: 0.5rem;">
+          <h2 class="admin-card-title">Academic Departments &amp; Branches</h2>
+          <span class="badge badge-neutral">{{ departments_catalog|length }} Branches</span>
+        </div>
+        <p style="margin: 0.25rem 0 0; font-size: 0.8rem; color: var(--text-muted, #64748B);">
+          Diploma engineering disciplines and academic departments bound to individual polytechnic colleges.
+        </p>
+      </div>
+      <div style="display: flex; align-items: center; gap: 0.65rem; flex-wrap: wrap;">
+        <!-- Quick Institution Filter -->
+        <select id="filter-dept-institution" class="form-control" style="font-size: 0.8rem; padding: 0.35rem 0.6rem; min-width: 220px;" onchange="filterDepartmentsByInstitution(this.value)">
+          <option value="">All Polytechnics (Filter)</option>
+          {% for inst in all_institutions %}
+          <option value="{{ inst.id }}">{{ inst.name }} ({{ inst.code }})</option>
+          {% endfor %}
+        </select>
+        <button type="button" class="btn btn-primary btn-sm" onclick="openCreateDepartmentModal()">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" style="margin-right: 0.3rem;"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          Add Department
+        </button>
+      </div>
+    </div>
+
+    <div class="admin-card-body" style="padding: 0;">
+      <div class="admin-table-container">
+        <table class="admin-data-table data-table" id="table-departments">
+          <thead>
+            <tr>
+              <th style="width: 60px;">#</th>
+              <th style="width: 140px;">Branch Code</th>
+              <th>Department / Branch Name</th>
+              <th style="min-width: 240px;">Polytechnic Institution</th>
+              <th style="width: 120px; text-align: center;">Status</th>
+              <th style="width: 180px; text-align: right;">Administrative Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for dept in departments_catalog %}
+            <tr id="department-row-{{ dept.id }}" data-inst-id="{{ dept.institution_id }}">
+              <td>
+                <span style="font-family: var(--font-mono, monospace); font-size: 0.8rem; color: #94A3B8;">
+                  {{ loop.index }}
+                </span>
+              </td>
+              <td>
+                <span class="season-code-badge">
+                  {{ dept.code }}
+                </span>
+              </td>
+              <td>
+                <strong style="color: #0F172A; font-size: 0.875rem;">{{ dept.name }}</strong>
+              </td>
+              <td>
+                <div style="font-size: 0.85rem; font-weight: 600; color: #334155;">
+                  {{ dept.institution_name }}
+                </div>
+                <div style="font-size: 0.725rem; color: #64748B; font-family: var(--font-mono, monospace);">
+                  College Code: {{ dept.institution_code }}
+                </div>
+              </td>
+              <td style="text-align: center;">
+                {% if dept.is_active %}
+                  <span class="badge badge-active">Active</span>
+                {% else %}
+                  <span class="badge badge-inactive">Inactive</span>
+                {% endif %}
+              </td>
+              <td style="text-align: right;">
+                <div class="edition-actions-cell" style="justify-content: flex-end;">
+                  <!-- Edit Department Details -->
+                  <button type="button" class="btn-action-icon btn-action-primary" title="Edit branch details" onclick="openEditDepartmentModal({{ dept.id }}, '{{ dept.code }}', '{{ dept.name }}', {{ dept.institution_id }})">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+                    <span>Edit</span>
+                  </button>
+
+                  <!-- Toggle Active Status -->
+                  <button type="button" class="btn-action-icon" title="Toggle active status" onclick="toggleDepartmentStatus({{ dept.id }}, {{ 'false' if dept.is_active else 'true' }})">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+                    <span>{{ 'Disable' if dept.is_active else 'Enable' }}</span>
+                  </button>
+
+                  <!-- Delete Department (with safety block) -->
+                  <button type="button" class="btn-action-icon btn-action-danger" title="Delete unused branch" onclick="deleteDepartment({{ dept.id }}, '{{ dept.name }}')">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+                    <span>Delete</span>
+                  </button>
+                </div>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>

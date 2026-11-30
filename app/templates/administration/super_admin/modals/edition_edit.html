@@ -1,0 +1,54 @@
+<!-- Modal: Edit Existing Edition -->
+<div class="modal-overlay modal-hidden" id="modal-edit-edition" role="dialog" aria-modal="true" aria-labelledby="modal-edit-title">
+  <div class="modal-dialog modal-dialog-md">
+    <div class="modal-header">
+      <div style="display: flex; align-items: center; gap: 0.5rem;">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2563EB" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+        <h3 class="modal-title" id="modal-edit-title">Edit Competition Season</h3>
+      </div>
+      <button type="button" class="modal-close-btn" onclick="closeModal('modal-edit-edition')" aria-label="Close">&times;</button>
+    </div>
+    <form id="form-edit-edition" onsubmit="handleEditEdition(event)">
+      <input type="hidden" id="edit-edition-id">
+      <div class="modal-body">
+        <div id="edit-edition-alert" style="display: none; padding: 0.75rem 1rem; border-radius: var(--radius-sm, 6px); margin-bottom: 1rem; font-size: 0.85rem;"></div>
+
+        <div class="form-group" style="margin-bottom: 1.25rem;">
+          <label for="edit-edition-code" style="display: block; font-size: 0.825rem; font-weight: 700; color: #0F172A; margin-bottom: 0.4rem;">
+            Academic Code <span style="color: #DC2626;">*</span>
+          </label>
+          <input type="text" id="edit-edition-code" class="form-control" required maxlength="30">
+          <span style="font-size: 0.75rem; color: var(--text-muted, #64748B); display: block; margin-top: 0.25rem;">
+            Academic identifier (e.g. 2026-27).
+          </span>
+        </div>
+
+        <div class="form-group" style="margin-bottom: 1.25rem;">
+          <label for="edit-edition-name" style="display: block; font-size: 0.825rem; font-weight: 700; color: #0F172A; margin-bottom: 0.4rem;">
+            Display Name <span style="color: #DC2626;">*</span>
+          </label>
+          <input type="text" id="edit-edition-name" class="form-control" required maxlength="100">
+          <span style="font-size: 0.75rem; color: var(--text-muted, #64748B); display: block; margin-top: 0.25rem;">
+            Full competition title.
+          </span>
+        </div>
+
+        <div class="form-group" style="margin-bottom: 0.5rem; background: #F8FAFC; border: 1px solid var(--border-subtle, #E2E8F0); border-radius: var(--radius-sm, 6px); padding: 0.85rem 1rem;">
+          <label style="display: flex; align-items: flex-start; gap: 0.65rem; cursor: pointer; margin: 0;">
+            <input type="checkbox" id="edit-edition-active" style="margin-top: 0.2rem; width: 16px; height: 16px; cursor: pointer;">
+            <div>
+              <span style="font-size: 0.825rem; font-weight: 700; color: #0F172A; display: block;">Active Season Status</span>
+              <span style="font-size: 0.75rem; color: var(--text-muted, #64748B); display: block; line-height: 1.4;">
+                Marking as active will automatically deactivate any other active competition season.
+              </span>
+            </div>
+          </label>
+        </div>
+      </div>
+      <div class="modal-footer" style="padding: 1rem 1.5rem; border-top: 1px solid var(--border-subtle, #E2E8F0); display: flex; justify-content: flex-end; gap: 0.75rem; background: #F8FAFC;">
+        <button type="button" class="btn btn-secondary btn-sm" onclick="closeModal('modal-edit-edition')">Cancel</button>
+        <button type="submit" id="btn-submit-edit-edition" class="btn btn-primary btn-sm">Save Changes</button>
+      </div>
+    </form>
+  </div>
+</div>

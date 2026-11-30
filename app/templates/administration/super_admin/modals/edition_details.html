@@ -1,0 +1,50 @@
+<!-- Modal: Edition Details & Statistics -->
+<div class="modal-overlay modal-hidden" id="modal-details-edition" role="dialog" aria-modal="true" aria-labelledby="modal-details-title">
+  <div class="modal-dialog modal-dialog-md">
+    <div class="modal-header">
+      <div style="display: flex; align-items: center; gap: 0.5rem;">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2563EB" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+        <h3 class="modal-title" id="modal-details-title">Season Overview &amp; Statistics</h3>
+      </div>
+      <button type="button" class="modal-close-btn" onclick="closeModal('modal-details-edition')" aria-label="Close">&times;</button>
+    </div>
+    <div class="modal-body">
+      <div style="margin-bottom: 1.25rem;">
+        <h4 id="details-ed-name" style="font-size: 1.2rem; font-weight: 800; color: #0F172A; margin: 0 0 0.25rem 0;">Poly Techfest</h4>
+        <div style="display: flex; align-items: center; gap: 0.5rem;">
+          <span id="details-ed-code" style="font-family: var(--font-mono, monospace); font-weight: 700; color: var(--primary, #2563EB); font-size: 0.9rem;">2026-27</span>
+          <span style="color: var(--text-muted, #94A3B8);">&bull;</span>
+          <span id="details-ed-status-badge"></span>
+        </div>
+      </div>
+
+      <!-- Statistics Grid -->
+      <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.85rem; margin-bottom: 1.25rem;">
+        <div style="background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: var(--radius-sm, 6px); padding: 0.85rem;">
+          <div style="font-size: 0.75rem; font-weight: 700; color: #64748B; text-transform: uppercase;">Administrative Zones</div>
+          <div id="details-ed-zones" style="font-size: 1.5rem; font-weight: 800; color: #0F172A; margin-top: 0.2rem;">0</div>
+        </div>
+        <div style="background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: var(--radius-sm, 6px); padding: 0.85rem;">
+          <div style="font-size: 0.75rem; font-weight: 700; color: #64748B; text-transform: uppercase;">Participating Colleges</div>
+          <div id="details-ed-institutions" style="font-size: 1.5rem; font-weight: 800; color: #0F172A; margin-top: 0.2rem;">0</div>
+        </div>
+        <div style="background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: var(--radius-sm, 6px); padding: 0.85rem;">
+          <div style="font-size: 0.75rem; font-weight: 700; color: #64748B; text-transform: uppercase;">Registered Projects</div>
+          <div id="details-ed-projects" style="font-size: 1.5rem; font-weight: 800; color: #0F172A; margin-top: 0.2rem;">0</div>
+        </div>
+        <div style="background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: var(--radius-sm, 6px); padding: 0.85rem;">
+          <div style="font-size: 0.75rem; font-weight: 700; color: #64748B; text-transform: uppercase;">Scheduled Events</div>
+          <div id="details-ed-events" style="font-size: 1.5rem; font-weight: 800; color: #0F172A; margin-top: 0.2rem;">0</div>
+        </div>
+      </div>
+
+      <div style="font-size: 0.8rem; color: #64748B; border-top: 1px solid #E2E8F0; padding-top: 0.75rem;">
+        <div><strong>Created At:</strong> <span id="details-ed-created">N/A</span></div>
+        <div style="margin-top: 0.25rem;"><strong>Archived Date:</strong> <span id="details-ed-archived">Not Archived</span></div>
+      </div>
+    </div>
+    <div class="modal-footer" style="padding: 1rem 1.5rem; border-top: 1px solid var(--border-subtle, #E2E8F0); display: flex; justify-content: flex-end; background: #F8FAFC;">
+      <button type="button" class="btn btn-secondary btn-sm" onclick="closeModal('modal-details-edition')">Close</button>
+    </div>
+  </div>
+</div>

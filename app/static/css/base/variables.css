@@ -1,0 +1,84 @@
+/* ==========================================================================
+   POLYTECHFEST 2026–27 — DESIGN TOKENS & VARIABLES
+   Strict Light Theme — Linear / Vercel / Stripe Aesthetic
+   ========================================================================== */
+
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap');
+
+:root {
+  /* Core Palette (Strict Light Theme) */
+  --bg-main: #F8FAFC;          /* Slate 50 - clean canvas */
+  --bg-surface: #FFFFFF;       /* Pure white card/surface */
+  --bg-surface-elevated: #FFFFFF;
+  --bg-surface-hover: #F1F5F9; /* Slate 100 */
+  --bg-subtle: #F8FAFC;
+  --bg-muted: #E2E8F0;
+
+  /* Typography Colors */
+  --text-main: #0F172A;        /* Slate 900 - high contrast, readable */
+  --text-primary: #172033;
+  --text-secondary: #475569;   /* Slate 600 - secondary / descriptions */
+  --text-muted: #64748B;       /* Slate 500 - meta & captions */
+  --text-subtle: #94A3B8;      /* Slate 400 */
+  --text-inverse: #FFFFFF;
+
+  /* Brand Accents */
+  --primary: #2563EB;          /* Blue 600 - authoritative & crisp */
+  --primary-hover: #1D4ED8;    /* Blue 700 */
+  --primary-subtle: #EFF6FF;   /* Blue 50 */
+  --primary-border: #BFDBFE;   /* Blue 200 */
+  --primary-glow: rgba(37, 99, 235, 0.12);
+
+  --secondary: #7C3AED;        /* Violet 600 */
+  --secondary-hover: #6D28D9;
+  --secondary-subtle: #F5F3FF;
+  --secondary-border: #DDD6FE;
+
+  /* Status Tokens */
+  --success: #16A34A;          /* Green 600 */
+  --success-subtle: #F0FDF4;
+  --success-border: #BBF7D0;
+
+  --warning: #D97706;          /* Amber 600 */
+  --warning-subtle: #FFFBEB;
+  --warning-border: #FDE68A;
+
+  --danger: #DC2626;           /* Red 600 */
+  --danger-subtle: #FEF2F2;
+  --danger-border: #FECACA;
+
+  --info: #0284C7;             /* Sky 600 */
+  --info-subtle: #F0F9FF;
+  --info-border: #BAE6FD;
+
+  /* Borders & Dividers */
+  --border-subtle: #E2E8F0;    /* Slate 200 */
+  --border-default: #CBD5E1;   /* Slate 300 */
+  --border-focus: #2563EB;
+
+  /* Geometry & Radii */
+  --radius-xs: 6px;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 20px;
+  --radius-full: 9999px;
+
+  /* Elevation Shadows (Soft, Realistic Multi-layer) */
+  --shadow-xs: 0 1px 2px 0 rgba(15, 23, 42, 0.04);
+  --shadow-sm: 0 1px 3px 0 rgba(15, 23, 42, 0.06), 0 1px 2px -1px rgba(15, 23, 42, 0.04);
+  --shadow-md: 0 4px 12px -2px rgba(15, 23, 42, 0.06), 0 2px 6px -2px rgba(15, 23, 42, 0.04);
+  --shadow-lg: 0 12px 24px -4px rgba(15, 23, 42, 0.08), 0 4px 10px -3px rgba(15, 23, 42, 0.03);
+  --shadow-xl: 0 20px 32px -6px rgba(15, 23, 42, 0.10), 0 8px 16px -4px rgba(15, 23, 42, 0.04);
+  --shadow-hover: 0 16px 32px -8px rgba(37, 99, 235, 0.12), 0 4px 12px -2px rgba(15, 23, 42, 0.04);
+
+  /* Fonts */
+  --font-display: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-body: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: 'JetBrains Mono', monospace;
+
+  /* Transitions */
+  --transition-fast: 150ms cubic-bezier(0.16, 1, 0.3, 1);
+  --transition-normal: 250ms cubic-bezier(0.16, 1, 0.3, 1);
+  --transition-slow: 400ms cubic-bezier(0.16, 1, 0.3, 1);
+}

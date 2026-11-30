@@ -1,0 +1,706 @@
+{% extends "administration/shared/layout.html" %}
+
+{% block title %}Admin Management &bull; Super Admin &bull; Poly Techfest 2026–27{% endblock %}
+
+{% block extra_head %}
+<link rel="stylesheet" href="/static/css/components/modals.css">
+<link rel="stylesheet" href="/static/css/components/badges.css">
+<style>
+  /* Stat Cards Grid */
+  .admin-stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .stat-card {
+    background: #FFFFFF;
+    border: 1px solid var(--border-subtle, #E2E8F0);
+    border-radius: var(--radius-sm, 8px);
+    padding: 1.15rem 1.25rem;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+  }
+
+  .stat-card:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06);
+  }
+
+  .stat-icon-wrap {
+    width: 44px;
+    height: 44px;
+    border-radius: var(--radius-sm, 8px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .stat-icon-primary {
+    background: #EFF6FF;
+    color: #2563EB;
+  }
+
+  .stat-icon-success {
+    background: #ECFDF5;
+    color: #10B981;
+  }
+
+  .stat-icon-warning {
+    background: #FFFBEB;
+    color: #F59E0B;
+  }
+
+  .stat-icon-purple {
+    background: #FAF5FF;
+    color: #8B5CF6;
+  }
+
+  .stat-details {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  .stat-label {
+    font-size: 0.775rem;
+    font-weight: 600;
+    color: var(--text-muted, #64748B);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    margin-bottom: 0.2rem;
+  }
+
+  .stat-value {
+    font-family: var(--font-display, 'Plus Jakarta Sans', sans-serif);
+    font-size: 1.5rem;
+    font-weight: 800;
+    color: var(--text-main, #0F172A);
+    line-height: 1.1;
+  }
+
+  /* Filter & Search Toolbar */
+  .toolbar-card {
+    background: #FFFFFF;
+    border: 1px solid var(--border-subtle, #E2E8F0);
+    border-radius: var(--radius-sm, 8px);
+    padding: 0.85rem 1.25rem;
+    margin-bottom: 1.25rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.85rem;
+  }
+
+  .toolbar-search-wrap {
+    position: relative;
+    flex: 1;
+    min-width: 240px;
+    max-width: 420px;
+  }
+
+  .toolbar-search-icon {
+    position: absolute;
+    left: 0.75rem;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #94A3B8;
+    pointer-events: none;
+  }
+
+  .toolbar-search-input {
+    width: 100%;
+    padding: 0.45rem 0.75rem 0.45rem 2.25rem;
+    font-size: 0.85rem;
+    border: 1px solid var(--border-subtle, #E2E8F0);
+    border-radius: var(--radius-xs, 6px);
+    background: #F8FAFC;
+    color: var(--text-main, #0F172A);
+    transition: all 0.15s ease;
+  }
+
+  .toolbar-search-input:focus {
+    outline: none;
+    background: #FFFFFF;
+    border-color: var(--primary, #2563EB);
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+  }
+
+  .toolbar-filter-select {
+    padding: 0.45rem 0.85rem;
+    font-size: 0.85rem;
+    border: 1px solid var(--border-subtle, #E2E8F0);
+    border-radius: var(--radius-xs, 6px);
+    background: #FFFFFF;
+    color: var(--text-main, #0F172A);
+    cursor: pointer;
+  }
+
+  /* User Avatar & Info */
+  .user-cell {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  .user-avatar {
+    width: 36px;
+    height: 36px;
+    border-radius: 9999px;
+    background: linear-gradient(135deg, #1E40AF 0%, #3B82F6 100%);
+    color: #FFFFFF;
+    font-size: 0.8rem;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    letter-spacing: 0.02em;
+  }
+
+  .user-info-text {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  .user-full-name {
+    font-weight: 700;
+    font-size: 0.875rem;
+    color: var(--text-main, #0F172A);
+    line-height: 1.25;
+  }
+
+  .user-email {
+    font-family: var(--font-mono, monospace);
+    font-size: 0.775rem;
+    color: var(--text-muted, #64748B);
+  }
+
+  /* Action Buttons */
+  .table-actions-toolbar {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    flex-wrap: nowrap;
+  }
+
+  .btn-action-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.3rem;
+    padding: 0.35rem 0.6rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+    border-radius: var(--radius-xs, 4px);
+    border: 1px solid var(--border-subtle, #E2E8F0);
+    background: #FFFFFF;
+    color: var(--text-main, #0F172A);
+    cursor: pointer;
+    transition: all 0.15s ease;
+    text-decoration: none;
+    line-height: 1;
+    white-space: nowrap;
+  }
+
+  .btn-action-icon:hover {
+    background: #F1F5F9;
+    border-color: #CBD5E1;
+  }
+
+  .btn-action-icon.btn-action-primary {
+    color: var(--primary, #2563EB);
+    border-color: #BFDBFE;
+    background: #EFF6FF;
+  }
+
+  .btn-action-icon.btn-action-primary:hover {
+    background: #DBEAFE;
+  }
+
+  .btn-action-icon.btn-action-warning {
+    color: #B45309;
+    border-color: #FDE68A;
+    background: #FEF3C7;
+  }
+
+  .btn-action-icon.btn-action-warning:hover {
+    background: #FDE68A;
+  }
+
+  .btn-action-icon.btn-action-danger {
+    color: #DC2626;
+    border-color: #FECACA;
+    background: #FEE2E2;
+  }
+
+  .btn-action-icon.btn-action-danger:hover {
+    background: #FECACA;
+  }
+
+  .btn-action-icon.btn-action-success {
+    color: #15803D;
+    border-color: #BBF7D0;
+    background: #F0FDF4;
+  }
+
+  .btn-action-icon.btn-action-success:hover {
+    background: #DCFCE7;
+  }
+
+  /* Password Toggle Button */
+  .password-input-group {
+    position: relative;
+    display: flex;
+    align-items: center;
+  }
+
+  .password-toggle-btn {
+    position: absolute;
+    right: 0.75rem;
+    background: transparent;
+    border: none;
+    color: #64748B;
+    cursor: pointer;
+    padding: 0.25rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .password-toggle-btn:hover {
+    color: var(--primary, #2563EB);
+  }
+
+  /* Security Advisory Callout */
+  .security-notice-card {
+    background: #F8FAFC;
+    border: 1px solid #E2E8F0;
+    border-left: 4px solid var(--primary, #2563EB);
+    border-radius: var(--radius-sm, 8px);
+    padding: 0.85rem 1.15rem;
+    margin-bottom: 1.5rem;
+    display: flex;
+    align-items: flex-start;
+    gap: 0.75rem;
+    font-size: 0.825rem;
+    color: #334155;
+    line-height: 1.45;
+  }
+</style>
+{% endblock %}
+
+{% block admin_content %}
+<!-- Page Header -->
+<div class="admin-page-header">
+  <div class="admin-page-title-wrap">
+    <div class="admin-breadcrumb">
+      <a href="/admin/dashboard">Super Admin</a>
+      <span class="breadcrumb-separator">/</span>
+      <span class="breadcrumb-current">Admin Management</span>
+    </div>
+    <h1 class="admin-page-title">Admin Management &amp; Account Governance</h1>
+    <p class="admin-page-subtitle">Tier 2 Operational Admin Management &bull; Provision, inspect, activate, deactivate, and govern state-level operational Administrator accounts across competition seasons.</p>
+  </div>
+</div>
+
+<!-- Notice / Alert Banner -->
+<div id="admin-mgmt-alert" style="display: none; margin-bottom: 1.25rem;"></div>
+
+<!-- Security Advisory Banner: Persistent Status vs. Temporary Rate Limiting -->
+<div class="security-notice-card">
+  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--primary, #2563EB)" stroke-width="2" style="flex-shrink: 0; margin-top: 0.1rem;">
+    <circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/>
+  </svg>
+  <div>
+    <strong>Security Policy Notice &bull; Account Status vs. Temporary Lockout:</strong>
+    Account status (<span class="badge badge-success" style="font-size: 0.7rem; padding: 0.1rem 0.35rem;">Active</span> / <span class="badge badge-neutral" style="font-size: 0.7rem; padding: 0.1rem 0.35rem;">Inactive</span>) represents persistent administrative authorization stored securely in the database. In contrast, authentication rate-limit lockouts (triggered after 5 consecutive failed login attempts) are temporary, managed in-memory, and expire automatically after 15 minutes. Re-activating an account does not override temporary network rate limits.
+  </div>
+</div>
+
+<!-- Statistics Cards Grid -->
+<div class="admin-stats-grid">
+  <!-- Stat 1: Total Admins -->
+  <div class="stat-card">
+    <div class="stat-icon-wrap stat-icon-primary">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+    </div>
+    <div class="stat-details">
+      <span class="stat-label">Total Admin Accounts</span>
+      <span class="stat-value" id="stat-total-admins">{{ total_admins }}</span>
+    </div>
+  </div>
+
+  <!-- Stat 2: Active Admins -->
+  <div class="stat-card">
+    <div class="stat-icon-wrap stat-icon-success">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><polyline points="16 11 18 13 22 9"/></svg>
+    </div>
+    <div class="stat-details">
+      <span class="stat-label">Active Operators</span>
+      <span class="stat-value" id="stat-active-admins">{{ active_admins }}</span>
+    </div>
+  </div>
+
+  <!-- Stat 3: Inactive Admins -->
+  <div class="stat-card">
+    <div class="stat-icon-wrap stat-icon-warning">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/></svg>
+    </div>
+    <div class="stat-details">
+      <span class="stat-label">Suspended / Inactive</span>
+      <span class="stat-value" id="stat-inactive-admins">{{ inactive_admins }}</span>
+    </div>
+  </div>
+
+  <!-- Stat 4: Viewing Season Admins -->
+  <div class="stat-card">
+    <div class="stat-icon-wrap stat-icon-purple">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+    </div>
+    <div class="stat-details">
+      <span class="stat-label">Season Scope ({{ viewing_edition.code if viewing_edition else 'Global' }})</span>
+      <span class="stat-value" id="stat-season-admins">{{ active_edition_admins }}</span>
+    </div>
+  </div>
+</div>
+
+<!-- Search & Filtering Toolbar -->
+<div class="toolbar-card">
+  <div class="toolbar-search-wrap">
+    <svg class="toolbar-search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+    <input type="text" id="admin-search-input" class="toolbar-search-input" placeholder="Search by administrator name or email address..." oninput="handleClientSearch(this.value)">
+  </div>
+
+  <div style="display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap;">
+    <select id="admin-status-filter" class="toolbar-filter-select" onchange="handleStatusFilterChange(this.value)">
+      <option value="all" {% if status_filter == 'all' %}selected{% endif %}>All Statuses</option>
+      <option value="active" {% if status_filter == 'active' %}selected{% endif %}>Active Accounts Only</option>
+      <option value="inactive" {% if status_filter == 'inactive' %}selected{% endif %}>Inactive / Suspended Only</option>
+    </select>
+
+    <button type="button" class="btn btn-primary btn-sm" id="btn-open-create-admin" onclick="openCreateAdminModal()">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" style="margin-right: 0.35rem;"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+      Provision Admin Account
+    </button>
+  </div>
+</div>
+
+<!-- Admin Accounts Catalog Table -->
+<div class="admin-card">
+  <div class="admin-card-header" style="display: flex; justify-content: space-between; align-items: center;">
+    <div>
+      <h2 class="admin-card-title">State-Level Operational Administrators</h2>
+      <p style="margin: 0.2rem 0 0; font-size: 0.8rem; color: var(--text-muted, #64748B);">
+        Operational Admin accounts have delegation to manage validator workflows, jury panels, and competition events.
+      </p>
+    </div>
+    <span class="badge badge-neutral" id="admins-count-badge">{{ admins|length }} Accounts</span>
+  </div>
+
+  <div class="admin-card-body" style="padding: 0;">
+    <div class="admin-table-container">
+      <table class="admin-data-table data-table" id="table-admins">
+        <thead>
+          <tr>
+            <th style="width: 50px;">#</th>
+            <th>Administrator</th>
+            <th style="width: 150px;">Role &amp; Authority</th>
+            <th style="width: 130px;">Assigned Season</th>
+            <th style="width: 170px;">Last Activity</th>
+            <th style="width: 130px;">Account Status</th>
+            <th style="width: 240px; text-align: right;">Administrative Actions</th>
+          </tr>
+        </thead>
+        <tbody id="admins-tbody">
+          {% for admin in admins %}
+          <tr id="admin-row-{{ admin.id }}" data-admin-id="{{ admin.id }}" data-admin-name="{{ admin.full_name }}" data-admin-email="{{ admin.email }}" data-admin-status="{{ 'active' if admin.is_active else 'inactive' }}" data-edition-id="{{ admin.edition_id }}">
+            <td style="color: #64748B; font-weight: 600; font-size: 0.8rem;">{{ loop.index }}</td>
+            <td>
+              <div class="user-cell">
+                <div class="user-avatar">
+                  {{ admin.full_name[:2]|upper }}
+                </div>
+                <div class="user-info-text">
+                  <span class="user-full-name">{{ admin.full_name }}</span>
+                  <span class="user-email">{{ admin.email }}</span>
+                </div>
+              </div>
+            </td>
+            <td>
+              <span class="badge badge-primary" style="font-size: 0.725rem; font-weight: 700; padding: 0.2rem 0.5rem; letter-spacing: 0.03em;">
+                ADMIN OPS
+              </span>
+            </td>
+            <td>
+              <span class="badge badge-neutral" style="font-family: var(--font-mono, monospace); font-size: 0.75rem;">
+                {{ admin.edition.code if admin.edition else '2026-27' }}
+              </span>
+            </td>
+            <td style="font-size: 0.8rem; color: #475569;">
+              {% if admin.last_login %}
+                {{ admin.last_login.strftime('%Y-%m-%d %H:%M') }}
+              {% else %}
+                <span style="color: #94A3B8; font-style: italic;">Never signed in</span>
+              {% endif %}
+            </td>
+            <td>
+              {% if admin.is_active %}
+                <span class="badge badge-success" id="badge-status-{{ admin.id }}">
+                  <span class="status-dot status-dot-active" style="width: 6px; height: 6px; background: #10B981; border-radius: 50%; display: inline-block; margin-right: 4px;"></span>
+                  Active
+                </span>
+              {% else %}
+                <span class="badge badge-neutral" id="badge-status-{{ admin.id }}" style="color: #DC2626; background: #FEE2E2; border-color: #FECACA;">
+                  <span class="status-dot" style="width: 6px; height: 6px; background: #DC2626; border-radius: 50%; display: inline-block; margin-right: 4px;"></span>
+                  Suspended
+                </span>
+              {% endif %}
+            </td>
+            <td style="text-align: right;">
+              <div class="table-actions-toolbar">
+                <!-- Inspect Details -->
+                <button type="button" class="btn-action-icon" title="View Account Details" onclick="showAdminDetails({{ admin.id }}, '{{ admin.full_name }}', '{{ admin.email }}', '{{ admin.edition.name if admin.edition else 'Default Season' }}', {{ 'true' if admin.is_active else 'false' }}, '{{ admin.created_at.strftime('%Y-%m-%d %H:%M') if admin.created_at else 'N/A' }}', '{{ admin.last_login.strftime('%Y-%m-%d %H:%M') if admin.last_login else 'Never' }}')">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+                  Details
+                </button>
+
+                <!-- Reset Password -->
+                <button type="button" class="btn-action-icon btn-action-warning" title="Reset Password" onclick="openResetPasswordModal({{ admin.id }}, '{{ admin.full_name }}', '{{ admin.email }}')">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                  Reset Key
+                </button>
+
+                <!-- Status Toggle -->
+                {% if admin.is_active %}
+                  <button type="button" class="btn-action-icon btn-action-danger" id="btn-toggle-{{ admin.id }}" title="Suspend Admin Account" onclick="confirmToggleStatus({{ admin.id }}, '{{ admin.full_name }}', true)">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/></svg>
+                    Suspend
+                  </button>
+                {% else %}
+                  <button type="button" class="btn-action-icon btn-action-success" id="btn-toggle-{{ admin.id }}" title="Reactivate Admin Account" onclick="confirmToggleStatus({{ admin.id }}, '{{ admin.full_name }}', false)">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+                    Reactivate
+                  </button>
+                {% endif %}
+              </div>
+            </td>
+          </tr>
+          {% else %}
+          <tr id="admins-empty-row">
+            <td colspan="7" style="text-align: center; padding: 3rem 1.5rem;">
+              <div style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.75rem;">
+                <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#94A3B8" stroke-width="1.5"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                <div style="font-weight: 700; font-size: 1rem; color: #334155;">No Operational Administrator Accounts Found</div>
+                <div style="font-size: 0.85rem; color: #64748B; max-width: 420px;">No operational Admins match the selected filters. Use the button below to provision a new Administrator account.</div>
+                <button type="button" class="btn btn-primary btn-sm" onclick="openCreateAdminModal()" style="margin-top: 0.5rem;">
+                  + Provision First Admin
+                </button>
+              </div>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- ========================================================================= -->
+<!-- MODALS FOR ADMIN ACCOUNT GOVERNANCE                                      -->
+<!-- ========================================================================= -->
+
+<!-- Modal 1: Provision Admin Account -->
+<div class="modal-overlay modal-hidden" id="modal-create-admin" role="dialog" aria-modal="true" aria-labelledby="create-admin-title">
+  <div class="modal-dialog modal-dialog-md">
+    <div class="modal-header">
+      <div>
+        <h3 class="modal-title" id="create-admin-title">Provision Administrator Account</h3>
+        <p style="margin: 0.2rem 0 0; font-size: 0.775rem; color: var(--text-muted, #64748B);">Create a state-level operational Administrator account.</p>
+      </div>
+      <button type="button" class="modal-close-btn" onclick="closeModal('modal-create-admin')">&times;</button>
+    </div>
+    <form id="form-create-admin" onsubmit="handleCreateAdmin(event)">
+      <div class="modal-body">
+        <div id="create-admin-alert" style="display: none; padding: 0.75rem; border-radius: 6px; margin-bottom: 1rem; font-size: 0.85rem;"></div>
+
+        <div class="form-group" style="margin-bottom: 1rem;">
+          <label for="create-admin-name" style="display: block; font-size: 0.825rem; font-weight: 700; margin-bottom: 0.35rem;">Full Name *</label>
+          <input type="text" id="create-admin-name" class="form-control" required placeholder="e.g. S. Venkat Rao" minlength="2" maxlength="150">
+        </div>
+
+        <div class="form-group" style="margin-bottom: 1rem;">
+          <label for="create-admin-email" style="display: block; font-size: 0.825rem; font-weight: 700; margin-bottom: 0.35rem;">Official Email Address *</label>
+          <input type="email" id="create-admin-email" class="form-control" required placeholder="admin.name@polytechfest.in">
+          <span style="font-size: 0.725rem; color: #64748B; display: block; margin-top: 0.25rem;">Must be a unique valid email address. Used as login username.</span>
+        </div>
+
+        <div class="form-group" style="margin-bottom: 1rem;">
+          <label for="create-admin-edition" style="display: block; font-size: 0.825rem; font-weight: 700; margin-bottom: 0.35rem;">Competition Season Scope *</label>
+          <select id="create-admin-edition" class="form-control" required>
+            {% for ed in all_editions %}
+            <option value="{{ ed.id }}" {% if viewing_edition and ed.id == viewing_edition.id %}selected{% endif %}>
+              {{ ed.name }} ({{ ed.code }}) {% if ed.is_active %}&bull; Current Active Season{% endif %}
+            </option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div class="form-group" style="margin-bottom: 0.5rem;">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.35rem;">
+            <label for="create-admin-password" style="font-size: 0.825rem; font-weight: 700;">Initial Password *</label>
+            <button type="button" class="btn btn-secondary btn-sm" style="font-size: 0.725rem; padding: 0.15rem 0.45rem;" onclick="generateStrongPassword('create-admin-password')">
+              Generate Strong Key
+            </button>
+          </div>
+          <div class="password-input-group">
+            <input type="password" id="create-admin-password" class="form-control" required minlength="8" placeholder="Minimum 8 characters...">
+            <button type="button" class="password-toggle-btn" onclick="togglePasswordVisibility('create-admin-password', this)" title="Show/Hide Password">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+            </button>
+          </div>
+          <span style="font-size: 0.725rem; color: #64748B; display: block; margin-top: 0.25rem;">
+            Passwords are encrypted with industry-standard one-way hashes. Never returned in plaintext.
+          </span>
+        </div>
+      </div>
+      <div class="modal-footer" style="padding: 1rem; border-top: 1px solid #E2E8F0; display: flex; justify-content: flex-end; gap: 0.5rem; background: #F8FAFC;">
+        <button type="button" class="btn btn-secondary btn-sm" onclick="closeModal('modal-create-admin')">Cancel</button>
+        <button type="submit" id="btn-submit-create-admin" class="btn btn-primary btn-sm">Provision Admin</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Modal 2: Admin Account Details -->
+<div class="modal-overlay modal-hidden" id="modal-admin-details" role="dialog" aria-modal="true" aria-labelledby="details-admin-title">
+  <div class="modal-dialog modal-dialog-md">
+    <div class="modal-header">
+      <h3 class="modal-title" id="details-admin-title">Administrator Governance Profile</h3>
+      <button type="button" class="modal-close-btn" onclick="closeModal('modal-admin-details')">&times;</button>
+    </div>
+    <div class="modal-body">
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1.25rem;">
+        <div>
+          <span style="font-size: 0.725rem; text-transform: uppercase; color: #64748B; font-weight: 700; display: block;">Account ID</span>
+          <span style="font-size: 0.9rem; font-weight: 700; color: #0F172A;" id="detail-admin-id">—</span>
+        </div>
+        <div>
+          <span style="font-size: 0.725rem; text-transform: uppercase; color: #64748B; font-weight: 700; display: block;">Role Assignment</span>
+          <span class="badge badge-primary" style="font-size: 0.725rem;">ADMIN (OPERATIONAL)</span>
+        </div>
+        <div>
+          <span style="font-size: 0.725rem; text-transform: uppercase; color: #64748B; font-weight: 700; display: block;">Full Name</span>
+          <span style="font-size: 0.9rem; font-weight: 700; color: #0F172A;" id="detail-admin-name">—</span>
+        </div>
+        <div>
+          <span style="font-size: 0.725rem; text-transform: uppercase; color: #64748B; font-weight: 700; display: block;">Official Email</span>
+          <span style="font-size: 0.85rem; font-family: monospace; color: #0F172A;" id="detail-admin-email">—</span>
+        </div>
+        <div>
+          <span style="font-size: 0.725rem; text-transform: uppercase; color: #64748B; font-weight: 700; display: block;">Competition Season</span>
+          <span style="font-size: 0.85rem; color: #0F172A;" id="detail-admin-edition">—</span>
+        </div>
+        <div>
+          <span style="font-size: 0.725rem; text-transform: uppercase; color: #64748B; font-weight: 700; display: block;">Account Status</span>
+          <span id="detail-admin-status">—</span>
+        </div>
+        <div>
+          <span style="font-size: 0.725rem; text-transform: uppercase; color: #64748B; font-weight: 700; display: block;">Provisioned Date</span>
+          <span style="font-size: 0.85rem; color: #475569;" id="detail-admin-created">—</span>
+        </div>
+        <div>
+          <span style="font-size: 0.725rem; text-transform: uppercase; color: #64748B; font-weight: 700; display: block;">Last Activity</span>
+          <span style="font-size: 0.85rem; color: #475569;" id="detail-admin-lastlogin">—</span>
+        </div>
+      </div>
+
+      <div style="background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 6px; padding: 0.75rem; font-size: 0.775rem; color: #64748B; line-height: 1.4;">
+        <strong>Audit Note:</strong> All operational actions performed by this administrator (including validator assignments, jury panel registrations, and event scheduling) are logged immutably under their User ID.
+      </div>
+    </div>
+    <div class="modal-footer" style="padding: 1rem; border-top: 1px solid #E2E8F0; display: flex; justify-content: flex-end; background: #F8FAFC;">
+      <button type="button" class="btn btn-secondary btn-sm" onclick="closeModal('modal-admin-details')">Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal 3: Password Reset -->
+<div class="modal-overlay modal-hidden" id="modal-reset-password" role="dialog" aria-modal="true" aria-labelledby="reset-pwd-title">
+  <div class="modal-dialog modal-dialog-md">
+    <div class="modal-header">
+      <div>
+        <h3 class="modal-title" id="reset-pwd-title">Reset Administrator Password</h3>
+        <p style="margin: 0.2rem 0 0; font-size: 0.775rem; color: var(--text-muted, #64748B);">Assign a new secure authentication password for this administrator.</p>
+      </div>
+      <button type="button" class="modal-close-btn" onclick="closeModal('modal-reset-password')">&times;</button>
+    </div>
+    <form id="form-reset-password" onsubmit="handleResetPassword(event)">
+      <input type="hidden" id="reset-admin-id">
+      <div class="modal-body">
+        <div id="reset-pwd-alert" style="display: none; padding: 0.75rem; border-radius: 6px; margin-bottom: 1rem; font-size: 0.85rem;"></div>
+
+        <div style="background: #EFF6FF; border: 1px solid #BFDBFE; border-radius: 6px; padding: 0.75rem 1rem; margin-bottom: 1rem;">
+          <div style="font-size: 0.85rem; font-weight: 700; color: #1E40AF;" id="reset-admin-display-name">—</div>
+          <div style="font-size: 0.775rem; font-family: monospace; color: #3B82F6;" id="reset-admin-display-email">—</div>
+        </div>
+
+        <div class="form-group" style="margin-bottom: 0.5rem;">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.35rem;">
+            <label for="reset-password-input" style="font-size: 0.825rem; font-weight: 700;">New Authentication Password *</label>
+            <button type="button" class="btn btn-secondary btn-sm" style="font-size: 0.725rem; padding: 0.15rem 0.45rem;" onclick="generateStrongPassword('reset-password-input')">
+              Generate Strong Key
+            </button>
+          </div>
+          <div class="password-input-group">
+            <input type="password" id="reset-password-input" class="form-control" required minlength="8" placeholder="Enter new password (minimum 8 characters)...">
+            <button type="button" class="password-toggle-btn" onclick="togglePasswordVisibility('reset-password-input', this)" title="Show/Hide Password">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+            </button>
+          </div>
+          <span style="font-size: 0.725rem; color: #64748B; display: block; margin-top: 0.25rem;">
+            Minimum 8 characters. Setting a new password will immediately overwrite the existing hash and log a security audit event.
+          </span>
+        </div>
+      </div>
+      <div class="modal-footer" style="padding: 1rem; border-top: 1px solid #E2E8F0; display: flex; justify-content: flex-end; gap: 0.5rem; background: #F8FAFC;">
+        <button type="button" class="btn btn-secondary btn-sm" onclick="closeModal('modal-reset-password')">Cancel</button>
+        <button type="submit" id="btn-submit-reset-pwd" class="btn btn-warning btn-sm">Reset Password</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Modal 4: Confirm Status Change -->
+<div class="modal-overlay modal-hidden" id="modal-confirm-status" role="dialog" aria-modal="true" aria-labelledby="confirm-status-title">
+  <div class="modal-dialog modal-dialog-sm">
+    <div class="modal-header">
+      <h3 class="modal-title" id="confirm-status-title">Confirm Account Status Change</h3>
+      <button type="button" class="modal-close-btn" onclick="closeModal('modal-confirm-status')">&times;</button>
+    </div>
+    <div class="modal-body">
+      <p id="confirm-status-message" style="font-size: 0.875rem; color: #334155; margin: 0 0 1rem; line-height: 1.45;">
+        Are you sure you want to change the status of this administrator?
+      </p>
+      <div id="confirm-status-warning" style="display: none; background: #FEF3C7; border: 1px solid #FDE68A; color: #92400E; padding: 0.65rem 0.85rem; border-radius: 6px; font-size: 0.775rem;">
+        Suspending an account will immediately block this administrator from signing in to the Administration portal.
+      </div>
+    </div>
+    <div class="modal-footer" style="padding: 1rem; border-top: 1px solid #E2E8F0; display: flex; justify-content: flex-end; gap: 0.5rem; background: #F8FAFC;">
+      <button type="button" class="btn btn-secondary btn-sm" onclick="closeModal('modal-confirm-status')">Cancel</button>
+      <button type="button" id="btn-submit-confirm-status" class="btn btn-primary btn-sm" onclick="executeStatusToggle()">Confirm</button>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="/static/js/administration/super_admin/admin_mgmt.js"></script>
+{% endblock %}

@@ -1,0 +1,53 @@
+<!-- Modal: Create New Edition -->
+<div class="modal-overlay modal-hidden" id="modal-create-edition" role="dialog" aria-modal="true" aria-labelledby="modal-create-title">
+  <div class="modal-dialog modal-dialog-md">
+    <div class="modal-header">
+      <div style="display: flex; align-items: center; gap: 0.5rem;">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2563EB" stroke-width="2"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1-2.5-2.5Z"/><path d="M6 6h10M6 10h10"/></svg>
+        <h3 class="modal-title" id="modal-create-title">Create Competition Season</h3>
+      </div>
+      <button type="button" class="modal-close-btn" onclick="closeModal('modal-create-edition')" aria-label="Close">&times;</button>
+    </div>
+    <form id="form-create-edition" onsubmit="handleCreateEdition(event)">
+      <div class="modal-body">
+        <div id="create-edition-alert" style="display: none; padding: 0.75rem 1rem; border-radius: var(--radius-sm, 6px); margin-bottom: 1rem; font-size: 0.85rem;"></div>
+
+        <div class="form-group" style="margin-bottom: 1.25rem;">
+          <label for="create-edition-code" style="display: block; font-size: 0.825rem; font-weight: 700; color: #0F172A; margin-bottom: 0.4rem;">
+            Academic Code <span style="color: #DC2626;">*</span>
+          </label>
+          <input type="text" id="create-edition-code" class="form-control" placeholder="e.g. 2027-28" required maxlength="30">
+          <span style="font-size: 0.75rem; color: var(--text-muted, #64748B); display: block; margin-top: 0.25rem;">
+            Unique academic identifier representing the competition season.
+          </span>
+        </div>
+
+        <div class="form-group" style="margin-bottom: 1.25rem;">
+          <label for="create-edition-name" style="display: block; font-size: 0.825rem; font-weight: 700; color: #0F172A; margin-bottom: 0.4rem;">
+            Display Name <span style="color: #DC2626;">*</span>
+          </label>
+          <input type="text" id="create-edition-name" class="form-control" placeholder="e.g. Poly Techfest 2027–28" required maxlength="100">
+          <span style="font-size: 0.75rem; color: var(--text-muted, #64748B); display: block; margin-top: 0.25rem;">
+            Official public display name shown on portals, banners, and certificates.
+          </span>
+        </div>
+
+        <div class="form-group" style="margin-bottom: 0.5rem; background: #F8FAFC; border: 1px solid var(--border-subtle, #E2E8F0); border-radius: var(--radius-sm, 6px); padding: 0.85rem 1rem;">
+          <label style="display: flex; align-items: flex-start; gap: 0.65rem; cursor: pointer; margin: 0;">
+            <input type="checkbox" id="create-edition-active" style="margin-top: 0.2rem; width: 16px; height: 16px; cursor: pointer;">
+            <div>
+              <span style="font-size: 0.825rem; font-weight: 700; color: #0F172A; display: block;">Set as Active Season immediately</span>
+              <span style="font-size: 0.75rem; color: var(--text-muted, #64748B); display: block; line-height: 1.4;">
+                The platform enforces strictly <strong>ONE</strong> active season. Activating this edition will automatically deactivate the currently active season.
+              </span>
+            </div>
+          </label>
+        </div>
+      </div>
+      <div class="modal-footer" style="padding: 1rem 1.5rem; border-top: 1px solid var(--border-subtle, #E2E8F0); display: flex; justify-content: flex-end; gap: 0.75rem; background: #F8FAFC;">
+        <button type="button" class="btn btn-secondary btn-sm" onclick="closeModal('modal-create-edition')">Cancel</button>
+        <button type="submit" id="btn-submit-create-edition" class="btn btn-primary btn-sm">Create Season</button>
+      </div>
+    </form>
+  </div>
+</div>

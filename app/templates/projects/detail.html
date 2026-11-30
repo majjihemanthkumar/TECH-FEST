@@ -1,0 +1,1352 @@
+{% extends "base.html" %}
+
+{% block title %}{{ project.title }} &bull; Poly Techfest 2026–27{% endblock %}
+
+{% block content %}
+{% set can_edit_proposal = (user.role in ['HOS', 'SUPER_ADMIN']) and (user.role == 'SUPER_ADMIN' or project.hos_user_id == user.id) and project.status in ['Draft', 'Returned for Correction'] %}
+<div class="container-wide">
+
+  <!-- Header Navigation & Project Identity -->
+  <div style="margin-bottom: 2rem;">
+    <a href="/dashboard" class="btn btn-secondary btn-sm" style="margin-bottom: 0.75rem; display: inline-flex; align-items: center; gap: 0.35rem;">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>
+      <span>Back to Dashboard</span>
+    </a>
+
+    <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 1.5rem;">
+      <div style="flex: 1; min-width: 300px;">
+        <div style="display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap; margin-bottom: 0.5rem;">
+          <h1 style="font-size: 1.85rem; font-weight: 800; color: var(--text-main); margin: 0; line-height: 1.25;">
+            {{ project.title }}
+          </h1>
+          <span class="badge badge-primary" style="font-size: 0.85rem; padding: 0.35rem 0.85rem;">
+            {{ project.status }}
+          </span>
+        </div>
+        <p style="color: var(--text-secondary); font-size: 0.9rem; margin-top: 0.35rem;">
+          Institution: <strong>{{ project.institution_name }}</strong> ({{ project.institution_code }}) &bull; Department: <strong>{{ project.department_name }}</strong> &bull; Discipline: <strong>{{ project.discipline }}</strong>
+        </p>
+      </div>
+
+      <!-- Official Permanent Identity Card (If Approved) -->
+      {% if project.permanent_project_id %}
+      <div class="card" style="padding: 1rem 1.35rem; display: flex; align-items: center; gap: 1rem; box-shadow: var(--shadow-sm); border: 1px solid var(--primary-border); background: var(--primary-subtle);">
+        {% if project.qr_code_url %}
+          <img src="{{ project.qr_code_url }}" alt="Project QR Code" style="width: 72px; height: 72px; border-radius: 6px; background: #fff; padding: 3px; border: 1px solid var(--border-subtle);">
+        {% endif %}
+        <div>
+          <div style="font-size: 0.7rem; color: var(--text-muted); text-transform: uppercase; font-weight: 700; letter-spacing: 0.05em;">Permanent Project ID</div>
+          <div style="font-size: 1.25rem; font-weight: 800; color: var(--primary); font-family: var(--font-mono); letter-spacing: 0.04em;">{{ project.permanent_project_id }}</div>
+          <a href="/projects/{{ project.permanent_project_id }}" target="_blank" class="btn btn-secondary btn-sm" style="font-size: 0.75rem; padding: 0.25rem 0.6rem; margin-top: 0.35rem;">
+            <span>Public Page &rarr;</span>
+          </a>
+        </div>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+
+  <div id="alert-banner" style="display: none; padding: 0.95rem 1.25rem; border-radius: var(--radius-sm); margin-bottom: 1.5rem; font-size: 0.9rem; font-weight: 500;"></div>
+
+  <!-- Overdue Weekly Report Alert Banner -->
+  {% if project.is_overdue %}
+  <div class="alert alert-danger" style="margin-bottom: 1.5rem; justify-content: space-between; flex-wrap: wrap; gap: 1rem;">
+    <div style="display: flex; align-items: center; gap: 0.75rem;">
+      <span style="font-size: 1.4rem;">⚠️</span>
+      <div>
+        <strong style="font-size: 0.95rem;">Weekly Progress Report Overdue</strong>
+        <p style="font-size: 0.85rem; margin: 0.15rem 0 0 0; color: inherit;">
+          No progress update recorded in <strong>{{ project.days_since_last_update }} days</strong>. Guidelines require an update every 7 days during development.
+        </p>
+      </div>
+    </div>
+    {% if project.can_submit_progress %}
+      <button class="btn btn-danger btn-sm" onclick="openProgressModal()">Submit Report Now &rarr;</button>
+    {% endif %}
+  </div>
+  {% endif %}
+
+  <!-- Key Milestone Badge -->
+  {% if project.prototype_built_milestone and project.status != 'Withdrawn' %}
+  <div class="alert alert-success" style="margin-bottom: 1.5rem;">
+    <span style="font-size: 1.3rem;">✔</span>
+    <div>
+      <strong style="font-size: 0.95rem;">Key Milestone Achieved: Functional Prototype Built</strong>
+      <span style="font-size: 0.8rem; margin-left: 0.5rem; color: var(--text-secondary);">
+        {% if project.prototype_built_at %}Verified at {{ project.prototype_built_at.strftime('%d %b %Y %H:%M') if project.prototype_built_at.strftime is defined else project.prototype_built_at }}{% endif %}
+      </span>
+    </div>
+  </div>
+  {% elif project.status == 'Withdrawn' %}
+  <div class="alert" style="margin-bottom: 1.5rem; background: #f8fafc; border: 1px solid #cbd5e1; color: #475569;">
+    <span style="font-size: 1.3rem;">🚫</span>
+    <div>
+      <strong style="font-size: 0.95rem;">Project Status: Withdrawn</strong>
+      <span style="font-size: 0.85rem; margin-left: 0.5rem; color: #64748b;">
+        This project proposal has been discontinued and withdrawn.
+      </span>
+    </div>
+  </div>
+  {% endif %}
+
+  <!-- Returned for Correction Alert Banner -->
+  {% if project.status == 'Returned for Correction' %}
+  <div class="alert alert-warning" style="margin-bottom: 1.5rem; flex-direction: column; align-items: flex-start;">
+    <div style="display: flex; align-items: center; gap: 0.5rem; font-weight: 700; margin-bottom: 0.25rem;">
+      <span>⚠ Returned for Correction by Institutional Principal</span>
+    </div>
+    <div style="font-size: 0.9rem;">
+      <strong>Principal Remarks:</strong> {{ project.principal_remarks }}
+    </div>
+    <p style="font-size: 0.8rem; margin-top: 0.35rem; margin-bottom: 0;">
+      Please modify the proposal according to the remarks above and resubmit for institutional review.
+    </p>
+    {% if can_edit_proposal %}
+    <div style="margin-top: 0.85rem;">
+      <button type="button" class="btn btn-warning btn-sm" onclick="openEditProjectModal()" style="font-weight: 700; display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.45rem 1rem;">
+        <span>✏️ Modify Proposal Details &rarr;</span>
+      </button>
+    </div>
+    {% endif %}
+  </div>
+  {% endif %}
+
+  <!-- Actions Bar -->
+  <div class="card" style="margin-bottom: 2rem; padding: 1.25rem 1.75rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+    <div>
+      <span style="font-size: 0.85rem; color: var(--text-muted);">Current Stage:</span>
+      <strong style="margin-left: 0.35rem; color: var(--text-main);">{{ project.status }}</strong>
+      {% if project.is_overdue %}
+        <span class="badge badge-danger" style="margin-left: 0.5rem;">⚠️ Report Overdue</span>
+      {% endif %}
+    </div>
+
+    <div style="display: flex; gap: 0.75rem; flex-wrap: wrap; align-items: center;">
+      {% if can_edit_proposal %}
+        {# Edit Proposal Button (Available only in Draft or Returned for Correction) #}
+        <button type="button" class="btn btn-secondary btn-sm" onclick="openEditProjectModal()" style="display: inline-flex; align-items: center; gap: 0.35rem; font-weight: 600;">
+          <span>✏️</span> Edit Proposal
+        </button>
+      {% endif %}
+
+      <!-- HoS Weekly Progress Button -->
+      {% if project.can_submit_progress %}
+        <button class="btn btn-primary btn-sm" onclick="openProgressModal()">
+          + Submit Weekly Progress Report
+        </button>
+      {% endif %}
+
+      <!-- HoS Submission to Principal -->
+      {% if user.role == 'HOS' and project.hos_user_id == user.id and project.status in ['Draft', 'Returned for Correction'] %}
+        <button class="btn btn-primary btn-sm" onclick="submitProjectForReview({{ project.id }})">
+          Submit for Principal Review &rarr;
+        </button>
+      {% endif %}
+
+      <!-- Principal Review Buttons -->
+      {% if user.role == 'PRINCIPAL' and project.institution_id == user.institution_id and project.status in ['Under Review', 'Submitted'] %}
+        {% if not settings.ENFORCE_DIRECTIVE_A5 and settings.REQUIRE_PRINCIPAL_APPROVAL %}
+          <button class="btn btn-success btn-sm" onclick="openPrincipalReviewModal('APPROVE')">
+            ✔ Approve Project &amp; Generate ID
+          </button>
+          <button class="btn btn-secondary btn-sm" onclick="openPrincipalReviewModal('RETURN_FOR_CORRECTION')" style="color: var(--warning); border-color: var(--warning-border);">
+            ↩ Return for Correction
+          </button>
+        {% else %}
+          <div class="badge badge-secondary" style="padding: 0.45rem 0.85rem; font-size: 0.85rem; background: var(--surface-2); border: 1px solid var(--border);">
+            ℹ Directive A5: Principal Review is View-Only
+          </div>
+        {% endif %}
+      {% endif %}
+
+      <!-- Zonal Registration Button -->
+      {% if project.existing_registration %}
+        <span class="badge badge-success" style="padding: 0.45rem 0.85rem; font-weight: 700;">
+          ✔ Registered for Zonal Techfest (#{{ project.existing_registration.id }})
+        </span>
+      {% elif user.role in ['HOS', 'SUPER_ADMIN'] and (user.role == 'SUPER_ADMIN' or project.hos_user_id == user.id) %}
+        {% if project.eligibility and project.eligibility.is_eligible %}
+          <button class="btn btn-primary btn-sm" onclick="openZonalRegistrationModal()">
+            🏆 Register for Zonal Event &rarr;
+          </button>
+        {% elif project.eligibility %}
+          <button class="btn btn-secondary btn-sm" onclick="showEligibilityReasons()" style="opacity: 0.6; cursor: not-allowed;" title="{{ project.eligibility.reasons|join('; ') }}">
+            🔒 Register for Zonal Event (Ineligible)
+          </button>
+        {% endif %}
+      {% endif %}
+
+      <!-- State Event Registration Button -->
+      {% if project.state_registration %}
+        <span class="badge badge-success" style="padding: 0.45rem 0.85rem; font-weight: 700;">
+          ⭐ Registered for State Grand Finale (#{{ project.state_registration.id }})
+        </span>
+      {% elif project.status == 'Selected for State Event' or (project.existing_registration and project.existing_registration.is_qualified_for_state) %}
+        {% if user.role in ['HOS', 'SUPER_ADMIN', 'ADMIN'] and project.state_events %}
+          <button class="btn btn-primary btn-sm" onclick="openStateRegistrationModal()">
+            ⭐ Register for State Grand Finale &rarr;
+          </button>
+        {% endif %}
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- Core Project Details Grid -->
+  <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 1.75rem; margin-bottom: 2.5rem;" class="detail-grid">
+    <!-- Left Column: Details & Progress Updates -->
+    <div>
+      <div class="card" style="margin-bottom: 1.5rem;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem;">
+          <h2 style="font-size: 1.15rem; font-weight: 700; margin: 0; color: var(--text-main);">
+            Problem Statement
+          </h2>
+          {% if can_edit_proposal %}
+            <button type="button" class="btn btn-secondary btn-xs" onclick="openEditProjectModal('edit-problem')" style="font-size: 0.75rem; padding: 0.2rem 0.55rem;">
+              ✏️ Edit
+            </button>
+          {% endif %}
+        </div>
+        <p style="font-size: 0.95rem; line-height: 1.7; white-space: pre-wrap; color: var(--text-secondary);">{{ project.problem_statement }}</p>
+      </div>
+
+      <div class="card" style="margin-bottom: 1.5rem;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem;">
+          <h2 style="font-size: 1.15rem; font-weight: 700; margin: 0; color: var(--text-main);">
+            Proposed Solution &amp; Technical Innovation
+          </h2>
+          {% if can_edit_proposal %}
+            <button type="button" class="btn btn-secondary btn-xs" onclick="openEditProjectModal('edit-solution')" style="font-size: 0.75rem; padding: 0.2rem 0.55rem;">
+              ✏️ Edit
+            </button>
+          {% endif %}
+        </div>
+        <p style="font-size: 0.95rem; line-height: 1.7; white-space: pre-wrap; color: var(--text-secondary);">{{ project.proposed_solution }}</p>
+      </div>
+
+      <div class="card" style="margin-bottom: 1.5rem;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem;">
+          <h2 style="font-size: 1.15rem; font-weight: 700; margin: 0; color: var(--text-main);">
+            Project Objectives
+          </h2>
+          {% if can_edit_proposal %}
+            <button type="button" class="btn btn-secondary btn-xs" onclick="openEditProjectModal('edit-objectives')" style="font-size: 0.75rem; padding: 0.2rem 0.55rem;">
+              ✏️ Edit
+            </button>
+          {% endif %}
+        </div>
+        <p style="font-size: 0.95rem; line-height: 1.7; white-space: pre-wrap; color: var(--text-secondary);">{{ project.objectives }}</p>
+      </div>
+
+      <div class="card" style="margin-bottom: 1.5rem;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem;">
+          <h2 style="font-size: 1.15rem; font-weight: 700; margin: 0; color: var(--text-main);">
+            Executive Abstract
+          </h2>
+          {% if can_edit_proposal %}
+            <button type="button" class="btn btn-secondary btn-xs" onclick="openEditProjectModal('edit-abstract')" style="font-size: 0.75rem; padding: 0.2rem 0.55rem;">
+              ✏️ Edit
+            </button>
+          {% endif %}
+        </div>
+        <p style="font-size: 0.95rem; line-height: 1.7; white-space: pre-wrap; color: var(--text-secondary);">{{ project.abstract }}</p>
+      </div>
+
+      <!-- Weekly Progress Tracking Timeline -->
+      <div class="card">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.25rem;">
+          <h2 style="font-size: 1.2rem; font-weight: 700; color: var(--text-main); margin: 0;">
+            Weekly Progress Reports (7-Day Cadence)
+          </h2>
+          <span class="badge badge-primary">{{ project.progress_updates|length }} Logged Updates</span>
+        </div>
+
+        {% if project.progress_updates %}
+          <div style="display: flex; flex-direction: column; gap: 1rem;">
+            {% for u in project.progress_updates %}
+            <div style="border-left: 3px solid var(--primary); background: var(--bg-surface-hover); padding: 1.15rem 1.25rem; border-radius: 0 var(--radius-sm) var(--radius-sm) 0; border: 1px solid var(--border-subtle); border-left-width: 3px;">
+              <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 0.65rem;">
+                <div>
+                  <span class="badge badge-primary">{{ u.status_reported }}</span>
+                  {% if u.is_prototype_built %}
+                    <span class="badge badge-success" style="margin-left: 0.35rem;">✔ Prototype Built</span>
+                  {% endif %}
+                </div>
+                <div style="font-size: 0.78rem; color: var(--text-muted);">
+                  Recorded: {{ u.created_at.strftime('%d %b %Y %H:%M') if u.created_at.strftime is defined else u.created_at }}
+                </div>
+              </div>
+
+              {% if u.achievements %}
+                <div style="margin-bottom: 0.4rem; font-size: 0.85rem;">
+                  <strong style="color: var(--text-main);">Achievements:</strong>
+                  <div style="color: var(--text-secondary); margin-top: 0.15rem; white-space: pre-wrap;">{{ u.achievements }}</div>
+                </div>
+              {% endif %}
+
+              {% if u.challenges %}
+                <div style="margin-bottom: 0.4rem; font-size: 0.85rem;">
+                  <strong style="color: var(--warning);">Challenges:</strong>
+                  <div style="color: var(--text-secondary); margin-top: 0.15rem; white-space: pre-wrap;">{{ u.challenges }}</div>
+                </div>
+              {% endif %}
+
+              {% if u.remarks %}
+                <div style="font-size: 0.85rem;">
+                  <strong style="color: var(--text-main);">Remarks:</strong>
+                  <div style="color: var(--text-secondary); margin-top: 0.15rem; white-space: pre-wrap;">{{ u.remarks }}</div>
+                </div>
+              {% endif %}
+
+              {% if u.attachment_path %}
+                <div style="margin-top: 0.75rem; padding-top: 0.5rem; border-top: 1px dashed var(--border-default); font-size: 0.8rem;">
+                  <a href="/api/projects/{{ project.id }}/progress/{{ u.id }}/attachment" target="_blank" style="color: var(--primary); font-weight: 600; display: inline-flex; align-items: center; gap: 0.35rem;">
+                    <span>📎 Download Private Attachment</span>
+                    <span style="color: var(--text-muted);">({{ u.attachment_filename or 'Document' }})</span>
+                  </a>
+                </div>
+              {% endif %}
+            </div>
+            {% endfor %}
+          </div>
+        {% else %}
+          <div style="text-align: center; padding: 2.5rem 1rem; color: var(--text-muted); background: var(--bg-surface-hover); border-radius: var(--radius-sm);">
+            <div style="font-size: 1.8rem; margin-bottom: 0.5rem;">📅</div>
+            <p style="margin: 0; font-size: 0.95rem; font-weight: 600; color: var(--text-main);">No progress reports recorded yet</p>
+            <p style="font-size: 0.85rem; color: var(--text-muted); margin-top: 0.25rem;">
+              The Head of Section must log weekly progress during active development.
+            </p>
+            {% if project.can_submit_progress %}
+              <button class="btn btn-primary btn-sm" onclick="openProgressModal()" style="margin-top: 1rem;">
+                + Submit First Weekly Report
+              </button>
+            {% endif %}
+          </div>
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- Right Column: Team & Mentor Information -->
+    <div>
+      <!-- Faculty Mentor Card -->
+      <div class="card" style="margin-bottom: 1.5rem; border-left: 3px solid var(--primary); padding: 1.5rem;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
+          <h2 style="font-size: 1.05rem; font-weight: 700; margin: 0; color: var(--text-main);">
+            Designated Faculty Mentor
+          </h2>
+          {% if can_edit_proposal %}
+            <button type="button" class="btn btn-secondary btn-xs" onclick="openEditProjectModal('edit-m-name')" style="font-size: 0.75rem; padding: 0.2rem 0.55rem;">
+              ✏️ Edit
+            </button>
+          {% endif %}
+        </div>
+        {% if project.mentor %}
+          <div style="font-size: 1.05rem; font-weight: 700; color: var(--text-main);">{{ project.mentor.full_name }}</div>
+          <div style="font-size: 0.8rem; color: var(--text-muted);">{{ project.mentor.designation or 'Faculty Mentor' }} &bull; {{ project.mentor.department or '' }}</div>
+          <div style="margin-top: 0.85rem; font-size: 0.8rem; border-top: 1px solid var(--border-subtle); padding-top: 0.65rem; display: flex; flex-direction: column; gap: 0.25rem;">
+            <div>Email: <span style="color: var(--primary);">{{ project.mentor.email or '—' }}</span></div>
+            <div>Phone: <span style="color: var(--primary);">{{ project.mentor.phone or '—' }}</span></div>
+          </div>
+        {% else %}
+          <p style="font-size: 0.85rem; color: var(--text-muted);">No mentor recorded.</p>
+        {% endif %}
+      </div>
+
+      <!-- Student Team Roster -->
+      <div class="card" style="padding: 1.5rem;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+          <h2 style="font-size: 1.05rem; font-weight: 700; color: var(--text-main); margin: 0;">
+            Student Team Roster
+          </h2>
+          <div style="display: flex; align-items: center; gap: 0.5rem;">
+            <span class="badge badge-primary">{{ project.students|length }} Members</span>
+            {% if can_edit_proposal %}
+              <button type="button" class="btn btn-secondary btn-xs" onclick="openEditProjectModal('edit-students-section')" style="font-size: 0.75rem; padding: 0.2rem 0.55rem;">
+                ✏️ Edit
+              </button>
+            {% endif %}
+          </div>
+        </div>
+
+        <div style="display: flex; flex-direction: column; gap: 0.75rem;">
+          {% for s in project.students %}
+          <div style="background: var(--bg-surface-hover); padding: 0.85rem 1rem; border-radius: var(--radius-sm); border: 1px solid var(--border-subtle);">
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+              <strong style="font-size: 0.9rem; color: var(--text-main);">#{{ s.sequence_order }} {{ s.full_name }}</strong>
+              <span class="badge badge-role">{{ s.semester or 'Diploma' }}</span>
+            </div>
+            <div style="font-size: 0.78rem; color: var(--text-muted); margin-top: 0.25rem;">Roll: {{ s.enrollment_no or '—' }}</div>
+            <div style="font-size: 0.78rem; color: var(--text-muted); margin-top: 0.2rem;">
+              {{ s.email or '' }} {% if s.phone %}&bull; {{ s.phone }}{% endif %}
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- Weekly Progress Submission Modal -->
+<div id="progress-modal" style="display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.6); backdrop-filter: blur(4px); z-index: 10000; align-items: center; justify-content: center; overflow-y: auto; padding: 1rem;">
+  <div class="card" style="width: 100%; max-width: 600px; box-shadow: var(--shadow-xl); margin: auto;">
+    <h3 style="font-size: 1.25rem; font-weight: 800; margin-bottom: 0.35rem; color: var(--text-main);">Submit Weekly Progress Report</h3>
+    <p style="font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 1.25rem;">
+      Record development advancements, overcome challenges, update project lifecycle stage, and optionally upload milestone evidence.
+    </p>
+
+    <form id="progress-form" onsubmit="event.preventDefault(); submitWeeklyProgress({{ project.id }});">
+      <div class="form-group">
+        <label class="form-label" for="p-status">Reported Lifecycle Stage *</label>
+        <select id="p-status" class="form-control" required>
+          <option value="Under Process" {% if project.status == 'Under Process' %}selected{% endif %}>Under Process (Active Work)</option>
+          <option value="Prototype in Progress" {% if project.status == 'Prototype in Progress' %}selected{% endif %}>Prototype in Progress (Fabrication/Coding)</option>
+          <option value="Functional Prototype Built" {% if project.status == 'Functional Prototype Built' %}selected{% endif %}>Functional Prototype Built (Milestone Complete)</option>
+          <option value="Ready for Exhibition" {% if project.status == 'Ready for Exhibition' %}selected{% endif %}>Ready for Exhibition (Pre-Zonal Ready)</option>
+          <option value="Withdrawn">Withdrawn (Discontinued)</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="p-achievements">Key Achievements (This Week)</label>
+        <textarea id="p-achievements" rows="2" class="form-control" placeholder="What milestones or tasks were accomplished this week?"></textarea>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="p-challenges">Challenges &amp; Obstacles</label>
+        <textarea id="p-challenges" rows="2" class="form-control" placeholder="Any technical hurdles, component delays, or guidance required?"></textarea>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="p-remarks">General Progress Remarks</label>
+        <textarea id="p-remarks" rows="2" class="form-control" placeholder="General remarks, testing notes, next steps..."></textarea>
+      </div>
+
+      <div class="form-group">
+        <label style="display: flex; align-items: center; gap: 0.6rem; font-size: 0.85rem; cursor: pointer;">
+          <input type="checkbox" id="p-milestone" {% if project.prototype_built_milestone %}checked disabled{% endif %} style="width: 18px; height: 18px; accent-color: var(--primary);">
+          <strong>Functional Prototype Built Milestone</strong>
+        </label>
+        <p style="font-size: 0.75rem; color: var(--text-muted); margin: 0.2rem 0 0 1.8rem;">
+          Check this once the working prototype has been fabricated and verified. Mandatory prerequisite for Zonal event registration.
+        </p>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="p-file">Optional Attachment (Private Document / Photo / Schematic)</label>
+        <input type="file" id="p-file" accept=".pdf,.png,.jpg,.jpeg,.zip,.docx,.xlsx" class="form-control" style="font-size: 0.85rem;">
+        <div style="font-size: 0.75rem; color: var(--text-muted); margin-top: 0.25rem;">Allowed: PDF, PNG, JPG, JPEG, ZIP, DOCX, XLSX. Max 10MB.</div>
+      </div>
+
+      <div style="display: flex; justify-content: flex-end; gap: 0.75rem; margin-top: 1.5rem;">
+        <button type="button" class="btn btn-secondary" onclick="closeProgressModal()">Cancel</button>
+        <button type="submit" class="btn btn-primary" id="p-submit-btn">Submit Report</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Principal Review Modal -->
+<div id="review-modal" style="display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.6); backdrop-filter: blur(4px); z-index: 10000; align-items: center; justify-content: center; padding: 1rem;">
+  <div class="card" style="width: 100%; max-width: 500px; box-shadow: var(--shadow-xl); margin: auto;">
+    <h3 id="modal-title" style="font-size: 1.25rem; font-weight: 800; color: var(--text-main); margin-bottom: 0.35rem;">Principal Review Action</h3>
+    <p id="modal-desc" style="font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 1.25rem;"></p>
+    
+    <div class="form-group">
+      <label id="modal-remarks-label" class="form-label">Remarks</label>
+      <textarea id="modal-remarks" rows="3" class="form-control" placeholder="Enter remarks or approval notes..."></textarea>
+    </div>
+
+    <div style="display: flex; justify-content: flex-end; gap: 0.75rem;">
+      <button type="button" class="btn btn-secondary" onclick="closePrincipalReviewModal()">Cancel</button>
+      <button type="button" class="btn btn-primary" id="modal-confirm-btn" onclick="executePrincipalReview({{ project.id }})">Confirm</button>
+    </div>
+  </div>
+</div>
+
+<!-- Zonal Event Registration Modal -->
+<div id="zonal-reg-modal" style="display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.6); backdrop-filter: blur(4px); z-index: 10000; align-items: center; justify-content: center; overflow-y: auto; padding: 1rem;">
+  <div class="card" style="width: 100%; max-width: 600px; box-shadow: var(--shadow-xl); margin: auto;">
+    <h3 style="font-size: 1.25rem; font-weight: 800; color: var(--text-main); margin-bottom: 0.35rem;">
+      Register for Zonal Techfest 2026–27
+    </h3>
+    <p style="font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 1.25rem;">
+      Confirm competition entry for <strong>{{ project.title }}</strong> in <strong>{{ project.zone_name or 'Regional Zone' }}</strong>.
+    </p>
+
+    <form id="zonal-reg-form" onsubmit="event.preventDefault(); submitZonalRegistration({{ project.id }});">
+      <div style="background: var(--primary-subtle); border: 1px solid var(--primary-border); border-radius: var(--radius-sm); padding: 0.85rem 1rem; margin-bottom: 1.25rem; font-size: 0.85rem;">
+        <div><strong>Scheduled Event:</strong> {{ project.eligibility.event_name if project.eligibility else 'Zonal Techfest' }}</div>
+        <div><strong>Event Date:</strong> {{ project.eligibility.event_date if project.eligibility else 'TBD' }}</div>
+        <div><strong>Assigned Competition Zone:</strong> {{ project.zone_name }} ({{ project.zone_code }})</div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="z-equipment">Special Equipment &amp; Power Requirements</label>
+        <textarea id="z-equipment" rows="2" class="form-control" placeholder="e.g. 3-phase power, water outlet, high-current supply..."></textarea>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="z-space">Stall &amp; Space Setup Requirements</label>
+        <textarea id="z-space" rows="2" class="form-control" placeholder="e.g. 2 tables, poster stand, floor clearance..."></textarea>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="z-deck">Presentation Deck / Synopsis (Optional Attachment)</label>
+        <input type="file" id="z-deck" accept=".pdf,.pptx,.ppt,.zip" class="form-control" style="font-size: 0.85rem;">
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="z-nomination">Institutional Nomination Document (Optional Attachment)</label>
+        <input type="file" id="z-nomination" accept=".pdf,.zip,.docx" class="form-control" style="font-size: 0.85rem;">
+      </div>
+
+      <div class="form-group" style="background: var(--bg-surface-hover); padding: 0.85rem; border-radius: var(--radius-sm); border: 1px solid var(--border-subtle);">
+        <label style="display: flex; align-items: flex-start; gap: 0.6rem; font-size: 0.85rem; cursor: pointer;">
+          <input type="checkbox" id="z-declaration" required style="margin-top: 0.2rem; width: 18px; height: 18px; accent-color: var(--primary);">
+          <span>
+            <strong>Official Nomination Declaration *</strong><br>
+            <span style="font-size: 0.8rem; color: var(--text-muted);">
+              I hereby declare that this project has achieved the Functional Prototype Built milestone, complies with all guidelines, and is officially nominated.
+            </span>
+          </span>
+        </label>
+      </div>
+
+      <div style="display: flex; justify-content: flex-end; gap: 0.75rem; margin-top: 1.5rem;">
+        <button type="button" class="btn btn-secondary" onclick="closeZonalRegistrationModal()">Cancel</button>
+        <button type="submit" class="btn btn-primary" id="z-submit-btn">
+          Confirm Zonal Registration
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- State Event Registration Modal -->
+<div id="state-reg-modal" style="display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.6); backdrop-filter: blur(4px); z-index: 10000; align-items: center; justify-content: center; overflow-y: auto; padding: 1rem;">
+  <div class="card" style="width: 100%; max-width: 600px; box-shadow: var(--shadow-xl); margin: auto;">
+    <h3 style="font-size: 1.25rem; font-weight: 800; color: var(--text-main); margin-bottom: 0.35rem;">State Grand Finale Registration (FRS §12)</h3>
+    <p style="font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 1.25rem;">
+      Register this qualified project for the State Grand Finale.
+    </p>
+
+    <form id="state-reg-form" onsubmit="event.preventDefault(); submitStateRegistration({{ project.id }});">
+      <div class="form-group">
+        <label class="form-label" for="state-event-id">Target State Event *</label>
+        <select id="state-event-id" class="form-control" required>
+          {% for sev in project.state_events %}
+          <option value="{{ sev.id }}">{{ sev.name }} &bull; {{ sev.event_date.strftime('%d %b %Y') }}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="state-equipment">Special Equipment / Power Requirements</label>
+        <textarea id="state-equipment" rows="2" class="form-control" placeholder="e.g. 3-phase 440V supply, water connection..."></textarea>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="state-space">Stall &amp; Space Setup Requirements</label>
+        <textarea id="state-space" rows="2" class="form-control" placeholder="e.g. 2 tables, poster stand..."></textarea>
+      </div>
+
+      <div class="form-group" style="background: var(--bg-surface-hover); padding: 0.85rem; border-radius: var(--radius-sm); border: 1px solid var(--border-subtle);">
+        <label style="display: flex; align-items: flex-start; gap: 0.6rem; font-size: 0.85rem; cursor: pointer;">
+          <input type="checkbox" id="state-declaration" required style="margin-top: 0.2rem; width: 18px; height: 18px; accent-color: var(--primary);">
+          <span>
+            <strong>State Grand Finale Declaration *</strong><br>
+            <span style="font-size: 0.8rem; color: var(--text-muted);">
+              I declare that this project represents authentic student innovation officially qualified through the Zonal competition.
+            </span>
+          </span>
+        </label>
+      </div>
+
+      <div style="display: flex; justify-content: flex-end; gap: 0.75rem; margin-top: 1.5rem;">
+        <button type="button" class="btn btn-secondary" onclick="closeStateRegistrationModal()">Cancel</button>
+        <button type="submit" class="btn btn-primary" id="state-submit-btn">
+          Confirm State Registration
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+
+{% if can_edit_proposal %}
+{# Edit Proposal Modal (Available strictly in Draft and Returned for Correction) #}
+<div id="edit-project-modal" style="display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.65); backdrop-filter: blur(4px); z-index: 10000; align-items: center; justify-content: center; overflow-y: auto; padding: 1.5rem 1rem;">
+  <div class="card" style="width: 100%; max-width: 820px; max-height: 90vh; overflow-y: auto; box-shadow: var(--shadow-xl); margin: auto;">
+    <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 1.25rem; border-bottom: 1px solid var(--border-subtle); padding-bottom: 1rem;">
+      <div>
+        <h3 style="font-size: 1.35rem; font-weight: 800; color: var(--text-main); margin: 0 0 0.35rem 0;">Edit Project Proposal</h3>
+        <p style="font-size: 0.85rem; color: var(--text-secondary); margin: 0;">
+          Modify project parameters, mentor details, or student team roster. Once saved, you can submit the proposal for Principal review.
+        </p>
+      </div>
+      <button type="button" class="btn btn-secondary btn-sm" onclick="closeEditProjectModal()" style="font-size: 1.2rem; line-height: 1; padding: 0.35rem 0.65rem;">&times;</button>
+    </div>
+
+    <form id="edit-project-form" onsubmit="saveProjectEdits(event, {{ project.id }});">
+      <!-- Section 1: Proposal Details -->
+      <div style="margin-bottom: 1.5rem;">
+        <h4 style="font-size: 0.95rem; font-weight: 700; color: var(--primary); margin-bottom: 0.85rem; text-transform: uppercase; letter-spacing: 0.5px;">1. Proposal Overview</h4>
+        
+        <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 1rem; margin-bottom: 1rem;">
+          <div class="form-group" style="margin: 0;">
+            <label class="form-label" for="edit-title">Project Title *</label>
+            <input type="text" id="edit-title" class="form-control" value="{{ project.title }}" required minlength="5" maxlength="255">
+          </div>
+          <div class="form-group" style="margin: 0;">
+            <label class="form-label" for="edit-discipline-select">Discipline / Branch *</label>
+            <select id="edit-discipline-select" class="form-control" onchange="handleEditDisciplineChange()" required>
+              <option value="" disabled>-- Select Engineering Discipline / Branch --</option>
+              <option value="Computer Science &amp; Engineering">Computer Science &amp; Engineering (CME / CSE)</option>
+              <option value="Electronics &amp; Communication Engineering">Electronics &amp; Communication Engineering (ECE)</option>
+              <option value="Electrical &amp; Electronics Engineering">Electrical &amp; Electronics Engineering (EEE)</option>
+              <option value="Mechanical Engineering">Mechanical Engineering</option>
+              <option value="Civil Engineering">Civil Engineering</option>
+              <option value="Automobile Engineering">Automobile Engineering</option>
+              <option value="Chemical Engineering">Chemical Engineering</option>
+              <option value="Information Technology">Information Technology</option>
+              <option value="Mechatronics Engineering">Mechatronics Engineering</option>
+              <option value="Metallurgical Engineering">Metallurgical Engineering</option>
+              <option value="Mining Engineering">Mining Engineering</option>
+              <option value="Artificial Intelligence &amp; Machine Learning">Artificial Intelligence &amp; Machine Learning</option>
+              <option value="Applied Electronics &amp; Instrumentation">Applied Electronics &amp; Instrumentation</option>
+              <option value="Architectural Assistantship">Architectural Assistantship</option>
+              <option value="Biomedical Engineering">Biomedical Engineering</option>
+              <option value="Commercial &amp; Computer Practice">Commercial &amp; Computer Practice (CCP)</option>
+              <option value="Other">Other (Specify custom branch)</option>
+            </select>
+            <div id="edit-discipline-other-container" style="display: none; margin-top: 0.5rem;">
+              <input type="text" id="edit-discipline-other" class="form-control" placeholder="Specify custom branch name" maxlength="100">
+            </div>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="edit-problem">Problem Statement *</label>
+          <textarea id="edit-problem" rows="3" class="form-control" required minlength="20">{{ project.problem_statement }}</textarea>
+          <div style="font-size: 0.75rem; color: var(--text-muted); margin-top: 0.25rem;">Minimum 20 characters describing the core real-world challenge.</div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="edit-solution">Proposed Solution &amp; Technical Innovation *</label>
+          <textarea id="edit-solution" rows="3" class="form-control" required minlength="20">{{ project.proposed_solution }}</textarea>
+          <div style="font-size: 0.75rem; color: var(--text-muted); margin-top: 0.25rem;">Minimum 20 characters detailing technical approach and methodology.</div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="edit-objectives">Project Objectives *</label>
+          <textarea id="edit-objectives" rows="2" class="form-control" required minlength="10">{{ project.objectives }}</textarea>
+          <div style="font-size: 0.75rem; color: var(--text-muted); margin-top: 0.25rem;">Key tangible milestones and measurable outcomes.</div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="edit-abstract">Executive Abstract *</label>
+          <textarea id="edit-abstract" rows="3" class="form-control" required minlength="20">{{ project.abstract }}</textarea>
+          <div style="font-size: 0.75rem; color: var(--text-muted); margin-top: 0.25rem;">Comprehensive summary of the technical project.</div>
+        </div>
+      </div>
+
+      <!-- Section 2: Designated Faculty Mentor -->
+      <div style="margin-bottom: 1.5rem; border-top: 1px solid var(--border-subtle); padding-top: 1.25rem;">
+        <h4 style="font-size: 0.95rem; font-weight: 700; color: var(--primary); margin-bottom: 0.85rem; text-transform: uppercase; letter-spacing: 0.5px;">2. Designated Faculty Mentor</h4>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 0.75rem;">
+          <div class="form-group" style="margin: 0;">
+            <label class="form-label" for="edit-m-name">Mentor Full Name *</label>
+            <input type="text" id="edit-m-name" class="form-control" value="{{ project.mentor.full_name if project.mentor else '' }}" required minlength="2" maxlength="150">
+          </div>
+          <div class="form-group" style="margin: 0;">
+            <label class="form-label" for="edit-m-desig">Designation</label>
+            <input type="text" id="edit-m-desig" class="form-control" value="{{ project.mentor.designation if project.mentor and project.mentor.designation else '' }}" placeholder="e.g. Lecturer, Senior Lecturer" maxlength="100">
+          </div>
+        </div>
+        <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1rem;">
+          <div class="form-group" style="margin: 0;">
+            <label class="form-label" for="edit-m-dept">Department</label>
+            <input type="text" id="edit-m-dept" class="form-control" value="{{ project.mentor.department if project.mentor and project.mentor.department else '' }}" placeholder="e.g. CME, EEE, MECH" maxlength="100">
+          </div>
+          <div class="form-group" style="margin: 0;">
+            <label class="form-label" for="edit-m-email">Email Address</label>
+            <input type="email" id="edit-m-email" class="form-control" value="{{ project.mentor.email if project.mentor and project.mentor.email else '' }}" placeholder="mentor@institution.edu">
+          </div>
+          <div class="form-group" style="margin: 0;">
+            <label class="form-label" for="edit-m-phone">Contact Phone</label>
+            <input type="tel" id="edit-m-phone" class="form-control" value="{{ project.mentor.phone if project.mentor and project.mentor.phone else '' }}" placeholder="Mobile number" maxlength="30">
+          </div>
+        </div>
+      </div>
+
+      <!-- Section 3: Student Team Roster -->
+      <div id="edit-students-section" style="margin-bottom: 1.5rem; border-top: 1px solid var(--border-subtle); padding-top: 1.25rem;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.85rem;">
+          <div>
+            <h4 style="font-size: 0.95rem; font-weight: 700; color: var(--primary); margin: 0; text-transform: uppercase; letter-spacing: 0.5px;">
+              3. Student Team Roster (3 to 5 Members)
+            </h4>
+            <div style="font-size: 0.78rem; color: var(--text-muted); margin-top: 0.2rem;">
+              FRS regulation strictly mandates between 3 and 5 enrolled students per team.
+            </div>
+          </div>
+          <div style="display: flex; align-items: center; gap: 0.5rem;">
+            <span id="edit-student-counter" class="badge badge-primary">3 / 5 Members</span>
+            <button type="button" id="btn-add-student" class="btn btn-secondary btn-xs" onclick="addEditStudentRow()" style="font-weight: 600;">
+              + Add Member
+            </button>
+          </div>
+        </div>
+
+        <div id="edit-students-container" style="display: flex; flex-direction: column; gap: 0.85rem;">
+          <!-- Dynamically populated via initEditStudents() -->
+        </div>
+      </div>
+
+      <div id="edit-form-error" class="alert alert-danger" style="display: none; margin-bottom: 1rem; font-size: 0.85rem;"></div>
+
+      <div style="display: flex; justify-content: flex-end; gap: 0.75rem; border-top: 1px solid var(--border-subtle); padding-top: 1rem;">
+        <button type="button" class="btn btn-secondary" onclick="closeEditProjectModal()">Cancel</button>
+        <button type="submit" class="btn btn-primary" id="btn-save-project-edits" style="font-weight: 700;">
+          Save Proposal Edits
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endif %}
+
+<style>
+  @media (max-width: 900px) {
+    .detail-grid {
+      grid-template-columns: 1fr !important;
+    }
+  }
+</style>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+  let currentAction = '';
+
+  function showAlert(msg, isSuccess = true) {
+    const banner = document.getElementById('alert-banner');
+    banner.style.display = 'block';
+    banner.className = isSuccess ? 'alert alert-success' : 'alert alert-danger';
+    banner.textContent = msg;
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  async function submitProjectForReview(projectId) {
+    if (!confirm("Are you sure you want to submit this project for Principal Review? Once submitted, edits are locked until reviewed.")) {
+      return;
+    }
+    try {
+      const res = await fetch(`/api/projects/${projectId}/submit`, { method: 'POST' });
+      const data = await res.json();
+      if (res.ok) {
+        showAlert("Project successfully submitted for Principal review!");
+        setTimeout(() => location.reload(), 1200);
+      } else {
+        showAlert(data.detail || "Submission failed.", false);
+      }
+    } catch (err) {
+      showAlert("Error: " + err.message, false);
+    }
+  }
+
+  function openPrincipalReviewModal(action) {
+    currentAction = action;
+    const modal = document.getElementById('review-modal');
+    const title = document.getElementById('modal-title');
+    const desc = document.getElementById('modal-desc');
+    const remarksLabel = document.getElementById('modal-remarks-label');
+    const confirmBtn = document.getElementById('modal-confirm-btn');
+
+    modal.style.display = 'flex';
+    if (action === 'APPROVE') {
+      title.textContent = 'Approve Project Proposal';
+      desc.textContent = 'Approving this proposal assigns an official permanent Project ID, generates the QR code verification link, and advances status to "Approved for Development".';
+      remarksLabel.textContent = 'Approval Remarks (Optional)';
+      confirmBtn.textContent = 'Approve & Generate Identity';
+      confirmBtn.className = 'btn btn-success';
+    } else {
+      title.textContent = 'Return Project for Correction';
+      desc.textContent = 'Specify mandatory instructions and reasons for returning the project back to the Head of Section.';
+      remarksLabel.textContent = 'Mandatory Remarks / Correction Guidance *';
+      confirmBtn.textContent = 'Return for Correction';
+      confirmBtn.className = 'btn btn-secondary';
+      confirmBtn.style.color = 'var(--warning)';
+    }
+  }
+
+  function closePrincipalReviewModal() {
+    document.getElementById('review-modal').style.display = 'none';
+  }
+
+  async function executePrincipalReview(projectId) {
+    const remarks = document.getElementById('modal-remarks').value.trim();
+    if (currentAction === 'RETURN_FOR_CORRECTION' && !remarks) {
+      alert("Mandatory remarks/reason must be provided when returning for correction.");
+      return;
+    }
+
+    try {
+      const res = await fetch(`/api/projects/${projectId}/principal-review`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: currentAction, remarks: remarks || null })
+      });
+      const data = await res.json();
+      if (res.ok) {
+        closePrincipalReviewModal();
+        showAlert(`Project ${currentAction === 'APPROVE' ? 'Approved' : 'Returned for Correction'} successfully!`);
+        setTimeout(() => location.reload(), 1200);
+      } else {
+        showAlert(data.detail || "Review action failed.", false);
+      }
+    } catch (err) {
+      showAlert("Error: " + err.message, false);
+    }
+  }
+
+  function openProgressModal() {
+    document.getElementById('progress-modal').style.display = 'flex';
+  }
+
+  function closeProgressModal() {
+    document.getElementById('progress-modal').style.display = 'none';
+  }
+
+  async function submitWeeklyProgress(projectId) {
+    const statusReported = document.getElementById('p-status').value;
+    const achievements = document.getElementById('p-achievements').value.trim();
+    const challenges = document.getElementById('p-challenges').value.trim();
+    const remarks = document.getElementById('p-remarks').value.trim();
+    const isPrototypeBuilt = document.getElementById('p-milestone').checked;
+    const fileInput = document.getElementById('p-file');
+
+    const submitBtn = document.getElementById('p-submit-btn');
+    submitBtn.disabled = true;
+    submitBtn.textContent = 'Submitting report...';
+
+    const formData = new FormData();
+    formData.append('status_reported', statusReported);
+    if (achievements) formData.append('achievements', achievements);
+    if (challenges) formData.append('challenges', challenges);
+    if (remarks) formData.append('remarks', remarks);
+    formData.append('is_prototype_built', isPrototypeBuilt ? 'true' : 'false');
+    if (fileInput.files.length > 0) {
+      formData.append('attachment', fileInput.files[0]);
+    }
+
+    try {
+      const res = await fetch(`/api/projects/${projectId}/progress`, {
+        method: 'POST',
+        body: formData
+      });
+      const data = await res.json();
+      if (res.ok) {
+        closeProgressModal();
+        showAlert('Weekly progress report recorded successfully!');
+        setTimeout(() => location.reload(), 1200);
+      } else {
+        showAlert(data.detail || 'Failed to submit progress update.', false);
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'Submit Report';
+      }
+    } catch (err) {
+      showAlert('Error submitting report: ' + err.message, false);
+      submitBtn.disabled = false;
+      submitBtn.textContent = 'Submit Report';
+    }
+  }
+
+  function openZonalRegistrationModal() {
+    document.getElementById('zonal-reg-modal').style.display = 'flex';
+  }
+
+  function closeZonalRegistrationModal() {
+    document.getElementById('zonal-reg-modal').style.display = 'none';
+  }
+
+  function showEligibilityReasons() {
+    {% if project.eligibility and project.eligibility.reasons %}
+      alert("Project Ineligible for Zonal Event Registration:\n\n• " + {{ project.eligibility.reasons|tojson }}.join("\n• "));
+    {% else %}
+      alert("Project is currently ineligible for Zonal Event registration.");
+    {% endif %}
+  }
+
+  async function submitZonalRegistration(projectId) {
+    const declChecked = document.getElementById('z-declaration').checked;
+    if (!declChecked) {
+      alert("You must confirm the official nomination declaration.");
+      return;
+    }
+
+    const eventId = {{ project.eligibility.event_id if project.eligibility and project.eligibility.event_id else 'null' }};
+    if (!eventId) {
+      alert("No valid zonal event is scheduled for this project's zone.");
+      return;
+    }
+
+    const equipment = document.getElementById('z-equipment').value.trim();
+    const space = document.getElementById('z-space').value.trim();
+    const deckFile = document.getElementById('z-deck').files[0];
+    const nomFile = document.getElementById('z-nomination').files[0];
+
+    const submitBtn = document.getElementById('z-submit-btn');
+    submitBtn.disabled = true;
+    submitBtn.textContent = 'Registering...';
+
+    const formData = new FormData();
+    formData.append('project_id', projectId);
+    formData.append('event_id', eventId);
+    formData.append('declaration_confirmed', 'true');
+    if (equipment) formData.append('special_equipment_requirements', equipment);
+    if (space) formData.append('space_setup_requirements', space);
+    if (deckFile) formData.append('presentation_deck', deckFile);
+    if (nomFile) formData.append('nomination_doc', nomFile);
+
+    try {
+      const res = await fetch('/api/events/register', {
+        method: 'POST',
+        body: formData
+      });
+      const data = await res.json();
+      if (res.ok) {
+        closeZonalRegistrationModal();
+        showAlert('Successfully registered project for Zonal Techfest!');
+        setTimeout(() => location.reload(), 1200);
+      } else {
+        showAlert(data.detail || 'Zonal event registration failed.', false);
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'Confirm Zonal Registration';
+      }
+    } catch (err) {
+      showAlert('Error during registration: ' + err.message, false);
+      submitBtn.disabled = false;
+      submitBtn.textContent = 'Confirm Zonal Registration';
+    }
+  }
+
+  function openStateRegistrationModal() {
+    const modal = document.getElementById('state-reg-modal');
+    if (modal) modal.style.display = 'flex';
+  }
+
+  function closeStateRegistrationModal() {
+    const modal = document.getElementById('state-reg-modal');
+    if (modal) modal.style.display = 'none';
+  }
+
+  async function submitStateRegistration(projectId) {
+    const declChecked = document.getElementById('state-declaration').checked;
+    if (!declChecked) {
+      alert("You must confirm the State Grand Finale declaration.");
+      return;
+    }
+
+    const eventSelect = document.getElementById('state-event-id');
+    const eventId = eventSelect ? parseInt(eventSelect.value) : null;
+    if (!eventId) {
+      alert("Please select a target State event.");
+      return;
+    }
+
+    const equipment = document.getElementById('state-equipment').value.trim();
+    const space = document.getElementById('state-space').value.trim();
+
+    const submitBtn = document.getElementById('state-submit-btn');
+    submitBtn.disabled = true;
+    submitBtn.textContent = 'Registering for State...';
+
+    const payload = {
+      event_id: eventId,
+      project_id: projectId,
+      declaration_confirmed: true,
+      special_equipment_requirements: equipment || null,
+      space_setup_requirements: space || null
+    };
+
+    try {
+      const res = await fetch('/api/evaluations/state-registration', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      const data = await res.json();
+      if (res.ok) {
+        closeStateRegistrationModal();
+        showAlert('Successfully registered project for State Grand Finale!');
+        setTimeout(() => location.reload(), 1200);
+      } else {
+        showAlert(data.detail || 'State registration failed.', false);
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'Confirm State Registration';
+      }
+    } catch (err) {
+      showAlert('Error during state registration: ' + err.message, false);
+      submitBtn.disabled = false;
+      submitBtn.textContent = 'Confirm State Registration';
+    }
+  }
+
+  // -------------------------------------------------------------
+  // HoS Project Proposal Editing & Validation Logic
+  // -------------------------------------------------------------
+  let editStudents = [];
+
+  function initEditStudents() {
+    {% if can_edit_proposal %}
+    editStudents = [
+      {% for s in project.students %}
+      {
+        full_name: {{ (s.full_name or '')|tojson }},
+        enrollment_no: {{ (s.enrollment_no or '')|tojson }},
+        semester: {{ (s.semester or '')|tojson }},
+        email: {{ (s.email or '')|tojson }},
+        phone: {{ (s.phone or '')|tojson }}
+      }{% if not loop.last %},{% endif %}
+      {% endfor %}
+    ];
+    if (editStudents.length === 0) {
+      editStudents = [
+        { full_name: '', enrollment_no: '', semester: '5th Sem', email: '', phone: '' },
+        { full_name: '', enrollment_no: '', semester: '5th Sem', email: '', phone: '' },
+        { full_name: '', enrollment_no: '', semester: '5th Sem', email: '', phone: '' }
+      ];
+    }
+    renderEditStudents();
+    {% endif %}
+  }
+
+  function renderEditStudents() {
+    const container = document.getElementById('edit-students-container');
+    if (!container) return;
+    container.innerHTML = '';
+
+    const countBadge = document.getElementById('edit-student-counter');
+    if (countBadge) {
+      countBadge.textContent = `${editStudents.length} / 5 Members`;
+    }
+
+    const addBtn = document.getElementById('btn-add-student');
+    if (addBtn) {
+      addBtn.disabled = editStudents.length >= 5;
+      addBtn.style.opacity = editStudents.length >= 5 ? '0.5' : '1';
+    }
+
+    editStudents.forEach((student, idx) => {
+      const row = document.createElement('div');
+      row.className = 'edit-student-card';
+      row.style.background = 'var(--bg-surface-hover)';
+      row.style.padding = '0.85rem 1rem';
+      row.style.borderRadius = 'var(--radius-sm)';
+      row.style.border = '1px solid var(--border-subtle)';
+
+      const isMin = editStudents.length <= 3;
+      row.innerHTML = `
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.65rem;">
+          <span style="font-weight: 700; font-size: 0.85rem; color: var(--text-main);">
+            #${idx + 1} Student Member
+          </span>
+          <button type="button" class="btn btn-secondary btn-xs" onclick="removeEditStudentRow(${idx})"
+            style="color: var(--danger); font-size: 0.75rem; padding: 0.15rem 0.5rem; ${isMin ? 'opacity: 0.4; cursor: not-allowed;' : ''}"
+            ${isMin ? 'disabled' : ''}>
+            ✕ Remove
+          </button>
+        </div>
+        <div style="display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 0.75rem; margin-bottom: 0.5rem;">
+          <div>
+            <label style="font-size: 0.75rem; font-weight: 600; display: block; margin-bottom: 0.2rem;">Full Name *</label>
+            <input type="text" class="form-control student-name-input" style="font-size: 0.85rem; padding: 0.35rem 0.6rem;"
+              value="${escapeHtml(student.full_name || '')}" required minlength="2" placeholder="Student legal name"
+              oninput="updateEditStudent(${idx}, 'full_name', this.value)">
+          </div>
+          <div>
+            <label style="font-size: 0.75rem; font-weight: 600; display: block; margin-bottom: 0.2rem;">Roll / Enrollment No</label>
+            <input type="text" class="form-control" style="font-size: 0.85rem; padding: 0.35rem 0.6rem;"
+              value="${escapeHtml(student.enrollment_no || '')}" placeholder="Roll No"
+              oninput="updateEditStudent(${idx}, 'enrollment_no', this.value)">
+          </div>
+          <div>
+            <label style="font-size: 0.75rem; font-weight: 600; display: block; margin-bottom: 0.2rem;">Semester</label>
+            <input type="text" class="form-control" style="font-size: 0.85rem; padding: 0.35rem 0.6rem;"
+              value="${escapeHtml(student.semester || '5th Sem')}" placeholder="e.g. 5th Sem"
+              oninput="updateEditStudent(${idx}, 'semester', this.value)">
+          </div>
+        </div>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem;">
+          <div>
+            <label style="font-size: 0.75rem; font-weight: 600; display: block; margin-bottom: 0.2rem;">Email</label>
+            <input type="email" class="form-control" style="font-size: 0.85rem; padding: 0.35rem 0.6rem;"
+              value="${escapeHtml(student.email || '')}" placeholder="student@example.com"
+              oninput="updateEditStudent(${idx}, 'email', this.value)">
+          </div>
+          <div>
+            <label style="font-size: 0.75rem; font-weight: 600; display: block; margin-bottom: 0.2rem;">Phone</label>
+            <input type="tel" class="form-control" style="font-size: 0.85rem; padding: 0.35rem 0.6rem;"
+              value="${escapeHtml(student.phone || '')}" placeholder="Mobile number"
+              oninput="updateEditStudent(${idx}, 'phone', this.value)">
+          </div>
+        </div>
+      `;
+      container.appendChild(row);
+    });
+  }
+
+  function updateEditStudent(idx, key, val) {
+    if (editStudents[idx]) {
+      editStudents[idx][key] = val;
+    }
+  }
+
+  function addEditStudentRow() {
+    if (editStudents.length >= 5) return;
+    editStudents.push({ full_name: '', enrollment_no: '', semester: '5th Sem', email: '', phone: '' });
+    renderEditStudents();
+  }
+
+  function removeEditStudentRow(idx) {
+    if (editStudents.length <= 3) return;
+    editStudents.splice(idx, 1);
+    renderEditStudents();
+  }
+
+  function escapeHtml(str) {
+    if (!str) return '';
+    return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+
+  function handleEditDisciplineChange() {
+    const select = document.getElementById('edit-discipline-select');
+    const otherContainer = document.getElementById('edit-discipline-other-container');
+    const otherInput = document.getElementById('edit-discipline-other');
+    if (select.value === 'Other') {
+      otherContainer.style.display = 'block';
+      otherInput.required = true;
+      otherInput.focus();
+    } else {
+      otherContainer.style.display = 'none';
+      otherInput.required = false;
+    }
+  }
+
+  function initEditDiscipline() {
+    const existingBranch = {{ (project.discipline or '')|tojson }};
+    const select = document.getElementById('edit-discipline-select');
+    const otherContainer = document.getElementById('edit-discipline-other-container');
+    const otherInput = document.getElementById('edit-discipline-other');
+    if (!select) return;
+
+    let matched = false;
+    for (let i = 0; i < select.options.length; i++) {
+      if (select.options[i].value.toLowerCase() === (existingBranch || '').toLowerCase()) {
+        select.selectedIndex = i;
+        matched = true;
+        break;
+      }
+    }
+
+    if (!matched && existingBranch) {
+      select.value = 'Other';
+      otherContainer.style.display = 'block';
+      otherInput.value = existingBranch;
+      otherInput.required = true;
+    } else if (select.value === 'Other') {
+      otherContainer.style.display = 'block';
+      otherInput.required = true;
+    } else {
+      otherContainer.style.display = 'none';
+      otherInput.required = false;
+    }
+  }
+
+  function openEditProjectModal(focusFieldId = null) {
+    const modal = document.getElementById('edit-project-modal');
+    if (!modal) return;
+    modal.style.display = 'flex';
+    if (editStudents.length === 0) {
+      initEditStudents();
+    }
+    initEditDiscipline();
+    if (focusFieldId) {
+      setTimeout(() => {
+        const el = document.getElementById(focusFieldId);
+        if (el) {
+          el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          if (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' || el.tagName === 'SELECT') {
+            el.focus();
+          }
+        }
+      }, 100);
+    }
+  }
+
+  function closeEditProjectModal() {
+    const modal = document.getElementById('edit-project-modal');
+    if (modal) modal.style.display = 'none';
+  }
+
+  async function saveProjectEdits(e, projectId) {
+    e.preventDefault();
+    const errorBox = document.getElementById('edit-form-error');
+    errorBox.style.display = 'none';
+
+    // Synchronize current DOM inputs for students
+    const studentCards = document.querySelectorAll('#edit-students-container .edit-student-card');
+    const studentsPayload = [];
+    for (let i = 0; i < studentCards.length; i++) {
+      const card = studentCards[i];
+      const inputs = card.querySelectorAll('input');
+      const fullName = inputs[0].value.trim();
+      const rollNo = inputs[1].value.trim() || null;
+      const sem = inputs[2].value.trim() || null;
+      const email = inputs[3].value.trim() || null;
+      const phone = inputs[4].value.trim() || null;
+
+      if (!fullName || fullName.length < 2) {
+        errorBox.textContent = `Student #${i + 1} must have a valid full name (at least 2 characters).`;
+        errorBox.style.display = 'block';
+        inputs[0].focus();
+        return;
+      }
+
+      studentsPayload.push({
+        full_name: fullName,
+        enrollment_no: rollNo,
+        semester: sem,
+        email: email,
+        phone: phone,
+        sequence_order: i + 1
+      });
+    }
+
+    if (studentsPayload.length < 3 || studentsPayload.length > 5) {
+      errorBox.textContent = `A project team must have strictly between 3 and 5 student members. Current: ${studentsPayload.length}.`;
+      errorBox.style.display = 'block';
+      return;
+    }
+
+    const mentorName = document.getElementById('edit-m-name').value.trim();
+    if (!mentorName || mentorName.length < 2) {
+      errorBox.textContent = 'Faculty Mentor must have a valid full name.';
+      errorBox.style.display = 'block';
+      document.getElementById('edit-m-name').focus();
+      return;
+    }
+
+    const mentorPayload = {
+      full_name: mentorName,
+      designation: document.getElementById('edit-m-desig').value.trim() || null,
+      department: document.getElementById('edit-m-dept').value.trim() || null,
+      email: document.getElementById('edit-m-email').value.trim() || null,
+      phone: document.getElementById('edit-m-phone').value.trim() || null
+    };
+
+    const title = document.getElementById('edit-title').value.trim();
+    const selectBranch = document.getElementById('edit-discipline-select').value;
+    let discipline = selectBranch;
+    if (selectBranch === 'Other') {
+      discipline = document.getElementById('edit-discipline-other').value.trim();
+      if (!discipline || discipline.length < 2) {
+        errorBox.textContent = 'Please specify your custom branch / discipline name.';
+        errorBox.style.display = 'block';
+        document.getElementById('edit-discipline-other').focus();
+        return;
+      }
+    } else if (!selectBranch) {
+      errorBox.textContent = 'Please select an engineering discipline / branch.';
+      errorBox.style.display = 'block';
+      document.getElementById('edit-discipline-select').focus();
+      return;
+    }
+
+    const problemStatement = document.getElementById('edit-problem').value.trim();
+    const proposedSolution = document.getElementById('edit-solution').value.trim();
+    const objectives = document.getElementById('edit-objectives').value.trim();
+    const abstract = document.getElementById('edit-abstract').value.trim();
+
+    if (title.length < 5) {
+      errorBox.textContent = 'Project title must be at least 5 characters.';
+      errorBox.style.display = 'block';
+      return;
+    }
+    if (problemStatement.length < 20) {
+      errorBox.textContent = 'Problem statement must be at least 20 characters.';
+      errorBox.style.display = 'block';
+      return;
+    }
+    if (proposedSolution.length < 20) {
+      errorBox.textContent = 'Proposed solution must be at least 20 characters.';
+      errorBox.style.display = 'block';
+      return;
+    }
+    if (objectives.length < 10) {
+      errorBox.textContent = 'Project objectives must be at least 10 characters.';
+      errorBox.style.display = 'block';
+      return;
+    }
+    if (abstract.length < 20) {
+      errorBox.textContent = 'Executive abstract must be at least 20 characters.';
+      errorBox.style.display = 'block';
+      return;
+    }
+
+    const saveBtn = document.getElementById('btn-save-project-edits');
+    saveBtn.disabled = true;
+    saveBtn.textContent = 'Saving Changes...';
+
+    const payload = {
+      title: title,
+      discipline: discipline,
+      problem_statement: problemStatement,
+      proposed_solution: proposedSolution,
+      objectives: objectives,
+      abstract: abstract,
+      mentor: mentorPayload,
+      students: studentsPayload
+    };
+
+    try {
+      const res = await fetch(`/api/projects/${projectId}`, {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(payload)
+      });
+
+      const data = await res.json();
+      if (res.ok) {
+        closeEditProjectModal();
+        showAlert('Project proposal updated successfully! You can make further changes or submit for Principal review.');
+        setTimeout(() => location.reload(), 1200);
+      } else {
+        errorBox.textContent = data.detail || 'Failed to save changes.';
+        errorBox.style.display = 'block';
+        saveBtn.disabled = false;
+        saveBtn.textContent = 'Save Proposal Edits';
+      }
+    } catch (err) {
+      errorBox.textContent = 'Network or server error: ' + err.message;
+      errorBox.style.display = 'block';
+      saveBtn.disabled = false;
+      saveBtn.textContent = 'Save Proposal Edits';
+    }
+  }
+
+  document.addEventListener('DOMContentLoaded', () => {
+    initEditStudents();
+    initEditDiscipline();
+    const urlParams = new URLSearchParams(window.location.search);
+    if (urlParams.get('edit') === 'true' || window.location.hash === '#edit') {
+      {% if can_edit_proposal %}
+        openEditProjectModal();
+      {% endif %}
+    }
+  });
+</script>
+{% endblock %}

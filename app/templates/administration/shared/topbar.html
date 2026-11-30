@@ -1,0 +1,110 @@
+<!-- ======================================================================
+     POLYTECHFEST 2026–27 — SHARED ADMINISTRATION TOPBAR
+     Shared exclusively between Super Admin and Admin tiers
+     ====================================================================== -->
+<header class="admin-topbar" id="admin-topbar">
+  <div class="admin-topbar-left">
+    <!-- Mobile Navigation Drawer Toggle (Visible on <= 1024px) -->
+    <button type="button" class="admin-mobile-toggle" id="admin-sidebar-toggle-btn" aria-label="Toggle navigation sidebar" aria-expanded="false" aria-controls="admin-sidebar">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <line x1="3" y1="12" x2="21" y2="12"></line>
+        <line x1="3" y1="6" x2="21" y2="6"></line>
+        <line x1="3" y1="18" x2="21" y2="18"></line>
+      </svg>
+    </button>
+
+    <!-- Brand Emblem & Platform Title -->
+    <a href="{% if user and user.role == 'SUPER_ADMIN' %}/admin/dashboard{% else %}/dashboard{% endif %}" class="admin-topbar-brand" title="POLYTECHFEST 2026–27 Directorate Administration">
+      <div class="admin-brand-badge">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <polygon points="12 2 2 7 12 12 22 7 12 2"></polygon>
+          <polyline points="2 17 12 22 22 17"></polyline>
+          <polyline points="2 12 12 17 22 12"></polyline>
+        </svg>
+        <span>PTC 26</span>
+      </div>
+      <div class="admin-topbar-brand-text">
+        <span class="admin-topbar-title">POLYTECHFEST</span>
+        <span class="admin-topbar-sub">Govt of Andhra Pradesh &bull; DTE</span>
+      </div>
+    </a>
+
+    <!-- Active Competition Season Status Pill -->
+    <div class="admin-active-season-badge" title="Globally Active Competition Season">
+      <span class="status-dot-pulse" aria-hidden="true"></span>
+      <span class="admin-active-season-label">Active:</span>
+      <strong class="admin-active-season-name">{{ active_edition.name if active_edition else 'Poly Techfest 2026–27' }}</strong>
+    </div>
+  </div>
+
+  <div class="admin-topbar-right">
+    <!-- Read-Only Viewing Season Switcher Dropdown (Never Mutates State) -->
+    <div class="admin-viewing-edition-wrapper" title="Select season to view historical or prospective data">
+      <label for="admin-viewing-edition-select" class="admin-viewing-edition-label">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+          <circle cx="12" cy="12" r="3"></circle>
+        </svg>
+        <span>View Season:</span>
+      </label>
+      <select id="admin-viewing-edition-select" class="admin-topbar-select" aria-label="Select viewing competition season">
+        {% set curr_view_id = viewing_edition.id if viewing_edition else (request.query_params.get('edition_id')|int if request and request.query_params and request.query_params.get('edition_id') else (active_edition.id if active_edition else None)) %}
+        {% if all_editions %}
+          {% for ed in all_editions %}
+            <option value="{{ ed.id }}" {% if curr_view_id == ed.id %}selected{% endif %}>
+              {{ ed.name }} {% if active_edition and ed.id == active_edition.id %}(Current Active){% endif %}
+            </option>
+          {% endfor %}
+        {% elif editions %}
+          {% for ed in editions %}
+            <option value="{{ ed.id }}" {% if curr_view_id == ed.id %}selected{% endif %}>
+              {{ ed.name }} {% if active_edition and ed.id == active_edition.id %}(Current Active){% endif %}
+            </option>
+          {% endfor %}
+        {% else %}
+          <option value="1" selected>Poly Techfest 2026–27 (Active)</option>
+        {% endif %}
+      </select>
+    </div>
+
+    <!-- Authenticated User Profile Summary -->
+    <div class="admin-user-summary">
+      <div class="admin-user-avatar" title="{{ user.full_name if user else 'Official User' }}">
+        {% if user and user.full_name %}
+          {% set names = user.full_name.split() %}
+          {% if names|length > 1 %}
+            {{ (names[0][0] + names[-1][0]).upper() }}
+          {% else %}
+            {{ user.full_name[:2].upper() }}
+          {% endif %}
+        {% else %}
+          AU
+        {% endif %}
+      </div>
+      <div class="admin-user-details">
+        <span class="admin-user-name" title="{{ user.full_name if user else 'Official User' }}">{{ user.full_name if user else 'Official User' }}</span>
+        <span class="admin-role-badge {% if user and user.role == 'SUPER_ADMIN' %}badge-super-admin{% else %}badge-admin{% endif %}">
+          {% if user and user.role == 'SUPER_ADMIN' %}
+            SUPER ADMIN
+          {% elif user and user.role == 'ADMIN' %}
+            ADMIN OPS
+          {% else %}
+            {{ user.role.replace('_', ' ') if user and user.role else 'STAFF' }}
+          {% endif %}
+        </span>
+      </div>
+    </div>
+
+    <!-- Sign Out Form -->
+    <form action="/auth/logout" method="POST" class="admin-logout-form">
+      <button type="submit" class="admin-logout-btn" title="Sign out of official administrative session">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+          <polyline points="16 17 21 12 16 7"></polyline>
+          <line x1="21" y1="12" x2="9" y2="12"></line>
+        </svg>
+        <span>Logout</span>
+      </button>
+    </form>
+  </div>
+</header>

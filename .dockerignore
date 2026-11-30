@@ -1,0 +1,62 @@
+# =============================================================================
+# POLYTECHFEST 2026-27 — DOCKER BUILD CONTEXT EXCLUSIONS (.dockerignore)
+# Prevents secrets, local databases, virtual environments, Git history,
+# private uploads, and test artifacts from leaking into Docker images.
+# =============================================================================
+
+# Version control & IDE
+.git/
+.gitignore
+.gitattributes
+.agents/
+.vscode/
+.idea/
+
+# Python caches and bytecode
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Virtual environments
+.venv/
+venv/
+env/
+ENV/
+
+# Secrets and environment files
+.env
+.env.*
+!.env.production.example
+
+# Local databases and locks
+*.db
+*.sqlite
+*.sqlite3
+poly_techfest.db
+poly_techfest.db-journal
+test_restored.db
+*.lock
+
+# Backups and archives
+backups/
+*.tar.gz
+*.zip
+*.sql
+*.dump
+
+# Logs
+*.log
+logs/
+
+# Private uploads and runtime documents (uploads are mounted as volumes)
+uploads/private/
+uploads/public/qr_codes/*
+
+# Temporary and scratch files
+tmp/
+temp/
+scratch/

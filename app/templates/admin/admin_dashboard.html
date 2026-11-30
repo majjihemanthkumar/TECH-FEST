@@ -1,0 +1,747 @@
+{% extends "administration/shared/layout.html" %}
+
+{% block title %}Operations Dashboard &bull; Admin{% endblock %}
+
+{% block admin_content %}
+<!-- Top Header & Role Ribbon -->
+<div class="card" style="margin-bottom: 1.75rem; padding: 1.5rem 1.75rem; background: #FFFFFF; border: 1px solid var(--border-subtle); border-left: 5px solid var(--primary);">
+  <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1.25rem;">
+    <div>
+      <div style="display: flex; align-items: center; gap: 0.65rem; margin-bottom: 0.35rem; flex-wrap: wrap;">
+        <h1 style="font-size: 1.55rem; font-weight: 800; color: #0F172A; margin: 0;">
+          Operational Competition Administration &bull; {{ user.full_name }}
+        </h1>
+        <span class="badge badge-primary" style="font-size: 0.75rem; padding: 0.3rem 0.75rem; font-weight: 700; letter-spacing: 0.04em;">
+          TIER 2 OPERATIONAL &bull; TECHFEST ADMIN
+        </span>
+      </div>
+
+      <div style="font-size: 0.825rem; color: var(--text-secondary); display: flex; align-items: center; gap: 1rem; flex-wrap: wrap;">
+        <span><strong>Active Edition:</strong> {{ active_edition.name if active_edition else '2026–27 Season' }}</span>
+        <span><strong>Statewide Execution:</strong> 6 Competition Zones &bull; All Polytechnics</span>
+        <span><strong>Status:</strong> <span class="badge badge-success" style="font-size: 0.72rem; padding: 0.2rem 0.5rem;">ACTIVE OPERATIONS</span></span>
+      </div>
+    </div>
+
+    <!-- Quick Action Controls -->
+    <div style="display: flex; gap: 0.65rem; align-items: center; flex-wrap: wrap;">
+      <a href="#section-validators" class="btn btn-secondary btn-sm">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><polyline points="16 11 18 13 22 9"/></svg>
+        <span>Validators</span>
+      </a>
+      <a href="#section-jury" class="btn btn-secondary btn-sm">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        <span>Jury Panels</span>
+      </a>
+      <a href="#section-events" class="btn btn-secondary btn-sm">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+        <span>Event Scheduling</span>
+      </a>
+      <a href="#section-score-requests" class="btn btn-secondary btn-sm">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+        <span>Score Requests (DEC-017)</span>
+      </a>
+      <a href="/dashboard/registrations" class="btn btn-secondary btn-sm">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path><rect x="8" y="2" width="8" height="4" rx="1" ry="1"></rect><path d="M9 14l2 2 4-4"></path></svg>
+        <span>Event Rosters</span>
+      </a>
+      <a href="/dashboard/reports" class="btn btn-primary btn-sm">
+        <span>Reports Hub &rarr;</span>
+      </a>
+    </div>
+  </div>
+</div>
+
+<!-- Admin Operational Metric Tiles -->
+<div class="grid-metrics" style="margin-bottom: 2rem;">
+  <div class="metric-tile" style="border-top: 3px solid var(--primary);">
+    <div class="metric-label">Active Project Proposals</div>
+    <div class="metric-val" data-count="{{ metrics.total_projects if metrics else 0 }}">{{ metrics.total_projects if metrics else 0 }}</div>
+    <div class="metric-sub">{{ active_edition.name if active_edition else 'Statewide Edition' }}</div>
+  </div>
+
+  <div class="metric-tile" style="border-top: 3px solid {% if sla_metrics and sla_metrics.overdue_over_48h > 0 %}var(--danger){% else %}var(--success){% endif %};">
+    <div class="metric-label">Validator SLA Backlog</div>
+    <div class="metric-val" style="color: {% if sla_metrics and sla_metrics.overdue_over_48h > 0 %}var(--danger){% else %}var(--success){% endif %};" data-count="{{ sla_metrics.overdue_over_48h if sla_metrics else 0 }}">
+      {{ sla_metrics.overdue_over_48h if sla_metrics else 0 }}
+    </div>
+    <div class="metric-sub">
+      Fresh: {{ sla_metrics.fresh_under_24h if sla_metrics else 0 }} &bull; Attention: {{ sla_metrics.attention_24_to_48h if sla_metrics else 0 }}
+    </div>
+  </div>
+
+  <div class="metric-tile" style="border-top: 3px solid #0284C7;">
+    <div class="metric-label">Deployed Validators</div>
+    <div class="metric-val" style="color: #0284C7;" data-count="{{ validators_list|length }}">{{ validators_list|length }}</div>
+    <div class="metric-sub">Across 6 Competition Zones</div>
+  </div>
+
+  <div class="metric-tile" style="border-top: 3px solid #7C3AED;">
+    <div class="metric-label">Appointed Jury Panels</div>
+    <div class="metric-val" style="color: #7C3AED;" data-count="{{ jury_list|length }}">{{ jury_list|length }}</div>
+    <div class="metric-sub">Zone-Scoped Evaluators</div>
+  </div>
+
+  <div class="metric-tile" style="border-top: 3px solid var(--warning);">
+    <div class="metric-label">Scheduled Events</div>
+    <div class="metric-val" style="color: var(--warning);" data-count="{{ events_list|length }}">{{ events_list|length }}</div>
+    <div class="metric-sub">Zonal Techfests &bull; State Finale</div>
+  </div>
+
+  <div class="metric-tile" style="border-top: 3px solid var(--success);">
+    <div class="metric-label">Prototypes Completed</div>
+    <div class="metric-val" style="color: var(--success);" data-count="{{ metrics.prototype_built_count if metrics else 0 }}">{{ metrics.prototype_built_count if metrics else 0 }}</div>
+    <div class="metric-sub">Key Exhibition Milestones</div>
+  </div>
+</div>
+
+<!-- ======================================================================= -->
+<!-- SECTION 1: VALIDATOR WORKFORCE & WORKLOAD SLA MANAGEMENT               -->
+<!-- ======================================================================= -->
+<div class="card card-elevated" id="section-validators" style="margin-bottom: 2.25rem; border-left: 4px solid var(--primary);">
+  <div class="card-header">
+    <div>
+      <h2 class="card-title">Validator Workforce Management &amp; SLA Queue Balancer</h2>
+      <p class="card-subtitle">
+        Admin operational responsibility: Provision Validator accounts, allocate and reassign competition zones, monitor turnaround SLAs, and balance project queues.
+      </p>
+    </div>
+    <button class="btn btn-primary btn-sm" onclick="document.getElementById('modal-add-validator').style.display='flex'">
+      + Provision Validator Account
+    </button>
+  </div>
+
+  <div class="table-responsive">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>User ID</th>
+          <th>Validator Name</th>
+          <th>Email</th>
+          <th>Account Status</th>
+          <th>Assigned Zones</th>
+          <th>Workload Status</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for val in validators_list %}
+        <tr>
+          <td>#{{ val.id }}</td>
+          <td style="font-weight: 700; color: #0F172A;">{{ val.full_name }}</td>
+          <td><span style="font-family: monospace;">{{ val.email }}</span></td>
+          <td>
+            {% if val.is_active %}
+              <span class="badge badge-success">ACTIVE</span>
+            {% else %}
+              <span class="badge badge-danger">SUSPENDED</span>
+            {% endif %}
+          </td>
+          <td>
+            {% if val.assigned_zones %}
+              {% for vz in val.assigned_zones %}
+                <span class="badge badge-primary" style="font-size: 0.72rem; margin-right: 0.2rem;">{{ vz.zone.code if vz.zone else 'Zone' }}</span>
+              {% endfor %}
+            {% else %}
+              <span style="color: var(--text-muted); font-size: 0.8rem;">Unallocated</span>
+            {% endif %}
+          </td>
+          <td>
+            <span class="badge" style="background: #F1F5F9; color: var(--text-main); font-size: 0.75rem;">
+              {{ val.validator_assignments|selectattr('is_active')|list|length }} In Queue
+            </span>
+          </td>
+          <td>
+            <div style="display: flex; gap: 0.4rem;">
+              <button 
+                class="btn btn-secondary btn-sm" 
+                onclick="toggleUserStatus({{ val.id }}, {{ 'false' if val.is_active else 'true' }})"
+              >
+                {{ 'Suspend' if val.is_active else 'Activate' }}
+              </button>
+              <button 
+                class="btn btn-secondary btn-sm" 
+                onclick="promptResetPassword({{ val.id }}, '{{ val.email }}')"
+              >
+                Reset Pwd
+              </button>
+            </div>
+          </td>
+        </tr>
+        {% else %}
+        <tr>
+          <td colspan="7" style="text-align: center; color: var(--text-muted); padding: 1.5rem;">
+            No Validator accounts provisioned yet.
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ======================================================================= -->
+<!-- SECTION 2: JURY MEMBER MANAGEMENT & ZONE ASSOCIATIONS                  -->
+<!-- ======================================================================= -->
+<div class="card card-elevated" id="section-jury" style="margin-bottom: 2.25rem; border-left: 4px solid #7C3AED;">
+  <div class="card-header">
+    <div>
+      <h2 class="card-title">Jury Member Management &amp; Zone Associations</h2>
+      <p class="card-subtitle">
+        Admin operational responsibility: Create JURY accounts for their competition zones, manage zone associations, panel assignments, and strictly ensure Jury members cannot access unauthorized zones.
+      </p>
+    </div>
+    <button class="btn btn-primary btn-sm" onclick="document.getElementById('modal-add-jury').style.display='flex'">
+      + Provision Jury Member
+    </button>
+  </div>
+
+  <div class="table-responsive">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>User ID</th>
+          <th>Jury Member Name</th>
+          <th>Email</th>
+          <th>Appointed Zone</th>
+          <th>Account Status</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for jm in jury_list %}
+        <tr>
+          <td>#{{ jm.id }}</td>
+          <td style="font-weight: 700; color: #0F172A;">{{ jm.full_name }}</td>
+          <td><span style="font-family: monospace;">{{ jm.email }}</span></td>
+          <td>
+            {% if jm.assigned_zone_id %}
+              <span class="badge badge-primary">Zone #{{ jm.assigned_zone_id }}</span>
+            {% else %}
+              <span class="badge badge-warning">Floating / Unrestricted</span>
+            {% endif %}
+          </td>
+          <td>
+            {% if jm.is_active %}
+              <span class="badge badge-success">ACTIVE</span>
+            {% else %}
+              <span class="badge badge-danger">SUSPENDED</span>
+            {% endif %}
+          </td>
+          <td>
+            <div style="display: flex; gap: 0.4rem;">
+              <button 
+                class="btn btn-secondary btn-sm" 
+                onclick="toggleUserStatus({{ jm.id }}, {{ 'false' if jm.is_active else 'true' }})"
+              >
+                {{ 'Suspend' if jm.is_active else 'Activate' }}
+              </button>
+              <button 
+                class="btn btn-secondary btn-sm" 
+                onclick="promptResetPassword({{ jm.id }}, '{{ jm.email }}')"
+              >
+                Reset Pwd
+              </button>
+            </div>
+          </td>
+        </tr>
+        {% else %}
+        <tr>
+          <td colspan="6" style="text-align: center; color: var(--text-muted); padding: 1.5rem;">
+            No Jury members registered yet.
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ======================================================================= -->
+<!-- SECTION 3: EVENT SCHEDULING, VENUES & RESULTS PUBLICATION               -->
+<!-- ======================================================================= -->
+<div class="card card-elevated" id="section-events" style="margin-bottom: 2.25rem; border-left: 4px solid var(--warning);">
+  <div class="card-header">
+    <div>
+      <h2 class="card-title">Competition Events, Venues &amp; Results Publication</h2>
+      <p class="card-subtitle">
+        Admin operational responsibility: Configure competition dates, venues, presentation schedules, 7-day registration windows, and publish validated competition results and award rosters.
+      </p>
+    </div>
+    <button class="btn btn-primary btn-sm" onclick="document.getElementById('modal-add-event').style.display='flex'">
+      + Schedule Competition Event
+    </button>
+  </div>
+
+  <div class="table-responsive">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Event Name</th>
+          <th>Type</th>
+          <th>Zone</th>
+          <th>Event Date</th>
+          <th>Registration Window (IST)</th>
+          <th>Results Status</th>
+          <th>Operational Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for ev in events_list %}
+        <tr>
+          <td>#{{ ev.id }}</td>
+          <td style="font-weight: 700;">{{ ev.name }}</td>
+          <td><span class="badge {% if ev.event_type == 'STATE' %}badge-secondary{% else %}badge-primary{% endif %}">{{ ev.event_type }}</span></td>
+          <td>{{ ev.zone.name if ev.zone else 'Statewide' }}</td>
+          <td>{{ ev.event_date.strftime('%Y-%m-%d') }}</td>
+          <td style="font-size: 0.8rem; color: var(--text-muted);">
+            {{ ev.registration_opens_at.strftime('%m/%d') }} to {{ ev.registration_closes_at.strftime('%m/%d') }}
+          </td>
+          <td>
+            {% if ev.is_results_published %}
+              <span class="badge badge-success">RESULTS PUBLISHED</span>
+            {% else %}
+              <span class="badge badge-warning">EVALUATION IN PROGRESS</span>
+            {% endif %}
+          </td>
+          <td>
+            <div style="display: flex; gap: 0.4rem;">
+              <a href="/dashboard/events/{{ ev.id }}/results" class="btn btn-secondary btn-sm">Inspect Rankings</a>
+              {% if not ev.is_results_published %}
+                <button class="btn btn-success btn-sm" onclick="publishResults({{ ev.id }}, '{{ ev.name }}')">
+                  Publish Results
+                </button>
+              {% else %}
+                <span style="font-size: 0.8rem; color: var(--success); font-weight: 700;">Published</span>
+              {% endif %}
+            </div>
+          </td>
+        </tr>
+        {% else %}
+        <tr>
+          <td colspan="8" style="text-align: center; color: var(--text-muted); padding: 1.5rem;">
+            No competition events scheduled yet.
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ======================================================================= -->
+<!-- SECTION 4: SCORE CORRECTION REQUEST SUBMISSIONS (DEC-017)               -->
+<!-- ======================================================================= -->
+<div class="card card-elevated" id="section-score-requests" style="margin-bottom: 2.25rem; border-left: 4px solid var(--danger);">
+  <div class="card-header">
+    <div>
+      <h2 class="card-title">Score Correction Request Desk (DEC-017 Two-Person Rule)</h2>
+      <p class="card-subtitle">
+        Admin operational responsibility: Inspect locked score tables, identify discrepancies or technical errors, and submit formal justified correction requests to Super Admin. Admins cannot self-approve correction requests.
+      </p>
+    </div>
+  </div>
+
+  <div style="padding: 1.25rem; background: var(--bg-surface-hover); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); margin-bottom: 1.5rem;">
+    <h3 style="font-size: 0.95rem; font-weight: 800; margin-bottom: 0.75rem; color: #0F172A;">Submit Formal Score Correction Request</h3>
+    <form id="form-score-correction-req" onsubmit="submitScoreCorrectionRequest(event)" style="display: grid; grid-template-columns: 1fr 1fr 2fr auto; gap: 1rem; align-items: flex-end;">
+      <div>
+        <label style="display: block; font-size: 0.8rem; font-weight: 700; margin-bottom: 0.35rem;">Criterion Score ID</label>
+        <input type="number" id="sc-crit-id" required class="form-control" placeholder="e.g. 1" min="1">
+      </div>
+      <div>
+        <label style="display: block; font-size: 0.8rem; font-weight: 700; margin-bottom: 0.35rem;">Proposed New Score</label>
+        <input type="number" id="sc-new-score" required step="0.01" min="0" max="25" class="form-control" placeholder="e.g. 18.50">
+      </div>
+      <div>
+        <label style="display: block; font-size: 0.8rem; font-weight: 700; margin-bottom: 0.35rem;">Mandatory Justification Reason</label>
+        <input type="text" id="sc-reason" required minlength="5" class="form-control" placeholder="e.g. Tabulation transposition error verified with jury sheet">
+      </div>
+      <div>
+        <button type="submit" class="btn btn-primary btn-sm" style="height: 38px;">
+          Submit to Super Admin
+        </button>
+      </div>
+    </form>
+  </div>
+
+  <h3 style="font-size: 0.95rem; font-weight: 800; margin-bottom: 0.75rem; color: #0F172A;">Recent Score Correction Submissions</h3>
+  <div class="table-responsive">
+    <table class="data-table" style="font-size: 0.85rem;">
+      <thead>
+        <tr>
+          <th>Req #</th>
+          <th>Jury Eval ID</th>
+          <th>Criterion ID</th>
+          <th>Old Score</th>
+          <th>New Score</th>
+          <th>Reason</th>
+          <th>Decision Status</th>
+          <th>Submitted At</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for scr in submitted_correction_requests %}
+        <tr>
+          <td><strong>#{{ scr.id }}</strong></td>
+          <td>#{{ scr.jury_evaluation_id }}</td>
+          <td>#{{ scr.criterion_score_id }}</td>
+          <td>{{ "%.2f"|format(scr.old_score) }}</td>
+          <td style="font-weight: 700; color: var(--primary);">{{ "%.2f"|format(scr.new_score) }}</td>
+          <td>{{ scr.reason }}</td>
+          <td>
+            {% if scr.status == 'PENDING' %}
+              <span class="badge badge-warning">Awaiting Super Admin Decision</span>
+            {% elif scr.status == 'APPROVED' %}
+              <span class="badge badge-success">Approved by Super Admin</span>
+            {% else %}
+              <span class="badge badge-danger">Rejected</span>
+            {% endif %}
+          </td>
+          <td style="color: var(--text-muted);">{{ scr.created_at.strftime('%Y-%m-%d %H:%M') }}</td>
+        </tr>
+        {% else %}
+        <tr>
+          <td colspan="8" style="text-align: center; color: var(--text-muted); padding: 1.5rem;">
+            No score correction requests submitted.
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ======================================================================= -->
+<!-- SECTION 5: OPERATIONAL PROJECTS ROSTER                                 -->
+<!-- ======================================================================= -->
+<div class="card card-elevated" id="projects" style="margin-bottom: 2rem;">
+  <div class="card-header">
+    <div>
+      <h2 class="card-title">Projects Operational Roster &bull; Active Competition Season</h2>
+      <p class="card-subtitle">
+        Monitor project lifecycle status, Permanent Project IDs, and milestone compliance across all participating polytechnics.
+      </p>
+    </div>
+  </div>
+
+  <div class="table-responsive">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Project ID</th>
+          <th>Title &amp; Discipline</th>
+          <th>Polytechnic College</th>
+          <th>Lifecycle Status</th>
+          <th>Prototype Milestone</th>
+          <th>Weekly SLA</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for ep in enriched_projects %}
+        <tr>
+          <td><strong style="color: var(--primary); font-family: monospace;">{{ ep.project.permanent_project_id or ('#' ~ ep.project.id) }}</strong></td>
+          <td>
+            <div style="font-weight: 700;">{{ ep.project.title }}</div>
+            <div style="font-size: 0.75rem; color: var(--text-muted);">{{ ep.project.discipline }}</div>
+          </td>
+          <td>{{ ep.project.institution.name if ep.project.institution else 'N/A' }}</td>
+          <td>
+            <span class="badge badge-primary" style="font-size: 0.75rem;">{{ ep.project.status.replace('_', ' ') }}</span>
+          </td>
+          <td>
+            {% if ep.project.status == 'Withdrawn' %}
+              <span class="badge" style="background: #F1F5F9; color: var(--text-muted);">WITHDRAWN</span>
+            {% elif ep.project.prototype_built_milestone %}
+              <span class="badge badge-success">PROTOTYPE BUILT</span>
+            {% else %}
+              <span class="badge" style="background: #F1F5F9; color: var(--text-muted);">IN FABRICATION</span>
+            {% endif %}
+          </td>
+          <td>
+            {% if ep.project.status == 'Withdrawn' %}
+              <span class="badge" style="background: #F1F5F9; color: var(--text-muted);">WITHDRAWN</span>
+            {% elif ep.is_overdue %}
+              <span class="badge badge-danger">OVERDUE (>7d)</span>
+            {% else %}
+              <span class="badge badge-success">ON TRACK</span>
+            {% endif %}
+          </td>
+        </tr>
+        {% else %}
+        <tr>
+          <td colspan="6" style="text-align: center; color: var(--text-muted); padding: 1.5rem;">
+            No projects registered in current operational scope.
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ======================================================================= -->
+<!-- MODALS                                                                  -->
+<!-- ======================================================================= -->
+<!-- Modal: Add Validator -->
+<div id="modal-add-validator" class="modal-backdrop" style="display: none; position: fixed; inset: 0; background: rgba(15,23,42,0.6); align-items: center; justify-content: center; z-index: 1000;">
+  <div class="card" style="width: 100%; max-width: 480px; padding: 2rem;">
+    <h3 style="font-size: 1.25rem; font-weight: 800; margin-bottom: 1rem;">Provision Validator Account</h3>
+    <form onsubmit="submitNewValidator(event)">
+      <div class="form-group" style="margin-bottom: 1rem;">
+        <label style="display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 0.35rem;">Full Name</label>
+        <input type="text" id="val-name" required class="form-control" placeholder="Dr. P. R. Rao">
+      </div>
+      <div class="form-group" style="margin-bottom: 1rem;">
+        <label style="display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 0.35rem;">Academic Email</label>
+        <input type="email" id="val-email" required class="form-control" placeholder="validator.rao@polytechfest.in">
+      </div>
+      <div class="form-group" style="margin-bottom: 1.25rem;">
+        <label style="display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 0.35rem;">Initial Password (min 8 chars)</label>
+        <input type="password" id="val-password" required minlength="8" class="form-control" placeholder="ValidPass2026!">
+      </div>
+      <div style="display: flex; justify-content: flex-end; gap: 0.65rem;">
+        <button type="button" class="btn btn-secondary btn-sm" onclick="document.getElementById('modal-add-validator').style.display='none'">Cancel</button>
+        <button type="submit" class="btn btn-primary btn-sm">Provision Validator</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Modal: Add Jury -->
+<div id="modal-add-jury" class="modal-backdrop" style="display: none; position: fixed; inset: 0; background: rgba(15,23,42,0.6); align-items: center; justify-content: center; z-index: 1000;">
+  <div class="card" style="width: 100%; max-width: 480px; padding: 2rem;">
+    <h3 style="font-size: 1.25rem; font-weight: 800; margin-bottom: 1rem;">Provision Jury Member Account</h3>
+    <form onsubmit="submitNewJury(event)">
+      <div class="form-group" style="margin-bottom: 1rem;">
+        <label style="display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 0.35rem;">Full Name</label>
+        <input type="text" id="jury-name" required class="form-control" placeholder="Dr. A. K. Murthy">
+      </div>
+      <div class="form-group" style="margin-bottom: 1rem;">
+        <label style="display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 0.35rem;">Email</label>
+        <input type="email" id="jury-email" required class="form-control" placeholder="jury.murthy@polytechfest.in">
+      </div>
+      <div class="form-group" style="margin-bottom: 1rem;">
+        <label style="display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 0.35rem;">Appointed Competition Zone</label>
+        <select id="jury-zone" required class="form-control">
+          {% for z in all_zones %}
+            <option value="{{ z.id }}">Zone {{ z.code }} &bull; {{ z.name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="form-group" style="margin-bottom: 1.25rem;">
+        <label style="display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 0.35rem;">Initial Password (min 8 chars)</label>
+        <input type="password" id="jury-password" required minlength="8" class="form-control" placeholder="JuryPass2026!">
+      </div>
+      <div style="display: flex; justify-content: flex-end; gap: 0.65rem;">
+        <button type="button" class="btn btn-secondary btn-sm" onclick="document.getElementById('modal-add-jury').style.display='none'">Cancel</button>
+        <button type="submit" class="btn btn-primary btn-sm">Provision Jury Member</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Modal: Add Event -->
+<div id="modal-add-event" class="modal-backdrop" style="display: none; position: fixed; inset: 0; background: rgba(15,23,42,0.6); align-items: center; justify-content: center; z-index: 1000;">
+  <div class="card" style="width: 100%; max-width: 520px; padding: 2rem;">
+    <h3 style="font-size: 1.25rem; font-weight: 800; margin-bottom: 1rem;">Schedule Competition Event</h3>
+    <form onsubmit="submitNewEvent(event)">
+      <div class="form-group" style="margin-bottom: 1rem;">
+        <label style="display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 0.35rem;">Event Name</label>
+        <input type="text" id="ev-name" required class="form-control" placeholder="e.g. Vijayawada Zonal Techfest 2026">
+      </div>
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1rem;">
+        <div>
+          <label style="display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 0.35rem;">Event Type</label>
+          <select id="ev-type" class="form-control">
+            <option value="ZONAL">ZONAL</option>
+            <option value="STATE">STATE</option>
+          </select>
+        </div>
+        <div>
+          <label style="display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 0.35rem;">Competition Zone</label>
+          <select id="ev-zone" class="form-control">
+            {% for z in all_zones %}
+              <option value="{{ z.id }}">Zone {{ z.code }} &bull; {{ z.name }}</option>
+            {% endfor %}
+          </select>
+        </div>
+      </div>
+      <div class="form-group" style="margin-bottom: 1rem;">
+        <label style="display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 0.35rem;">Event Date</label>
+        <input type="date" id="ev-date" required class="form-control">
+      </div>
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1.25rem;">
+        <div>
+          <label style="display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 0.35rem;">Registration Opens</label>
+          <input type="datetime-local" id="ev-reg-open" required class="form-control">
+        </div>
+        <div>
+          <label style="display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 0.35rem;">Registration Closes</label>
+          <input type="datetime-local" id="ev-reg-close" required class="form-control">
+        </div>
+      </div>
+      <div style="display: flex; justify-content: flex-end; gap: 0.65rem;">
+        <button type="button" class="btn btn-secondary btn-sm" onclick="document.getElementById('modal-add-event').style.display='none'">Cancel</button>
+        <button type="submit" class="btn btn-primary btn-sm">Schedule Event</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+async function publishResults(eventId, eventName) {
+  if (!confirm(`Are you sure you want to publish finalized competition results for '${eventName}'? Results will become publicly visible.`)) return;
+  try {
+    const res = await fetch(`/api/evaluations/events/${eventId}/publish`, { method: "POST" });
+    if (res.ok) {
+      alert(`Results published successfully for '${eventName}'.`);
+      window.location.reload();
+    } else {
+      const err = await res.json();
+      alert(`Publication failed: ${err.detail || "Error"}`);
+    }
+  } catch (e) {
+    alert(`Network error: ${e.message}`);
+  }
+}
+
+async function submitScoreCorrectionRequest(e) {
+  e.preventDefault();
+  const criterion_score_id = parseInt(document.getElementById("sc-crit-id").value);
+  const new_score = parseFloat(document.getElementById("sc-new-score").value);
+  const reason = document.getElementById("sc-reason").value.trim();
+
+  try {
+    const res = await fetch("/api/evaluations/corrections/requests", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ criterion_score_id, new_score, reason })
+    });
+    if (res.ok) {
+      alert("Score correction request submitted successfully. Awaiting Super Admin review under two-person separation.");
+      window.location.reload();
+    } else {
+      const err = await res.json();
+      alert(`Submission failed: ${err.detail || "Error"}`);
+    }
+  } catch (e) {
+    alert(`Network error: ${e.message}`);
+  }
+}
+
+async function submitNewValidator(e) {
+  e.preventDefault();
+  const full_name = document.getElementById("val-name").value.trim();
+  const email = document.getElementById("val-email").value.trim();
+  const password = document.getElementById("val-password").value;
+  const activeEditionId = {{ active_edition.id if active_edition else 1 }};
+
+  const res = await fetch("/api/admin/users", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ edition_id: activeEditionId, full_name, email, role: "VALIDATOR", password })
+  });
+  if (res.ok) {
+    alert(`Validator account provisioned successfully for ${email}.`);
+    window.location.reload();
+  } else {
+    const err = await res.json();
+    alert(`Provisioning failed: ${err.detail || "Error"}`);
+  }
+}
+
+async function submitNewJury(e) {
+  e.preventDefault();
+  const full_name = document.getElementById("jury-name").value.trim();
+  const email = document.getElementById("jury-email").value.trim();
+  const assigned_zone_id = parseInt(document.getElementById("jury-zone").value);
+  const password = document.getElementById("jury-password").value;
+  const activeEditionId = {{ active_edition.id if active_edition else 1 }};
+
+  const res = await fetch("/api/admin/users", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ edition_id: activeEditionId, full_name, email, role: "JURY", assigned_zone_id, password })
+  });
+  if (res.ok) {
+    alert(`Jury account provisioned successfully for ${email} in Zone #${assigned_zone_id}.`);
+    window.location.reload();
+  } else {
+    const err = await res.json();
+    alert(`Provisioning failed: ${err.detail || "Error"}`);
+  }
+}
+
+async function submitNewEvent(e) {
+  e.preventDefault();
+  const name = document.getElementById("ev-name").value.trim();
+  const event_type = document.getElementById("ev-type").value;
+  const zone_id = event_type === "ZONAL" ? parseInt(document.getElementById("ev-zone").value) : null;
+  const event_date = document.getElementById("ev-date").value;
+  const registration_opens_at = new Date(document.getElementById("ev-reg-open").value).toISOString();
+  const registration_closes_at = new Date(document.getElementById("ev-reg-close").value).toISOString();
+  const activeEditionId = {{ active_edition.id if active_edition else 1 }};
+
+  const res = await fetch("/api/admin/events", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      edition_id: activeEditionId,
+      name,
+      event_type,
+      zone_id,
+      event_date,
+      registration_opens_at,
+      registration_closes_at,
+      required_jury_count: 2
+    })
+  });
+  if (res.ok) {
+    alert("Competition event scheduled successfully.");
+    window.location.reload();
+  } else {
+    const err = await res.json();
+    alert(`Scheduling failed: ${err.detail || "Error"}`);
+  }
+}
+
+async function toggleUserStatus(userId, targetStatus) {
+  const actionText = targetStatus ? "activate" : "suspend";
+  if (!confirm(`Are you sure you want to ${actionText} user account #${userId}?`)) return;
+  const res = await fetch(`/api/admin/users/${userId}/status`, {
+    method: "PATCH",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ is_active: targetStatus })
+  });
+  if (res.ok) window.location.reload();
+  else {
+    const err = await res.json();
+    alert(`Operation failed: ${err.detail || "Error"}`);
+  }
+}
+
+async function promptResetPassword(userId, email) {
+  const newPassword = prompt(`Enter new password for ${email} (minimum 8 characters):`);
+  if (!newPassword) return;
+  if (newPassword.length < 8) {
+    alert("Password must be at least 8 characters.");
+    return;
+  }
+  const res = await fetch(`/api/admin/users/${userId}/reset-password`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ new_password: newPassword })
+  });
+  if (res.ok) alert("Password reset successfully.");
+  else {
+    const err = await res.json();
+    alert(`Reset failed: ${err.detail || "Error"}`);
+  }
+}
+</script>
+{% endblock %}

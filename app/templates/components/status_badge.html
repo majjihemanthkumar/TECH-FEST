@@ -1,0 +1,29 @@
+{# ======================================================================
+   REUSABLE LIFECYCLE STATUS BADGE MACRO
+   Maps competition and entity lifecycle statuses to standard badge tokens
+   Zero inline styles — fully governed by external style.css classes
+   Usage:
+     {% from "components/status_badge.html" import render_status_badge %}
+     {{ render_status_badge(project.status) }}
+   ====================================================================== #}
+
+{% macro render_status_badge(status, custom_label=none) %}
+  {% set s = status|string|upper if status else 'UNKNOWN' %}
+  {% set label = custom_label if custom_label else s.replace('_', ' ') %}
+
+  {% if s in ['APPROVED', 'APPROVED_FOR_DEVELOPMENT', 'COMPLETED', 'ACTIVE', 'CONFIRMED'] %}
+    <span class="badge badge-success" title="Status: {{ label }}">{{ label }}</span>
+  {% elif s in ['SUBMITTED', 'PENDING_VALIDATION', 'PENDING_VALIDATOR_REVIEW', 'UNDER_REVIEW', 'RESUBMITTED', 'PENDING_REVALIDATION'] %}
+    <span class="badge badge-warning" title="Status: {{ label }}">{{ label }}</span>
+  {% elif s in ['RETURNED_FOR_CORRECTION', 'CORRECTION_REQUIRED'] %}
+    <span class="badge badge-correction" title="Status: {{ label }}">{{ label }}</span>
+  {% elif s in ['REJECTED', 'TERMINAL_REJECTED', 'DISQUALIFIED', 'SUSPENDED', 'INACTIVE'] %}
+    <span class="badge badge-danger" title="Status: {{ label }}">{{ label }}</span>
+  {% elif s in ['QUALIFIED_STATE', 'WINNER', 'FIRST_PLACE', 'SECOND_PLACE', 'THIRD_PLACE'] %}
+    <span class="badge badge-primary" title="Status: {{ label }}">{{ label }}</span>
+  {% elif s in ['DRAFT', 'WITHDRAWN', 'ARCHIVED'] %}
+    <span class="badge badge-neutral" title="Status: {{ label }}">{{ label }}</span>
+  {% else %}
+    <span class="badge" title="Status: {{ label }}">{{ label }}</span>
+  {% endif %}
+{% endmacro %}

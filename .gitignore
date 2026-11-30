@@ -1,0 +1,72 @@
+# Python bytecode and caches
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Backups
+backups/
+*.bak
+*_backup.db
+
+# Uploaded media and private attachments
+uploads/
+uploads/private/
+uploads/public/*
+!uploads/public/.gitkeep
+nikhil/*
+nikhil/
+
+# IDE and Editor files
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS and Office files
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+.DS_Store
+~$*
+*.tmp
+
+# Logs
+*.log
+logs/
+
+# TLS Certificates and Private Keys
+nginx/ssl/*.pem
+nginx/ssl/*.key
+nginx/ssl/*.crt
+*.pem
+*.key
+*.crt
+
+# Environment and secret files
+.env
+.env.*
+!.env.example
+!.env.production.example
+
+# Virtual environments
+.venv/
+venv/
+env/
+ENV/
+
+# Local databases
+*.db
+*.db-journal
+*.sqlite
+*.sqlite3
+
+# Runtime storage and temporary directories
+storage/
+tmp/
+temp/
+scratch/

@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}Administration Console{% endblock %} &bull; Poly Techfest 2026–27</title>
+  <meta name="description" content="State-level administrative and governance console for Poly Techfest 2026–27, Department of Technical Education, Government of Andhra Pradesh.">
+  <link rel="icon" type="image/svg+xml" href="/static/favicon.svg">
+  <link rel="alternate icon" href="/favicon.ico">
+  
+  <!-- Typography & Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  
+  <!-- Base Design System & Stylesheets -->
+  <link rel="stylesheet" href="/static/css/style.css">
+  <link rel="stylesheet" href="/static/css/administration/admin_shell.css">
+  
+  {% block extra_head %}{% endblock %}
+</head>
+
+<body class="admin-shell-body">
+  <!-- Mobile Sidebar Backdrop Overlay -->
+  <div class="admin-sidebar-backdrop" id="admin-sidebar-backdrop" aria-hidden="true"></div>
+
+  <!-- Shared Administration Container -->
+  <div class="admin-shell-container">
+    <!-- Reusable Sidebar Frame -->
+    {% include "administration/shared/sidebar.html" %}
+
+    <!-- Main Content Wrapper -->
+    <div class="admin-main-wrapper">
+      <!-- Reusable Top Context Header -->
+      {% include "administration/shared/topbar.html" %}
+
+      <!-- Primary Administration Content Outlet -->
+      <main class="admin-content-outlet" id="admin-main-outlet">
+        <!-- Optional Breadcrumbs Slot -->
+        {% block breadcrumbs %}{% endblock %}
+
+        <!-- Optional Page Header Slot -->
+        {% block page_header %}{% endblock %}
+
+        <!-- Content Slot -->
+        {% block content %}
+          {% block admin_content %}
+            <div class="admin-outlet-placeholder">
+              <div class="admin-placeholder-card">
+                <h2>Administration Workspace</h2>
+                <p>Select a section from the navigation sidebar to begin.</p>
+              </div>
+            </div>
+          {% endblock %}
+        {% endblock %}
+      </main>
+
+      <!-- Minimal Admin Footer -->
+      {% include "administration/shared/footer.html" %}
+    </div>
+  </div>
+
+  <!-- Scripts -->
+  <script src="/static/js/app.js"></script>
+  <script src="/static/js/administration/admin_shell.js"></script>
+  {% block extra_scripts %}{% endblock %}
+</body>
+</html>

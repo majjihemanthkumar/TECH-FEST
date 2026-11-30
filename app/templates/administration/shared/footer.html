@@ -1,0 +1,15 @@
+<!-- ======================================================================
+     POLYTECHFEST 2026–27 — SHARED ADMINISTRATION FOOTER
+     ====================================================================== -->
+<footer class="admin-footer" id="admin-footer">
+  <div class="admin-footer-left">
+    <span>&copy; 2026–27 Department of Technical Education, Government of Andhra Pradesh. All rights reserved.</span>
+  </div>
+  <div class="admin-footer-right">
+    <span class="admin-footer-tag">Role: <strong>{{ user.role.replace('_', ' ') if user and user.role else 'STAFF' }}</strong></span>
+    <span class="admin-footer-sep">&bull;</span>
+    <span class="admin-footer-tag">Security: <strong>FRS v1.0 Role-Locked Session</strong></span>
+    <span class="admin-footer-sep">&bull;</span>
+    <span class="admin-footer-tag">Timezone: <strong>Asia/Kolkata (IST)</strong></span>
+  </div>
+</footer>

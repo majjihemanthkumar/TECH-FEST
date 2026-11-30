@@ -1,0 +1,172 @@
+{% extends "base.html" %}
+
+{% block title %}Verified Project: {{ project.permanent_project_id }} &bull; Poly Techfest 2026–27{% endblock %}
+
+{% block content %}
+<div class="container-narrow">
+
+  <!-- Official Verification Badge Card -->
+  <div class="card spotlight-card" style="border: 2px solid var(--success-border); background: linear-gradient(180deg, var(--success-subtle) 0%, #FFFFFF 100%); margin-bottom: 2rem; text-align: center; padding: 2.5rem 1.5rem; box-shadow: var(--shadow-md);">
+    <div style="display: inline-flex; align-items: center; justify-content: center; width: 60px; height: 60px; border-radius: 50%; background: #DCFCE7; color: var(--success); font-size: 2rem; margin-bottom: 1rem; box-shadow: 0 4px 12px rgba(22, 163, 74, 0.2);">
+      ✓
+    </div>
+    <div style="font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--success); font-weight: 800; margin-bottom: 0.35rem;">
+      OFFICIAL POLY TECHFEST 2026–27 VERIFIED PROJECT
+    </div>
+    <div style="font-size: clamp(1.8rem, 4vw, 2.5rem); font-weight: 800; color: var(--text-main); font-family: var(--font-display); letter-spacing: 0.04em; margin-bottom: 0.5rem;">
+      {{ project.permanent_project_id }}
+    </div>
+    <div style="display: inline-block;">
+      <span class="badge badge-primary" style="font-size: 0.85rem; padding: 0.35rem 0.85rem;">
+        Status: {{ project.status }}
+      </span>
+    </div>
+  </div>
+
+  <!-- Project Overview Card -->
+  <div class="card" style="margin-bottom: 1.75rem; padding: 2rem;">
+    <h1 style="font-size: 1.65rem; font-weight: 800; color: var(--text-main); margin-bottom: 0.75rem; line-height: 1.3;">
+      {{ project.title }}
+    </h1>
+
+    <div style="display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1.5rem;">
+      <span class="badge badge-role">Discipline: {{ project.discipline }}</span>
+      <span class="badge badge-role">Zone: {{ project.zone_name }}</span>
+      {% if project.prototype_built_milestone and project.status != 'Withdrawn' %}
+        <span class="badge badge-success">✔ Functional Prototype Built</span>
+      {% endif %}
+    </div>
+
+    <div style="margin-bottom: 1.5rem; padding-bottom: 1.5rem; border-bottom: 1px solid var(--border-subtle);">
+      <div style="font-size: 0.75rem; text-transform: uppercase; color: var(--text-muted); font-weight: 700; margin-bottom: 0.25rem;">
+        Participating Institution &amp; Department
+      </div>
+      <div style="font-size: 1.15rem; font-weight: 700; color: var(--text-main);">
+        {{ project.institution_name }}
+      </div>
+      <div style="color: var(--text-secondary); font-size: 0.9rem; margin-top: 0.15rem;">
+        {{ project.department_name }}
+      </div>
+    </div>
+
+    <div>
+      <h2 style="font-size: 1.1rem; font-weight: 700; color: var(--text-main); margin-bottom: 0.5rem;">
+        Executive Abstract
+      </h2>
+      <p style="font-size: 0.95rem; line-height: 1.7; color: var(--text-secondary); white-space: pre-wrap;">{{ project.abstract }}</p>
+    </div>
+  </div>
+
+  <!-- Student Team & Mentor Information (Privacy-Filtered Allowlist) -->
+  <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin-bottom: 2rem;" class="team-mentor-grid">
+    <!-- Student Team -->
+    <div class="card" style="padding: 1.75rem;">
+      <h2 style="font-size: 1.1rem; font-weight: 700; margin-bottom: 0.85rem; color: var(--text-main); display: flex; align-items: center; gap: 0.5rem;">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--primary)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+        <span>Student Team Roster</span>
+      </h2>
+      <ul style="list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 0.5rem;">
+        {% for name in project.student_names %}
+        <li style="padding: 0.6rem 0.85rem; background: var(--bg-surface-hover); border-radius: var(--radius-sm); border: 1px solid var(--border-subtle); font-size: 0.9rem; font-weight: 600; color: var(--text-main);">
+          {{ loop.index }}. {{ name }}
+        </li>
+        {% endfor %}
+      </ul>
+      <p style="font-size: 0.75rem; color: var(--text-muted); margin-top: 0.85rem; margin-bottom: 0; line-height: 1.4;">
+        Personal contact numbers and email addresses are withheld under state student privacy regulations (FRS §11).
+      </p>
+    </div>
+
+    <!-- Faculty Mentor -->
+    <div class="card" style="padding: 1.75rem;">
+      <h2 style="font-size: 1.1rem; font-weight: 700; margin-bottom: 0.85rem; color: var(--text-main); display: flex; align-items: center; gap: 0.5rem;">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--primary)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+        <span>Designated Faculty Mentor</span>
+      </h2>
+      <div style="padding: 0.85rem 1rem; background: var(--bg-surface-hover); border-radius: var(--radius-sm); border: 1px solid var(--border-subtle);">
+        <div style="font-size: 1rem; font-weight: 700; color: var(--text-main);">{{ project.mentor_name or 'Faculty Mentor' }}</div>
+        {% if project.mentor_designation %}
+          <div style="font-size: 0.85rem; color: var(--text-secondary); margin-top: 0.2rem;">{{ project.mentor_designation }}</div>
+        {% endif %}
+      </div>
+      <p style="font-size: 0.75rem; color: var(--text-muted); margin-top: 0.85rem; margin-bottom: 0; line-height: 1.4;">
+        Official technical mentorship confirmed by participating Polytechnic Department.
+      </p>
+    </div>
+  </div>
+
+  <!-- Official Recognition & Awards (If Awarded) -->
+  {% if awards %}
+  <div class="card" style="margin-bottom: 2rem; border-left: 4px solid var(--warning); padding: 1.75rem;">
+    <div style="display: flex; align-items: center; gap: 0.75rem; margin-bottom: 1rem;">
+      <span style="font-size: 1.5rem;">🏆</span>
+      <h2 style="font-size: 1.25rem; font-weight: 800; color: #92400E; margin: 0;">Official State Awards &amp; Recognition</h2>
+    </div>
+    <div style="display: flex; flex-direction: column; gap: 0.75rem;">
+      {% for award in awards %}
+      <div style="display: flex; justify-content: space-between; align-items: center; padding: 1rem; background: var(--warning-subtle); border-radius: var(--radius-sm); border: 1px solid var(--warning-border); flex-wrap: wrap; gap: 0.5rem;">
+        <div>
+          <div style="font-weight: 800; color: #78350F; font-size: 1.05rem;">{{ award.award_name }}</div>
+          {% if award.citation %}
+            <div style="font-size: 0.85rem; color: var(--text-secondary); margin-top: 0.2rem;">"{{ award.citation }}"</div>
+          {% endif %}
+        </div>
+        <div style="text-align: right;">
+          <span class="badge badge-warning" style="font-size: 0.85rem;">
+            Rank #{{ award.rank }} &bull; {{ award.category }}
+          </span>
+          {% if award.cash_prize_inr %}
+            <div style="font-size: 0.85rem; color: var(--success); font-weight: 700; margin-top: 0.25rem;">Cash Prize: ₹{{ "{:,}".format(award.cash_prize_inr) }}</div>
+          {% endif %}
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+  {% endif %}
+
+  <!-- Verified Digital Certificates -->
+  {% if certificates %}
+  <div class="card" style="margin-bottom: 2rem; border-left: 4px solid var(--primary); padding: 1.75rem;">
+    <div style="display: flex; align-items: center; gap: 0.75rem; margin-bottom: 1rem;">
+      <span style="font-size: 1.5rem;">📜</span>
+      <h2 style="font-size: 1.25rem; font-weight: 800; color: var(--text-main); margin: 0;">Verified Digital Certificates</h2>
+    </div>
+    <div style="display: flex; flex-direction: column; gap: 0.75rem;">
+      {% for cert in certificates %}
+      <div style="display: flex; justify-content: space-between; align-items: center; padding: 0.95rem 1.15rem; background: var(--bg-surface-hover); border-radius: var(--radius-sm); border: 1px solid var(--border-subtle); flex-wrap: wrap; gap: 0.75rem;">
+        <div>
+          <div style="font-weight: 700; color: var(--text-main); font-size: 0.95rem;">{{ cert.recipient_name }}</div>
+          <div style="font-size: 0.8rem; color: var(--text-muted); margin-top: 0.15rem;">
+            {{ cert.recipient_type }} &bull; {{ cert.certificate_type.replace('_', ' ').title() }} &bull; ID: <code style="color: var(--primary); font-family: var(--font-mono); font-weight: 700;">{{ cert.certificate_number }}</code>
+          </div>
+        </div>
+        <div style="display: flex; gap: 0.5rem;">
+          <a href="/certificates/{{ cert.certificate_number }}/view" target="_blank" class="btn btn-secondary btn-sm">
+            <span>View Certificate</span>
+          </a>
+          <a href="/verify-certificate/{{ cert.certificate_number }}" class="btn btn-outline btn-sm">
+            <span>Verify QR</span>
+          </a>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+  {% endif %}
+
+  <!-- Public Verification Notice -->
+  <div style="text-align: center; color: var(--text-muted); font-size: 0.8rem; padding: 1rem 0 2rem 0;">
+    Direct state portal validation link issued by Department of Technical Education, Government of Andhra Pradesh.
+  </div>
+
+</div>
+
+<style>
+  @media (max-width: 768px) {
+    .team-mentor-grid {
+      grid-template-columns: 1fr !important;
+    }
+  }
+</style>
+{% endblock %}

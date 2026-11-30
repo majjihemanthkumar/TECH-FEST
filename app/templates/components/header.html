@@ -1,0 +1,40 @@
+<!-- ======================================================================
+     SHARED TOP CONTEXT HEADER COMPONENT
+     Provides uniform title, active competition season, and action toolbar
+     Zero inline styles — fully governed by external style.css
+     ====================================================================== -->
+<header class="dashboard-top-header">
+  <div class="dashboard-header-inner">
+    <!-- Title & Context Area -->
+    <div>
+      <div class="dashboard-header-title-row">
+        <h1 class="dashboard-header-title">
+          {% block page_title %}Administrative Console{% endblock %}
+        </h1>
+        <span class="badge dashboard-header-badge {% if user and user.role == 'SUPER_ADMIN' %}badge-role{% else %}badge-primary{% endif %}">
+          {% if user and user.role == 'SUPER_ADMIN' %}
+            TIER 1 &bull; APEX GOVERNANCE
+          {% elif user and user.role == 'ADMIN' %}
+            TIER 2 &bull; TECHFEST OPERATIONS
+          {% else %}
+            {{ user.role.replace('_', ' ') if user and user.role else 'STAFF CONSOLE' }}
+          {% endif %}
+        </span>
+      </div>
+
+      <div class="dashboard-header-meta">
+        <span><strong>Active Season:</strong> <span class="dashboard-header-season-active">{{ active_edition.name if active_edition else 'Poly Techfest 2026–27' }}</span></span>
+        <span><strong>Scope:</strong> Statewide &bull; 6 Competition Zones</span>
+        <span class="dashboard-header-status-pill">
+          <span class="status-dot-pulse" title="System Active"></span>
+          <span>Role-Scoped Authorization Active</span>
+        </span>
+      </div>
+    </div>
+
+    <!-- Header Action Toolbar Slot -->
+    <div class="dashboard-header-actions">
+      {% block header_actions %}{% endblock %}
+    </div>
+  </div>
+</header>

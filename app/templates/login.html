@@ -1,0 +1,177 @@
+{% extends "base.html" %}
+
+{% block title %}Sign In &bull; Poly Techfest 2026–27{% endblock %}
+
+{% block content %}
+<div style="max-width: 480px; margin: 3rem auto; padding: 0 1rem;">
+  <div class="card spotlight-card" style="padding: 2.5rem 2rem; box-shadow: var(--shadow-lg);">
+    
+    <div style="text-align: center; margin-bottom: 2rem;">
+      <div class="brand-badge" style="display: inline-flex; margin-bottom: 1rem; padding: 0.45rem 0.85rem;">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <polygon points="12 2 2 7 12 12 22 7 12 2"></polygon>
+          <polyline points="2 17 12 22 22 17"></polyline>
+          <polyline points="2 12 12 17 22 12"></polyline>
+        </svg>
+        <span>OFFICIAL DTE PORTAL</span>
+      </div>
+      <h2 style="font-size: 1.6rem; font-weight: 800; color: var(--text-main); margin-bottom: 0.35rem;">
+        Sign In to Your Account
+      </h2>
+      <p style="font-size: 0.875rem; color: var(--text-secondary);">
+        Authorized access for Directorate Administrators, Principals, Heads of Section &amp; Jury Evaluators.
+      </p>
+    </div>
+
+    <div id="error-alert" class="alert alert-danger" style="display: none;"></div>
+
+    <form id="login-form">
+      <div class="form-group">
+        <label class="form-label" for="email">Institutional / Official Email Address</label>
+        <div style="position: relative;">
+          <input 
+            type="email" 
+            id="email" 
+            name="email" 
+            class="form-control" 
+            placeholder="e.g. hos.cs@gptvijayawada.ac.in" 
+            required 
+            autocomplete="username"
+            style="padding-left: 2.5rem;"
+          >
+          <svg style="position: absolute; left: 0.85rem; top: 50%; transform: translateY(-50%); color: var(--text-muted);" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path>
+            <polyline points="22,6 12,13 2,6"></polyline>
+          </svg>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.4rem;">
+          <label class="form-label" for="password" style="margin-bottom: 0;">Password</label>
+          <span style="font-size: 0.75rem; color: var(--text-muted);">Confidential &bull; Case sensitive</span>
+        </div>
+        <div class="password-input-wrapper">
+          <input 
+            type="password" 
+            id="password" 
+            name="password" 
+            class="form-control" 
+            placeholder="••••••••••••" 
+            required 
+            autocomplete="current-password"
+            style="padding-left: 2.5rem; padding-right: 2.85rem;"
+          >
+          <svg style="position: absolute; left: 0.85rem; top: 50%; transform: translateY(-50%); color: var(--text-muted); pointer-events: none;" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+            <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+          </svg>
+          <button 
+            type="button" 
+            id="toggle-password-btn" 
+            class="btn-password-toggle" 
+            aria-label="Toggle password visibility" 
+            title="Show / Hide Password"
+            tabindex="-1"
+          >
+            <!-- Eye open icon (default: click to reveal password) -->
+            <svg class="eye-show" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+              <circle cx="12" cy="12" r="3"></circle>
+            </svg>
+            <!-- Eye slash / off icon (shown when revealed: click to hide password) -->
+            <svg class="eye-hide" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display: none;">
+              <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path>
+              <line x1="1" y1="1" x2="23" y2="23"></line>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <button type="submit" id="submit-btn" class="btn btn-primary" style="width: 100%; padding: 0.85rem; font-size: 0.95rem; margin-top: 0.5rem;">
+        <span>Sign In to Official Session &rarr;</span>
+      </button>
+    </form>
+
+    <!-- Student Privacy & Role Notice -->
+    <div style="margin-top: 2rem; padding: 1.25rem; background: var(--bg-surface-hover); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); font-size: 0.8rem; color: var(--text-secondary); line-height: 1.5;">
+      <div style="display: flex; align-items: center; gap: 0.4rem; font-weight: 700; color: var(--text-main); margin-bottom: 0.35rem;">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="var(--info)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>
+        <span>Student &amp; Public Guidance</span>
+      </div>
+      <p style="margin: 0; font-size: 0.78rem;">
+        Under FRS v1.0 specifications, participating students do not possess individual login accounts. Project proposals and team rosters are managed exclusively by the designated Head of Section (HoS).
+      </p>
+      <div style="margin-top: 0.75rem; padding-top: 0.75rem; border-top: 1px solid var(--border-subtle); display: flex; justify-content: space-between; align-items: center;">
+        <span style="font-size: 0.78rem; color: var(--text-muted);">Looking for student projects?</span>
+        <a href="/showcase" style="font-size: 0.78rem; font-weight: 600; color: var(--primary);">Explore Public Showcase &rarr;</a>
+      </div>
+    </div>
+
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+  const form = document.getElementById('login-form');
+  const alertBox = document.getElementById('error-alert');
+  const btn = document.getElementById('submit-btn');
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    alertBox.style.display = 'none';
+    btn.disabled = true;
+    btn.innerHTML = `
+      <svg style="animation: spin 1s linear infinite; display: inline-block; vertical-align: middle; margin-right: 0.5rem;" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <circle cx="12" cy="12" r="10" stroke-dasharray="32" stroke-dashoffset="10"></circle>
+      </svg>
+      <span>Authenticating session...</span>
+    `;
+
+    const email = document.getElementById('email').value.trim();
+    const password = document.getElementById('password').value;
+
+    try {
+      const resp = await fetch('/api/auth/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email, password })
+      });
+
+      let data = {};
+      try {
+        data = await resp.json();
+      } catch (jsonErr) {
+        data = { detail: 'An unexpected response was received from the server.' };
+      }
+
+      if (!resp.ok) {
+        let errorMsg = 'Authentication failed. Please verify credentials.';
+        if (typeof data.detail === 'string') {
+          errorMsg = data.detail;
+        } else if (Array.isArray(data.detail)) {
+          errorMsg = data.detail.map(d => {
+            const field = (d.loc && d.loc.length > 1) ? d.loc[d.loc.length - 1] : '';
+            const text = d.msg ? d.msg.replace(/^Value error,\s*/i, '') : JSON.stringify(d);
+            return field ? `${field}: ${text}` : text;
+          }).join(' | ');
+        } else if (data.detail && typeof data.detail === 'object') {
+          errorMsg = data.detail.msg || JSON.stringify(data.detail);
+        }
+        throw new Error(errorMsg);
+      }
+
+      window.location.href = '/dashboard';
+    } catch (err) {
+      alertBox.textContent = err.message || 'Authentication failed.';
+      alertBox.style.display = 'flex';
+      btn.disabled = false;
+      btn.innerHTML = '<span>Sign In to Official Session &rarr;</span>';
+    }
+  });
+</script>
+<style>
+  @keyframes spin { 100% { transform: rotate(360deg); } }
+</style>
+{% endblock %}

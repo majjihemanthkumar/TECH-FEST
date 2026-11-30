@@ -1,0 +1,1055 @@
+{% extends "administration/shared/layout.html" %}
+
+{% block title %}Event &amp; Evaluation Config &bull; Super Admin &bull; Poly Techfest 2026–27{% endblock %}
+
+{% block extra_head %}
+<link rel="stylesheet" href="/static/css/components/modals.css">
+<link rel="stylesheet" href="/static/css/components/badges.css">
+<style>
+  /* ==========================================================================
+     PHASE 7: EVENT & EVALUATION CONFIGURATION STYLES
+     Harmonized with Admin Shell & Super Admin Design Language
+     ========================================================================== */
+
+  /* Stat Cards Grid */
+  .admin-stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .stat-card,
+  .admin-stat-card {
+    background: #FFFFFF;
+    border: 1px solid var(--border-subtle, #E2E8F0);
+    border-radius: var(--radius-sm, 8px);
+    padding: 1.15rem 1.25rem;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+  }
+
+  .stat-card:hover,
+  .admin-stat-card:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06);
+  }
+
+  .stat-icon-wrap,
+  .admin-stat-icon-wrap {
+    width: 44px;
+    height: 44px;
+    border-radius: var(--radius-sm, 8px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .stat-icon-primary {
+    background: #EFF6FF;
+    color: #2563EB;
+  }
+
+  .stat-icon-warning {
+    background: #FFFBEB;
+    color: #D97706;
+  }
+
+  .stat-icon-purple {
+    background: #FAF5FF;
+    color: #7C3AED;
+  }
+
+  .stat-icon-success {
+    background: #ECFDF5;
+    color: #10B981;
+  }
+
+  .stat-details,
+  .admin-stat-meta {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  .stat-label,
+  .admin-stat-label {
+    font-size: 0.775rem;
+    font-weight: 600;
+    color: var(--text-muted, #64748B);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    margin-bottom: 0.2rem;
+  }
+
+  .stat-value,
+  .admin-stat-value {
+    font-family: var(--font-display, 'Plus Jakarta Sans', sans-serif);
+    font-size: 1.5rem;
+    font-weight: 800;
+    color: var(--text-main, #0F172A);
+    line-height: 1.1;
+  }
+
+  .stat-subtext,
+  .admin-stat-trend {
+    font-size: 0.75rem;
+    font-weight: 600;
+    margin-top: 0.25rem;
+  }
+
+  /* Navigation Tabs */
+  .admin-tabs-nav {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    border-bottom: 2px solid var(--border-subtle, #E2E8F0);
+    margin-bottom: 1.5rem;
+    overflow-x: auto;
+    padding-bottom: 0;
+  }
+
+  .admin-tab-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.75rem 1.25rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--text-secondary, #475569);
+    background: transparent;
+    border: none;
+    border-bottom: 2px solid transparent;
+    margin-bottom: -2px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    white-space: nowrap;
+    text-decoration: none;
+    border-radius: var(--radius-xs, 4px) var(--radius-xs, 4px) 0 0;
+  }
+
+  .admin-tab-btn:hover {
+    color: var(--primary, #2563EB);
+    background: #F8FAFC;
+  }
+
+  .admin-tab-btn.active {
+    color: var(--primary, #2563EB);
+    border-bottom-color: var(--primary, #2563EB);
+    font-weight: 700;
+    background: transparent;
+  }
+
+  .admin-tab-btn .badge {
+    font-size: 0.725rem;
+    padding: 0.15rem 0.5rem;
+    background: #E2E8F0;
+    color: #475569;
+    border-radius: 9999px;
+    font-weight: 700;
+    transition: all 0.15s ease;
+  }
+
+  .admin-tab-btn.active .badge {
+    background: #DBEAFE;
+    color: #1E40AF;
+  }
+
+  /* Filter & Search Toolbar */
+  .toolbar-card {
+    background: #FFFFFF;
+    border: 1px solid var(--border-subtle, #E2E8F0);
+    border-radius: var(--radius-sm, 8px);
+    padding: 0.85rem 1.25rem;
+    margin-bottom: 1.25rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.85rem;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+  }
+
+  .toolbar-search-wrap {
+    position: relative;
+    flex: 1;
+    min-width: 240px;
+    max-width: 420px;
+  }
+
+  .toolbar-search-icon {
+    position: absolute;
+    left: 0.75rem;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #94A3B8;
+    pointer-events: none;
+  }
+
+  .toolbar-search-input {
+    width: 100%;
+    padding: 0.45rem 0.75rem 0.45rem 2.25rem;
+    font-size: 0.85rem;
+    border: 1px solid var(--border-subtle, #E2E8F0);
+    border-radius: var(--radius-xs, 6px);
+    background: #F8FAFC;
+    color: var(--text-main, #0F172A);
+    transition: all 0.15s ease;
+    box-sizing: border-box;
+    height: 38px;
+  }
+
+  .toolbar-search-input:focus {
+    outline: none;
+    background: #FFFFFF;
+    border-color: var(--primary, #2563EB);
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+  }
+
+  .toolbar-filter-select {
+    width: auto !important;
+    min-width: 150px;
+    padding: 0.45rem 0.85rem;
+    font-size: 0.85rem;
+    border: 1px solid var(--border-subtle, #E2E8F0);
+    border-radius: var(--radius-xs, 6px);
+    background: #FFFFFF;
+    color: var(--text-main, #0F172A);
+    cursor: pointer;
+    transition: all 0.15s ease;
+    height: 38px;
+  }
+
+  .toolbar-filter-select:focus {
+    outline: none;
+    border-color: var(--primary, #2563EB);
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+  }
+
+  /* Table Wrapping & Polished Data Table */
+  .admin-data-table-wrap {
+    overflow-x: auto;
+    border: 1px solid var(--border-subtle, #E2E8F0);
+    border-radius: var(--radius-sm, 8px);
+    background: #FFFFFF;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+    margin-bottom: 1.5rem;
+  }
+
+  .admin-data-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.825rem;
+    text-align: left;
+  }
+
+  .admin-data-table thead th {
+    background: #F8FAFC;
+    padding: 0.85rem 1.15rem;
+    font-weight: 700;
+    font-size: 0.725rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--text-secondary, #475569);
+    border-bottom: 1px solid var(--border-subtle, #E2E8F0);
+    white-space: nowrap;
+  }
+
+  .admin-data-table tbody td {
+    padding: 0.95rem 1.15rem;
+    border-bottom: 1px solid var(--border-subtle, #E2E8F0);
+    color: var(--text-main, #0F172A);
+    vertical-align: middle;
+  }
+
+  .admin-data-table tbody tr:hover {
+    background: #F8FAFC;
+  }
+
+  /* Rubric & Policy Cards */
+  .admin-card,
+  .policy-card {
+    background: #FFFFFF;
+    border: 1px solid var(--border-subtle, #E2E8F0);
+    border-radius: var(--radius-sm, 8px);
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+    padding: 1.5rem;
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+  }
+
+  .policy-card:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06);
+  }
+
+  .policy-icon-wrap {
+    width: 38px;
+    height: 38px;
+    border-radius: var(--radius-sm, 8px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  /* Modals */
+  .admin-modal-backdrop {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.5);
+    z-index: 9999;
+    align-items: center;
+    justify-content: center;
+    backdrop-filter: blur(4px);
+    padding: 1rem;
+  }
+
+  .admin-modal-card {
+    background: #FFFFFF;
+    border: 1px solid var(--border-subtle, #E2E8F0);
+    border-radius: var(--radius-md, 10px);
+    width: 100%;
+    max-width: 580px;
+    padding: 1.75rem;
+    box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+    max-height: 90vh;
+    overflow-y: auto;
+  }
+</style>
+{% endblock %}
+
+{% block admin_content %}
+<!-- ======================================================================= -->
+<!-- SECTION HEADER & BREADCRUMB -->
+<!-- ======================================================================= -->
+<div class="admin-page-header">
+  <div class="admin-page-title-wrap">
+    <div class="admin-breadcrumb">
+      <a href="/admin/dashboard">Super Admin</a>
+      <span class="breadcrumb-separator">/</span>
+      <span class="breadcrumb-current">Event &amp; Evaluation Config</span>
+    </div>
+    <h1 class="admin-page-title">Event &amp; Evaluation Configuration</h1>
+    <p class="admin-page-subtitle">
+      Tier 1 Statutory Competition Governance &bull; Competition Schedule, IST Registration Windows, Standard 110-Point Evaluation Criteria, and Statutory Scoring Rules.
+    </p>
+  </div>
+  <div class="admin-page-actions">
+    {% if not is_archived %}
+    <button type="button" class="btn btn-primary" onclick="openCreateEventModal()">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="margin-right: 0.4rem;">
+        <line x1="12" y1="5" x2="12" y2="19"></line>
+        <line x1="5" y1="12" x2="19" y2="12"></line>
+      </svg>
+      Schedule Competition Event
+    </button>
+    {% endif %}
+  </div>
+</div>
+
+<!-- ======================================================================= -->
+<!-- CONTEXTUAL GOVERNANCE & IMMUTABILITY NOTICES -->
+<!-- ======================================================================= -->
+{% if is_archived %}
+<div class="admin-alert admin-alert-warning" role="alert" style="margin-bottom: 1.5rem; display: flex; align-items: flex-start; gap: 0.75rem;">
+  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#D97706" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0; margin-top: 0.15rem;">
+    <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
+    <line x1="12" y1="9" x2="12" y2="13"></line>
+    <line x1="12" y1="17" x2="12.01" y2="17"></line>
+  </svg>
+  <div>
+    <strong style="color: #92400E; display: block; margin-bottom: 0.25rem;">Archived Competition Season Scope</strong>
+    <span style="color: #B45309; font-size: 0.85rem; line-height: 1.45;">
+      Viewing season <strong>{{ viewing_edition.name if viewing_edition else 'Archived Season' }}</strong> ({{ viewing_edition.code if viewing_edition else '' }}) is permanently archived. In accordance with platform governance rules, archived seasons are read-only; new event scheduling and event modifications are locked to preserve historical audit records.
+    </span>
+  </div>
+</div>
+{% endif %}
+
+<div class="admin-alert admin-alert-info" role="alert" style="margin-bottom: 1.5rem; display: flex; align-items: flex-start; gap: 0.75rem;">
+  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2563EB" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0; margin-top: 0.15rem;">
+    <circle cx="12" cy="12" r="10"></circle>
+    <line x1="12" y1="16" x2="12" y2="12"></line>
+    <line x1="12" y1="8" x2="12.01" y2="8"></line>
+  </svg>
+  <div>
+    <strong style="color: #1E3A8A; display: block; margin-bottom: 0.25rem;">Statutory Rubric &amp; Scoring Governance Notice</strong>
+    <span style="color: #1D4ED8; font-size: 0.85rem; line-height: 1.45;">
+      Governed by <strong>FRS Section 11</strong> and <strong>Decision Register DEC-02</strong>. The 8 evaluation criteria strictly sum to <strong>110.00 raw marks</strong>. To ensure state competition fairness and eliminate retroactive score drift on submitted evaluations, rubric weights are statutorily locked per competition season. Post-evaluation score adjustments strictly require the <strong>DEC-017 Two-Person Segregation of Duties</strong> workflow (Admin request with Super Admin / State Director electronic approval).
+    </span>
+  </div>
+</div>
+
+<!-- ======================================================================= -->
+<!-- KPI GOVERNANCE STAT CARDS -->
+<!-- ======================================================================= -->
+<div class="admin-stats-grid">
+  <!-- 1. Total Events -->
+  <div class="stat-card admin-stat-card">
+    <div class="stat-icon-wrap admin-stat-icon-wrap stat-icon-primary">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+        <line x1="16" y1="2" x2="16" y2="6"></line>
+        <line x1="8" y1="2" x2="8" y2="6"></line>
+        <line x1="3" y1="10" x2="21" y2="10"></line>
+      </svg>
+    </div>
+    <div class="stat-details admin-stat-meta">
+      <span class="stat-label admin-stat-label">Total Competitions</span>
+      <span class="stat-value admin-stat-value" id="stat-total-events">{{ stats.total_events }}</span>
+      <span class="stat-subtext admin-stat-trend" style="color: var(--text-muted, #64748B);">{{ viewing_edition.code if viewing_edition else 'Season' }} Scope</span>
+    </div>
+  </div>
+
+  <!-- 2. Zonal Competitions -->
+  <div class="stat-card admin-stat-card">
+    <div class="stat-icon-wrap admin-stat-icon-wrap stat-icon-warning">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"></polygon>
+        <line x1="8" y1="2" x2="8" y2="18"></line>
+        <line x1="16" y1="6" x2="16" y2="22"></line>
+      </svg>
+    </div>
+    <div class="stat-details admin-stat-meta">
+      <span class="stat-label admin-stat-label">Zonal Events</span>
+      <span class="stat-value admin-stat-value" id="stat-zonal-events">{{ stats.zonal_events }}</span>
+      <span class="stat-subtext admin-stat-trend" style="color: #D97706;">6 Competition Zones</span>
+    </div>
+  </div>
+
+  <!-- 3. State Grand Finale -->
+  <div class="stat-card admin-stat-card">
+    <div class="stat-icon-wrap admin-stat-icon-wrap stat-icon-purple">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="8" r="7"></circle>
+        <polyline points="8.21 13.89 7 23 12 20 17 23 15.79 13.88"></polyline>
+      </svg>
+    </div>
+    <div class="stat-details admin-stat-meta">
+      <span class="stat-label admin-stat-label">State Grand Finale</span>
+      <span class="stat-value admin-stat-value" id="stat-state-events">{{ stats.state_events }}</span>
+      <span class="stat-subtext admin-stat-trend" style="color: #7C3AED;">Statewide Apex Stage</span>
+    </div>
+  </div>
+
+  <!-- 4. Statutory Rubric Marks -->
+  <div class="stat-card admin-stat-card">
+    <div class="stat-icon-wrap admin-stat-icon-wrap stat-icon-success">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+        <polyline points="14 2 14 8 20 8"></polyline>
+        <line x1="16" y1="13" x2="8" y2="13"></line>
+        <line x1="16" y1="17" x2="8" y2="17"></line>
+        <polyline points="10 9 9 9 8 9"></polyline>
+      </svg>
+    </div>
+    <div class="stat-details admin-stat-meta">
+      <span class="stat-label admin-stat-label">Statutory Rubric</span>
+      <span class="stat-value admin-stat-value" id="stat-rubric-total">{{ "%.1f"|format(stats.rubric_total_score) }}</span>
+      <span class="stat-subtext admin-stat-trend" style="color: #10B981;">{{ stats.rubric_criteria_count }} Criteria &bull; 100% Bound</span>
+    </div>
+  </div>
+</div>
+
+<!-- ======================================================================= -->
+<!-- SECTION NAVIGATION TABS -->
+<!-- ======================================================================= -->
+<div class="admin-tabs-nav" role="tablist">
+  <button type="button" class="admin-tab-btn active" id="tab-btn-events" role="tab" aria-selected="true" aria-controls="tab-pane-events" onclick="switchEventConfigTab('events')">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+      <line x1="16" y1="2" x2="16" y2="6"></line>
+      <line x1="8" y1="2" x2="8" y2="6"></line>
+      <line x1="3" y1="10" x2="21" y2="10"></line>
+    </svg>
+    Scheduled Events &amp; Timeline
+    <span class="badge">{{ events|length }}</span>
+  </button>
+  <button type="button" class="admin-tab-btn" id="tab-btn-rubric" role="tab" aria-selected="false" aria-controls="tab-pane-rubric" onclick="switchEventConfigTab('rubric')">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+      <polyline points="14 2 14 8 20 8"></polyline>
+      <line x1="16" y1="13" x2="8" y2="13"></line>
+      <line x1="16" y1="17" x2="8" y2="17"></line>
+      <polyline points="10 9 9 9 8 9"></polyline>
+    </svg>
+    110-Point Evaluation Rubric
+  </button>
+  <button type="button" class="admin-tab-btn" id="tab-btn-scoring" role="tab" aria-selected="false" aria-controls="tab-pane-scoring" onclick="switchEventConfigTab('scoring')">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+    </svg>
+    Scoring &amp; Qualification Policies
+  </button>
+</div>
+
+<!-- ======================================================================= -->
+<!-- TAB PANE 1: SCHEDULED EVENTS & TIMELINE -->
+<!-- ======================================================================= -->
+<div id="tab-pane-events" class="admin-tab-content active" role="tabpanel">
+  <!-- Toolbar: Search, Filters, Schedule Trigger -->
+  <div class="toolbar-card admin-toolbar">
+    <div style="display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: center; flex: 1; max-width: 720px;">
+      <!-- Search Input -->
+      <div class="toolbar-search-wrap">
+        <svg class="toolbar-search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="11" cy="11" r="8"></circle>
+          <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+        </svg>
+        <input type="text" id="event-search-input" class="toolbar-search-input" placeholder="Search event name, zone, or date..." oninput="filterEventsTable()">
+      </div>
+
+      <!-- Event Type Filter -->
+      <select id="event-type-filter" class="toolbar-filter-select" onchange="filterEventsTable()">
+        <option value="ALL">All Event Types</option>
+        <option value="ZONAL">ZONAL Events</option>
+        <option value="STATE">STATE Events</option>
+      </select>
+
+      <!-- Zone Filter -->
+      <select id="event-zone-filter" class="toolbar-filter-select" onchange="filterEventsTable()">
+        <option value="ALL">All Zones</option>
+        {% for z in zones %}
+        <option value="{{ z.id }}">{{ z.code }} &bull; {{ z.name }}</option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div>
+      <span class="badge" style="background: var(--bg-surface-hover, #F1F5F9); color: var(--text-muted, #64748B); padding: 0.4rem 0.75rem; font-size: 0.8rem; font-weight: 600;">
+        Showing <strong id="visible-events-count" style="color: var(--text-main, #0F172A);">{{ events|length }}</strong> of {{ events|length }} Competitions
+      </span>
+    </div>
+  </div>
+
+  <!-- Events Catalog Table -->
+  <div class="admin-data-table-wrap">
+    <table class="admin-data-table" id="events-data-table">
+      <thead>
+        <tr>
+          <th>Event Type</th>
+          <th>Event Name &amp; Zone</th>
+          <th>Event Date (IST)</th>
+          <th>Registration Window</th>
+          <th>Jury Quorum</th>
+          <th>Results Status</th>
+          <th style="text-align: right;">Actions</th>
+        </tr>
+      </thead>
+      <tbody id="events-table-body">
+        {% for ev in events %}
+        <tr class="event-table-row" data-event-id="{{ ev.id }}" data-event-name="{{ ev.name|lower }}" data-event-type="{{ ev.event_type }}" data-zone-id="{{ ev.zone_id if ev.zone_id else '' }}">
+          <!-- 1. Event Type -->
+          <td>
+            {% if ev.event_type == 'ZONAL' %}
+            <span class="badge" style="background: rgba(217, 119, 6, 0.1); color: #B45309; border: 1px solid rgba(217, 119, 6, 0.25); font-weight: 700; font-size: 0.72rem;">
+              ZONAL
+            </span>
+            {% else %}
+            <span class="badge" style="background: rgba(124, 58, 237, 0.1); color: #7C3AED; border: 1px solid rgba(124, 58, 237, 0.25); font-weight: 700; font-size: 0.72rem;">
+              STATE FINALE
+            </span>
+            {% endif %}
+          </td>
+
+          <!-- 2. Event Name & Zone -->
+          <td style="padding: 0.85rem 1rem;">
+            <div style="font-weight: 700; color: var(--text-main, #0F172A); font-size: 0.9rem;">
+              {{ ev.name }}
+            </div>
+            {% if ev.zone %}
+            <div style="font-size: 0.75rem; color: #B45309; font-weight: 600; margin-top: 0.15rem;">
+              <span style="display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: #D97706; margin-right: 0.25rem;"></span>
+              {{ ev.zone.code }} &bull; {{ ev.zone.name }}
+            </div>
+            {% else %}
+            <div style="font-size: 0.75rem; color: #7C3AED; font-weight: 600; margin-top: 0.15rem;">
+              Statewide Grand Finale Event
+            </div>
+            {% endif %}
+          </td>
+
+          <!-- 3. Event Date -->
+          <td style="padding: 0.85rem 1rem; font-size: 0.85rem; color: var(--text-main, #0F172A); font-weight: 600;">
+            {{ ev.event_date.strftime('%d %b %Y') }}
+          </td>
+
+          <!-- 4. Registration Window -->
+          <td style="padding: 0.85rem 1rem;">
+            <div style="font-size: 0.8rem; color: var(--text-muted, #64748B); line-height: 1.35;">
+              <span>Opens: {{ ev.registration_opens_at.strftime('%d %b %Y, %H:%M') }} IST</span><br>
+              <span>Closes: {{ ev.registration_closes_at.strftime('%d %b %Y, %H:%M') }} IST</span>
+            </div>
+            <div style="margin-top: 0.35rem;">
+              {% if ev.window_status == 'OPEN' %}
+              <span class="badge" style="background: rgba(16, 185, 129, 0.12); color: #059669; font-weight: 700; font-size: 0.7rem; border: 1px solid rgba(16, 185, 129, 0.25);">
+                &bull; REGISTRATION OPEN
+              </span>
+              {% elif ev.window_status == 'UPCOMING' %}
+              <span class="badge" style="background: rgba(37, 99, 235, 0.1); color: #2563EB; font-weight: 700; font-size: 0.7rem; border: 1px solid rgba(37, 99, 235, 0.2);">
+                UPCOMING
+              </span>
+              {% else %}
+              <span class="badge" style="background: rgba(100, 116, 139, 0.1); color: #64748B; font-weight: 600; font-size: 0.7rem;">
+                CLOSED
+              </span>
+              {% endif %}
+            </div>
+          </td>
+
+          <!-- 5. Jury Quorum -->
+          <td style="padding: 0.85rem 1rem;">
+            <div style="font-weight: 700; color: var(--text-main, #0F172A); font-size: 0.85rem;">
+              {{ ev.required_jury_count }} Required
+            </div>
+            <div style="font-size: 0.75rem; color: var(--text-muted, #64748B); margin-top: 0.15rem;">
+              {{ ev.assigned_jury_count }} Assigned &bull; {{ ev.registered_projects_count }} Projects
+            </div>
+          </td>
+
+          <!-- 6. Results Status -->
+          <td style="padding: 0.85rem 1rem;">
+            {% if ev.is_results_published %}
+            <span class="badge" style="background: rgba(16, 185, 129, 0.12); color: #059669; border: 1px solid rgba(16, 185, 129, 0.3); font-weight: 700; font-size: 0.72rem;">
+              PUBLISHED
+            </span>
+            {% else %}
+            <span class="badge" style="background: rgba(100, 116, 139, 0.1); color: #64748B; font-weight: 600; font-size: 0.72rem;">
+              PENDING
+            </span>
+            {% endif %}
+          </td>
+
+          <!-- 7. Actions -->
+          <td style="padding: 0.85rem 1rem; text-align: right; white-space: nowrap;">
+            <button type="button" class="btn btn-secondary btn-sm" onclick="openEventDetailsModal({{ ev.id }})" title="Inspect Event Details">
+              Details
+            </button>
+            {% if not is_archived and not ev.is_results_published %}
+            <button type="button" class="btn btn-secondary btn-sm" onclick="openEditEventModal({{ ev.id }})" style="margin-left: 0.35rem;" title="Edit Event Schedule">
+              Edit
+            </button>
+            {% endif %}
+          </td>
+        </tr>
+        {% else %}
+        <tr id="events-no-records-row">
+          <td colspan="7" style="text-align: center; padding: 3rem 1.5rem; color: var(--text-muted, #64748B);">
+            <div style="max-width: 420px; margin: 0 auto;">
+              <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="margin-bottom: 0.75rem; opacity: 0.5;">
+                <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                <line x1="16" y1="2" x2="16" y2="6"></line>
+                <line x1="8" y1="2" x2="8" y2="6"></line>
+                <line x1="3" y1="10" x2="21" y2="10"></line>
+              </svg>
+              <h3 style="font-size: 1rem; font-weight: 700; color: var(--text-main, #0F172A); margin-bottom: 0.25rem;">No Events Scheduled</h3>
+              <p style="font-size: 0.85rem; color: var(--text-muted, #64748B); margin-bottom: 1rem;">No competition events have been scheduled for this season yet.</p>
+              {% if not is_archived %}
+              <button type="button" class="btn btn-primary btn-sm" onclick="openCreateEventModal()">Schedule First Event</button>
+              {% endif %}
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Empty state on client-side filter mismatch -->
+  <div id="events-empty-filter-state" style="display: none; background: var(--bg-surface, #FFFFFF); border: 1px solid var(--border-subtle, #E2E8F0); border-radius: var(--radius-md, 10px); padding: 2.5rem 1.5rem; text-align: center; margin-top: 1rem;">
+    <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="margin-bottom: 0.5rem; color: var(--text-muted, #64748B); opacity: 0.6;">
+      <circle cx="11" cy="11" r="8"></circle>
+      <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+    </svg>
+    <h3 style="font-size: 0.95rem; font-weight: 700; color: var(--text-main, #0F172A); margin-bottom: 0.25rem;">No Matching Events</h3>
+    <p style="font-size: 0.85rem; color: var(--text-muted, #64748B); margin-bottom: 0.75rem;">No scheduled events match the current search or filter criteria.</p>
+    <button type="button" class="btn btn-secondary btn-sm" onclick="resetEventsFilters()">Clear Filters</button>
+  </div>
+</div>
+
+<!-- ======================================================================= -->
+<!-- TAB PANE 2: 110-POINT EVALUATION RUBRIC -->
+<!-- ======================================================================= -->
+<div id="tab-pane-rubric" class="admin-tab-content" role="tabpanel" style="display: none;">
+  <div class="admin-card" style="background: var(--bg-surface, #FFFFFF); border: 1px solid var(--border-subtle, #E2E8F0); border-radius: var(--radius-md, 10px); box-shadow: var(--shadow-sm); padding: 1.5rem;">
+    <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; margin-bottom: 1.25rem; border-bottom: 1px solid var(--border-subtle, #E2E8F0); padding-bottom: 1rem;">
+      <div>
+        <h2 style="font-size: 1.15rem; font-weight: 800; color: var(--text-main, #0F172A); margin: 0 0 0.25rem 0;">
+          Statutory Evaluation Rubric (110 Raw Marks)
+        </h2>
+        <p style="font-size: 0.85rem; color: var(--text-muted, #64748B); margin: 0;">
+          Mandated by FRS Section 11 &amp; Decision Register DEC-02. Standard 8 criteria statewide.
+        </p>
+      </div>
+      <div style="display: flex; align-items: center; gap: 0.75rem; margin-top: 0.5rem;">
+        <span class="badge" style="background: rgba(16, 185, 129, 0.12); color: #059669; font-weight: 800; font-size: 0.85rem; padding: 0.45rem 0.85rem; border: 1px solid rgba(16, 185, 129, 0.3);">
+          Total: {{ "%.2f"|format(rubric.total_raw_score) }} Marks
+        </span>
+        <span class="badge" style="background: rgba(37, 99, 235, 0.1); color: #2563EB; font-weight: 700; font-size: 0.85rem; padding: 0.45rem 0.85rem;">
+          8 Criteria Statewide
+        </span>
+      </div>
+    </div>
+
+    <!-- Rubric Table -->
+    <div class="admin-data-table-wrap" style="overflow-x: auto;">
+      <table class="admin-data-table" style="width: 100%; border-collapse: collapse; text-align: left;">
+        <thead>
+          <tr style="border-bottom: 1px solid var(--border-subtle, #E2E8F0); background: var(--bg-surface-hover, #F8FAFC);">
+            <th style="padding: 0.85rem 1rem; font-size: 0.75rem; font-weight: 700; text-transform: uppercase; color: var(--text-muted, #64748B); width: 60px;">#</th>
+            <th style="padding: 0.85rem 1rem; font-size: 0.75rem; font-weight: 700; text-transform: uppercase; color: var(--text-muted, #64748B); width: 220px;">Criterion Name</th>
+            <th style="padding: 0.85rem 1rem; font-size: 0.75rem; font-weight: 700; text-transform: uppercase; color: var(--text-muted, #64748B); width: 120px;">Max Score</th>
+            <th style="padding: 0.85rem 1rem; font-size: 0.75rem; font-weight: 700; text-transform: uppercase; color: var(--text-muted, #64748B); width: 110px;">Weightage</th>
+            <th style="padding: 0.85rem 1rem; font-size: 0.75rem; font-weight: 700; text-transform: uppercase; color: var(--text-muted, #64748B);">Description &amp; Assessment Focus</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for c in rubric.criteria %}
+          <tr style="border-bottom: 1px solid var(--border-subtle, #E2E8F0);">
+            <td style="padding: 0.85rem 1rem; font-weight: 800; color: #2563EB;">
+              {{ c.criterion_index }}
+            </td>
+            <td style="padding: 0.85rem 1rem; font-weight: 700; color: var(--text-main, #0F172A); font-size: 0.9rem;">
+              {{ c.name }}
+            </td>
+            <td style="padding: 0.85rem 1rem;">
+              <span class="badge" style="background: rgba(37, 99, 235, 0.1); color: #2563EB; font-weight: 800; font-size: 0.8rem; padding: 0.25rem 0.6rem;">
+                {{ "%.1f"|format(c.max_score) }} pts
+              </span>
+            </td>
+            <td style="padding: 0.85rem 1rem; font-size: 0.85rem; color: var(--text-muted, #64748B); font-weight: 600;">
+              {{ "%.2f"|format((c.max_score / rubric.total_raw_score) * 100) }}%
+            </td>
+            <td style="padding: 0.85rem 1rem; font-size: 0.85rem; color: var(--text-main, #334155); line-height: 1.45;">
+              {{ c.description }}
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+        <tfoot>
+          <tr style="background: var(--bg-surface-hover, #F8FAFC); font-weight: 800; border-top: 2px solid var(--border-subtle, #E2E8F0);">
+            <td colspan="2" style="padding: 0.85rem 1rem; color: var(--text-main, #0F172A);">
+              Statutory Total Raw Marks
+            </td>
+            <td style="padding: 0.85rem 1rem;">
+              <span class="badge" style="background: rgba(16, 185, 129, 0.15); color: #059669; font-weight: 800; font-size: 0.85rem; padding: 0.35rem 0.75rem;">
+                {{ "%.2f"|format(rubric.total_raw_score) }} Marks
+              </span>
+            </td>
+            <td style="padding: 0.85rem 1rem; color: #059669;">
+              100.00%
+            </td>
+            <td style="padding: 0.85rem 1rem; font-size: 0.8rem; color: var(--text-muted, #64748B); font-weight: 500;">
+              Statutorily frozen under FRS Section 11. Any modification requires statewide schema &amp; regulatory amendments.
+            </td>
+          </tr>
+        </tfoot>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- ======================================================================= -->
+<!-- TAB PANE 3: SCORING & QUALIFICATION POLICIES -->
+<!-- ======================================================================= -->
+<div id="tab-pane-scoring" class="admin-tab-content" role="tabpanel" style="display: none;">
+  <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 1.5rem;">
+    <!-- Policy Card 1: Multi-Jury Quorum & Scoring Rules -->
+    <div class="policy-card admin-card">
+      <div style="display: flex; align-items: center; gap: 0.75rem; margin-bottom: 1rem;">
+        <div class="policy-icon-wrap" style="background: rgba(37, 99, 235, 0.1); color: #2563EB;">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+            <circle cx="9" cy="7" r="4"></circle>
+            <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+            <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+          </svg>
+        </div>
+        <h3 style="font-size: 1rem; font-weight: 800; color: var(--text-main, #0F172A); margin: 0;">Multi-Jury Quorum &amp; Scoring</h3>
+      </div>
+      <ul style="font-size: 0.85rem; color: var(--text-main, #334155); line-height: 1.6; padding-left: 1.25rem; margin: 0;">
+        <li style="margin-bottom: 0.6rem;">
+          <strong>Quorum Requirement:</strong> Each registered project must receive evaluation scorecards from at least <strong>2 independent jurors</strong> (or event-configured quorum) to be considered finalized.
+        </li>
+        <li style="margin-bottom: 0.6rem;">
+          <strong>Conflict Immunity:</strong> If a juror declares a conflict of interest for a project (<code style="background: #F1F5F9; padding: 0.1rem 0.3rem; border-radius: 4px;">is_conflict_declared == True</code>), their scorecard is invalidated and excluded from aggregate calculations.
+        </li>
+        <li style="margin-bottom: 0.6rem;">
+          <strong>Arithmetic Mean:</strong> Aggregate score is computed strictly as the unweighted arithmetic mean across all valid, non-conflicted jury raw scores.
+        </li>
+        <li>
+          <strong>Tie-Breaking Cascade:</strong> Tied aggregate scores are broken automatically in hierarchical order:
+          <ol style="margin-top: 0.35rem; padding-left: 1.15rem;">
+            <li>Criterion 1 Score (Problem / Need Relevance, max 30)</li>
+            <li>Criterion 2 Score (Innovation / Novelty, max 20)</li>
+            <li>Criterion 3 Score (Technical Merit, max 15)</li>
+            <li>Earliest Project Registration Submission Timestamp</li>
+          </ol>
+        </li>
+      </ul>
+    </div>
+
+    <!-- Policy Card 2: State Grand Finale Qualification -->
+    <div class="policy-card admin-card">
+      <div style="display: flex; align-items: center; gap: 0.75rem; margin-bottom: 1rem;">
+        <div class="policy-icon-wrap" style="background: rgba(124, 58, 237, 0.1); color: #7C3AED;">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
+          </svg>
+        </div>
+        <h3 style="font-size: 1rem; font-weight: 800; color: var(--text-main, #0F172A); margin: 0;">State Grand Finale Qualification</h3>
+      </div>
+      <ul style="font-size: 0.85rem; color: var(--text-main, #334155); line-height: 1.6; padding-left: 1.25rem; margin: 0;">
+        <li style="margin-bottom: 0.6rem;">
+          <strong>Zonal Representation Quota:</strong> The top-ranked projects from each of the 6 state competition zones qualify for the State Grand Finale.
+        </li>
+        <li style="margin-bottom: 0.6rem;">
+          <strong>Discipline-Wise Allocation:</strong> Rankings and advancement quotas are computed per academic engineering discipline to guarantee broad polytechnic representation.
+        </li>
+        <li style="margin-bottom: 0.6rem;">
+          <strong>Automated Pipeline:</strong> When an Admin publishes official Zonal event results, qualified projects are automatically marked with <code style="background: #F1F5F9; padding: 0.1rem 0.3rem; border-radius: 4px;">is_qualified_for_state = True</code> and promoted to the Grand Finale roster.
+        </li>
+        <li>
+          <strong>State Finale Immutability:</strong> Grand Finale scores are independently scored by state panels and cannot be overwritten by earlier zonal evaluations.
+        </li>
+      </ul>
+    </div>
+
+    <!-- Policy Card 3: DEC-017 Score Correction Segregation -->
+    <div class="policy-card admin-card">
+      <div style="display: flex; align-items: center; gap: 0.75rem; margin-bottom: 1rem;">
+        <div class="policy-icon-wrap" style="background: rgba(220, 38, 38, 0.1); color: #DC2626;">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+            <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+          </svg>
+        </div>
+        <h3 style="font-size: 1rem; font-weight: 800; color: var(--text-main, #0F172A); margin: 0;">DEC-017 Two-Person Integrity</h3>
+      </div>
+      <ul style="font-size: 0.85rem; color: var(--text-main, #334155); line-height: 1.6; padding-left: 1.25rem; margin: 0;">
+        <li style="margin-bottom: 0.6rem;">
+          <strong>Locked Scorecard Invariant:</strong> Once a Jury Member submits an evaluation, it is immediately locked in the database. No single user or administrator can edit it unilaterally.
+        </li>
+        <li style="margin-bottom: 0.6rem;">
+          <strong>Two-Person Segregation:</strong> Any post-submission correction requires an official written request from an <strong>Admin or Jury Member</strong>, and independent electronic review and approval by <strong>Super Admin or State Director</strong>.
+        </li>
+        <li style="margin-bottom: 0.6rem;">
+          <strong>Self-Approval Prohibition:</strong> The system enforces <code style="background: #F1F5F9; padding: 0.1rem 0.3rem; border-radius: 4px;">requester_id != approver_id</code>. An administrator cannot approve their own score correction request.
+        </li>
+        <li>
+          <strong>Permanent Audit Log:</strong> Every correction creates an immutable record in <code style="background: #F1F5F9; padding: 0.1rem 0.3rem; border-radius: 4px;">score_corrections</code> capturing old score, new score, requester, approver, timestamp, and justification reason.
+        </li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<!-- ======================================================================= -->
+<!-- MODAL 1: SCHEDULE COMPETITION EVENT -->
+<!-- ======================================================================= -->
+<div id="modal-create-event" class="admin-modal-backdrop" style="display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.6); z-index: 9999; align-items: center; justify-content: center; backdrop-filter: blur(4px);">
+  <div class="admin-modal-card" style="background: #FFFFFF; border-radius: var(--radius-md, 10px); width: 100%; max-width: 580px; padding: 1.75rem; box-shadow: var(--shadow-lg); max-height: 90vh; overflow-y: auto;">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.25rem; border-bottom: 1px solid var(--border-subtle, #E2E8F0); padding-bottom: 0.75rem;">
+      <h3 style="font-size: 1.15rem; font-weight: 800; color: var(--text-main, #0F172A); margin: 0;">Schedule Competition Event</h3>
+      <button type="button" class="btn btn-secondary btn-sm" onclick="closeModal('modal-create-event')" style="padding: 0.25rem 0.5rem;">&times;</button>
+    </div>
+
+    <form id="form-create-event" onsubmit="handleCreateEventSubmit(event)">
+      <input type="hidden" id="create-event-edition-id" value="{{ viewing_edition.id if viewing_edition else 1 }}">
+
+      <div id="create-event-alert" style="display: none; margin-bottom: 1rem;" class="admin-alert admin-alert-danger"></div>
+
+      <!-- Event Name -->
+      <div class="form-group" style="margin-bottom: 1rem;">
+        <label for="create-event-name" style="display: block; font-size: 0.85rem; font-weight: 700; color: var(--text-main, #0F172A); margin-bottom: 0.35rem;">
+          Event Name <span style="color: #DC2626;">*</span>
+        </label>
+        <input type="text" id="create-event-name" required class="form-control" placeholder="e.g. Visakhapatnam North Zonal Techfest 2027" maxlength="150">
+      </div>
+
+      <!-- Event Type & Zone Selection -->
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; margin-bottom: 1rem;">
+        <div class="form-group">
+          <label for="create-event-type" style="display: block; font-size: 0.85rem; font-weight: 700; color: var(--text-main, #0F172A); margin-bottom: 0.35rem;">
+            Event Type <span style="color: #DC2626;">*</span>
+          </label>
+          <select id="create-event-type" required class="form-control" onchange="toggleEventTypeInputs('create')">
+            <option value="ZONAL">ZONAL Competition</option>
+            <option value="STATE">STATE Grand Finale</option>
+          </select>
+        </div>
+
+        <div class="form-group" id="create-event-zone-wrap">
+          <label for="create-event-zone-id" style="display: block; font-size: 0.85rem; font-weight: 700; color: var(--text-main, #0F172A); margin-bottom: 0.35rem;">
+            Designated Zone <span style="color: #DC2626;">*</span>
+          </label>
+          <select id="create-event-zone-id" class="form-control">
+            <option value="">Select Zone...</option>
+            {% for z in zones %}
+            <option value="{{ z.id }}">{{ z.code }} &bull; {{ z.name }}</option>
+            {% endfor %}
+          </select>
+        </div>
+      </div>
+
+      <!-- Event Date -->
+      <div class="form-group" style="margin-bottom: 1rem;">
+        <label for="create-event-date" style="display: block; font-size: 0.85rem; font-weight: 700; color: var(--text-main, #0F172A); margin-bottom: 0.35rem;">
+          Event Date (IST) <span style="color: #DC2626;">*</span>
+        </label>
+        <input type="date" id="create-event-date" required class="form-control" onchange="autoCalculateRegistrationWindow('create')">
+        <span style="display: block; font-size: 0.75rem; color: var(--text-muted, #64748B); margin-top: 0.25rem;">
+          Selecting date automatically calculates the mandatory 7-day registration window.
+        </span>
+      </div>
+
+      <!-- Registration Window -->
+      <div style="background: var(--bg-surface-hover, #F8FAFC); border: 1px solid var(--border-subtle, #E2E8F0); border-radius: var(--radius-sm, 8px); padding: 0.85rem; margin-bottom: 1rem;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
+          <span style="font-size: 0.8rem; font-weight: 700; color: var(--text-main, #0F172A);">
+            Registration Window (Asia/Kolkata &bull; IST)
+          </span>
+          <button type="button" class="btn btn-secondary btn-sm" onclick="autoCalculateRegistrationWindow('create')" style="font-size: 0.72rem; padding: 0.2rem 0.5rem;">
+            Recalculate 7-Day Window
+          </button>
+        </div>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem;">
+          <div>
+            <label for="create-event-opens" style="display: block; font-size: 0.75rem; font-weight: 600; color: var(--text-muted, #64748B); margin-bottom: 0.2rem;">
+              Opens At (IST) <span style="color: #DC2626;">*</span>
+            </label>
+            <input type="datetime-local" id="create-event-opens" required class="form-control" style="font-size: 0.8rem; padding: 0.4rem;">
+          </div>
+          <div>
+            <label for="create-event-closes" style="display: block; font-size: 0.75rem; font-weight: 600; color: var(--text-muted, #64748B); margin-bottom: 0.2rem;">
+              Closes At (IST) <span style="color: #DC2626;">*</span>
+            </label>
+            <input type="datetime-local" id="create-event-closes" required class="form-control" style="font-size: 0.8rem; padding: 0.4rem;">
+          </div>
+        </div>
+      </div>
+
+      <!-- Required Jury Count -->
+      <div class="form-group" style="margin-bottom: 1.25rem;">
+        <label for="create-event-jury-count" style="display: block; font-size: 0.85rem; font-weight: 700; color: var(--text-main, #0F172A); margin-bottom: 0.35rem;">
+          Required Jury Quorum <span style="color: #DC2626;">*</span>
+        </label>
+        <input type="number" id="create-event-jury-count" required min="1" max="10" value="2" class="form-control" style="max-width: 140px;">
+        <span style="display: block; font-size: 0.75rem; color: var(--text-muted, #64748B); margin-top: 0.25rem;">
+          Minimum number of completed jury scorecards required before results can be compiled (Default: 2).
+        </span>
+      </div>
+
+      <!-- Modal Footer -->
+      <div style="display: flex; justify-content: flex-end; gap: 0.75rem; border-top: 1px solid var(--border-subtle, #E2E8F0); padding-top: 1rem;">
+        <button type="button" class="btn btn-secondary" onclick="closeModal('modal-create-event')">Cancel</button>
+        <button type="submit" class="btn btn-primary" id="btn-submit-create-event">Schedule Event</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- ======================================================================= -->
+<!-- MODAL 2: EDIT EVENT DETAILS -->
+<!-- ======================================================================= -->
+<div id="modal-edit-event" class="admin-modal-backdrop" style="display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.6); z-index: 9999; align-items: center; justify-content: center; backdrop-filter: blur(4px);">
+  <div class="admin-modal-card" style="background: #FFFFFF; border-radius: var(--radius-md, 10px); width: 100%; max-width: 580px; padding: 1.75rem; box-shadow: var(--shadow-lg); max-height: 90vh; overflow-y: auto;">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.25rem; border-bottom: 1px solid var(--border-subtle, #E2E8F0); padding-bottom: 0.75rem;">
+      <h3 style="font-size: 1.15rem; font-weight: 800; color: var(--text-main, #0F172A); margin: 0;">Edit Event Schedule</h3>
+      <button type="button" class="btn btn-secondary btn-sm" onclick="closeModal('modal-edit-event')" style="padding: 0.25rem 0.5rem;">&times;</button>
+    </div>
+
+    <form id="form-edit-event" onsubmit="handleEditEventSubmit(event)">
+      <input type="hidden" id="edit-event-id">
+      <input type="hidden" id="edit-event-type">
+
+      <div id="edit-event-alert" style="display: none; margin-bottom: 1rem;" class="admin-alert admin-alert-danger"></div>
+
+      <!-- Event Name -->
+      <div class="form-group" style="margin-bottom: 1rem;">
+        <label for="edit-event-name" style="display: block; font-size: 0.85rem; font-weight: 700; color: var(--text-main, #0F172A); margin-bottom: 0.35rem;">
+          Event Name <span style="color: #DC2626;">*</span>
+        </label>
+        <input type="text" id="edit-event-name" required class="form-control" maxlength="150">
+      </div>
+
+      <!-- Event Date -->
+      <div class="form-group" style="margin-bottom: 1rem;">
+        <label for="edit-event-date" style="display: block; font-size: 0.85rem; font-weight: 700; color: var(--text-main, #0F172A); margin-bottom: 0.35rem;">
+          Event Date (IST) <span style="color: #DC2626;">*</span>
+        </label>
+        <input type="date" id="edit-event-date" required class="form-control" onchange="autoCalculateRegistrationWindow('edit')">
+      </div>
+
+      <!-- Registration Window -->
+      <div style="background: var(--bg-surface-hover, #F8FAFC); border: 1px solid var(--border-subtle, #E2E8F0); border-radius: var(--radius-sm, 8px); padding: 0.85rem; margin-bottom: 1rem;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
+          <span style="font-size: 0.8rem; font-weight: 700; color: var(--text-main, #0F172A);">
+            Registration Window (Asia/Kolkata &bull; IST)
+          </span>
+          <button type="button" class="btn btn-secondary btn-sm" onclick="autoCalculateRegistrationWindow('edit')" style="font-size: 0.72rem; padding: 0.2rem 0.5rem;">
+            Recalculate 7-Day Window
+          </button>
+        </div>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem;">
+          <div>
+            <label for="edit-event-opens" style="display: block; font-size: 0.75rem; font-weight: 600; color: var(--text-muted, #64748B); margin-bottom: 0.2rem;">
+              Opens At (IST) <span style="color: #DC2626;">*</span>
+            </label>
+            <input type="datetime-local" id="edit-event-opens" required class="form-control" style="font-size: 0.8rem; padding: 0.4rem;">
+          </div>
+          <div>
+            <label for="edit-event-closes" style="display: block; font-size: 0.75rem; font-weight: 600; color: var(--text-muted, #64748B); margin-bottom: 0.2rem;">
+              Closes At (IST) <span style="color: #DC2626;">*</span>
+            </label>
+            <input type="datetime-local" id="edit-event-closes" required class="form-control" style="font-size: 0.8rem; padding: 0.4rem;">
+          </div>
+        </div>
+      </div>
+
+      <!-- Required Jury Count -->
+      <div class="form-group" style="margin-bottom: 1.25rem;">
+        <label for="edit-event-jury-count" style="display: block; font-size: 0.85rem; font-weight: 700; color: var(--text-main, #0F172A); margin-bottom: 0.35rem;">
+          Required Jury Quorum <span style="color: #DC2626;">*</span>
+        </label>
+        <input type="number" id="edit-event-jury-count" required min="1" max="10" class="form-control" style="max-width: 140px;">
+      </div>
+
+      <!-- Modal Footer -->
+      <div style="display: flex; justify-content: flex-end; gap: 0.75rem; border-top: 1px solid var(--border-subtle, #E2E8F0); padding-top: 1rem;">
+        <button type="button" class="btn btn-secondary" onclick="closeModal('modal-edit-event')">Cancel</button>
+        <button type="submit" class="btn btn-primary" id="btn-submit-edit-event">Save Event Changes</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- ======================================================================= -->
+<!-- MODAL 3: INSPECT EVENT DETAILS -->
+<!-- ======================================================================= -->
+<div id="modal-event-details" class="admin-modal-backdrop" style="display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.6); z-index: 9999; align-items: center; justify-content: center; backdrop-filter: blur(4px);">
+  <div class="admin-modal-card" style="background: #FFFFFF; border-radius: var(--radius-md, 10px); width: 100%; max-width: 600px; padding: 1.75rem; box-shadow: var(--shadow-lg); max-height: 90vh; overflow-y: auto;">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.25rem; border-bottom: 1px solid var(--border-subtle, #E2E8F0); padding-bottom: 0.75rem;">
+      <h3 style="font-size: 1.15rem; font-weight: 800; color: var(--text-main, #0F172A); margin: 0;">Competition Event Inspection</h3>
+      <button type="button" class="btn btn-secondary btn-sm" onclick="closeModal('modal-event-details')" style="padding: 0.25rem 0.5rem;">&times;</button>
+    </div>
+
+    <div id="event-details-content">
+      <!-- Injected via JavaScript -->
+    </div>
+
+    <div style="display: flex; justify-content: flex-end; margin-top: 1.5rem; border-top: 1px solid var(--border-subtle, #E2E8F0); padding-top: 1rem;">
+      <button type="button" class="btn btn-secondary" onclick="closeModal('modal-event-details')">Close</button>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="/static/js/administration/super_admin/event_config.js"></script>
+{% endblock %}

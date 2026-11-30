@@ -1,0 +1,740 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard &bull; {{ user.role }} &bull; Poly Techfest 2026–27{% endblock %}
+
+{% block content %}
+<!-- Top Header & Role Ribbon -->
+<div class="card" style="margin-bottom: 1.75rem; padding: 1.35rem 1.75rem; background: #FFFFFF; border: 1px solid var(--border-subtle);">
+  <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1.25rem;">
+    <div>
+      <div style="display: flex; align-items: center; gap: 0.65rem; margin-bottom: 0.35rem; flex-wrap: wrap;">
+        <h1 style="font-size: 1.5rem; font-weight: 800; color: var(--text-main); margin: 0;">
+          Welcome, {{ user.full_name }}
+        </h1>
+        <span class="badge badge-primary" style="font-size: 0.75rem; padding: 0.25rem 0.65rem;">
+          {{ user.role.replace('_', ' ') }}
+        </span>
+      </div>
+
+      <div style="font-size: 0.825rem; color: var(--text-secondary); display: flex; align-items: center; gap: 1rem; flex-wrap: wrap;">
+        {% if user.institution %}
+          <span><strong>College:</strong> {{ user.institution.name }}</span>
+        {% endif %}
+        {% if user.department %}
+          <span><strong>Dept:</strong> {{ user.department.name }}</span>
+        {% endif %}
+        {% if user.assigned_zone_id %}
+          <span><strong>Zone:</strong> Zone #{{ user.assigned_zone_id }}</span>
+        {% endif %}
+        <span><strong>Status:</strong> <span class="badge badge-success" style="font-size: 0.72rem; padding: 0.2rem 0.5rem;">ACTIVE SESSION</span></span>
+      </div>
+    </div>
+
+    <!-- Quick Action Controls -->
+    <div style="display: flex; gap: 0.65rem; align-items: center; flex-wrap: wrap;">
+
+      {% if user.role in ['SUPER_ADMIN', 'ADMIN', 'STATE_DIRECTOR', 'PRINCIPAL'] %}
+        <a href="/dashboard/certificates" class="btn btn-secondary btn-sm">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline></svg>
+          <span>Certificates</span>
+        </a>
+      {% endif %}
+
+      {% if user.role in ['SUPER_ADMIN', 'ADMIN', 'STATE_DIRECTOR', 'PRINCIPAL', 'ZONAL_PRINCIPAL'] %}
+        <a href="/dashboard/reports" class="btn btn-secondary btn-sm">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg>
+          <span>Reports Hub</span>
+        </a>
+      {% endif %}
+
+      {% if user.role == 'HOS' %}
+        <a href="/projects/create" class="btn btn-primary btn-sm">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+          <span>Propose New Project</span>
+        </a>
+      {% endif %}
+
+      {% if user.role == 'SUPER_ADMIN' %}
+        <a href="/admin/master" class="btn btn-primary btn-sm">
+          <span>Master Console &rarr;</span>
+        </a>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+<!-- Dynamic Role KPI Metric Cards -->
+{% if metrics %}
+<div class="grid-metrics">
+  <a href="/dashboard/projects" class="metric-tile" style="border-top: 3px solid var(--primary); text-decoration: none; color: inherit; cursor: pointer;" title="View all proposals in scope">
+    <div class="metric-label">Total Proposals in Scope</div>
+    <div class="metric-val" data-count="{{ metrics.total_projects }}">{{ metrics.total_projects }}</div>
+    <div class="metric-sub">{{ metrics.scope_name }}</div>
+  </a>
+
+  {% if user.role == 'PRINCIPAL' %}
+  <a href="/dashboard/projects" class="metric-tile" style="border-top: 3px solid var(--primary); text-decoration: none; color: inherit; cursor: pointer;" title="View institutional projects and approval queue">
+    <div class="metric-label">Institutional Oversight</div>
+    <div class="metric-val" style="color: var(--primary);" data-count="{{ metrics.total_projects }}">
+      {{ metrics.total_projects }}
+    </div>
+    <div class="metric-sub">
+      <span style="color: var(--text-muted); font-weight: 500;">View-Only Dashboard (Directive A5)</span>
+    </div>
+  </a>
+  {% else %}
+  <a href="/dashboard/projects?status_filter=Approved+for+Development" class="metric-tile" style="border-top: 3px solid var(--success); text-decoration: none; color: inherit; cursor: pointer;" title="Filter projects approved for development">
+    <div class="metric-label">Approved for Development</div>
+    <div class="metric-val" style="color: var(--success);" data-count="{{ metrics.approved_count }}">{{ metrics.approved_count }}</div>
+    <div class="metric-sub">Principal Gate Passed</div>
+  </a>
+  {% endif %}
+
+  <a href="/dashboard/projects?status_filter=Functional+Prototype+Built" class="metric-tile" style="border-top: 3px solid var(--info); text-decoration: none; color: inherit; cursor: pointer;" title="Filter projects with working prototypes built">
+    <div class="metric-label">Working Prototypes Built</div>
+    <div class="metric-val" style="color: var(--info);" data-count="{{ metrics.prototype_built_count }}">{{ metrics.prototype_built_count }}</div>
+    <div class="metric-sub">Key Exhibition Milestone</div>
+  </a>
+
+  <a href="/dashboard/projects?overdue_only=true" class="metric-tile" style="border-top: 3px solid {% if metrics.overdue_count > 0 %}var(--danger){% else %}var(--success){% endif %}; text-decoration: none; color: inherit; cursor: pointer;" title="Filter projects with overdue reports">
+    <div class="metric-label">Weekly Reports Overdue (>7d)</div>
+    <div class="metric-val" style="color: {% if metrics.overdue_count > 0 %}var(--danger){% else %}var(--success){% endif %};" data-count="{{ metrics.overdue_count }}">
+      {{ metrics.overdue_count }}
+    </div>
+    <div class="metric-sub">
+      {% if metrics.overdue_count > 0 %}
+        <span style="color: var(--danger); font-weight: 600;">⚠ Requires update</span>
+      {% else %}
+        All Weekly Logs on Track
+      {% endif %}
+    </div>
+  </a>
+</div>
+{% endif %}
+
+<!-- Statewide Analytics Overview (For Super Admin & Admin) -->
+{% if statewide_summary and user.role in ['SUPER_ADMIN', 'ADMIN', 'STATE_DIRECTOR'] %}
+<div class="card card-elevated" style="margin-bottom: 2.25rem; border-left: 4px solid var(--primary);">
+  <div class="card-header">
+    <div>
+      <h2 class="card-title">Statewide Directorate Analytics Overview</h2>
+      <p class="card-subtitle">
+        Real-time intelligence across 6 competition zones, all polytechnic colleges, and milestone attainment.
+      </p>
+    </div>
+    <div style="display: flex; gap: 0.5rem;">
+      <a href="/dashboard/reports" class="btn btn-primary btn-sm">Reports & Exports</a>
+      <a href="/api/reports/export/excel/statewide" class="btn btn-secondary btn-sm">Excel Summary</a>
+    </div>
+  </div>
+
+  <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 1rem; margin-bottom: 1.5rem;">
+    <div style="background: var(--bg-surface-hover); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); padding: 1rem;">
+      <div style="font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase; font-weight: 600;">Colleges</div>
+      <div style="font-size: 1.6rem; font-weight: 800; color: var(--primary); margin-top: 0.2rem;" data-count="{{ statewide_summary.total_institutions_participating }}">{{ statewide_summary.total_institutions_participating }}</div>
+    </div>
+    <div style="background: var(--bg-surface-hover); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); padding: 1rem;">
+      <div style="font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase; font-weight: 600;">Total Proposals</div>
+      <div style="font-size: 1.6rem; font-weight: 800; color: var(--text-main); margin-top: 0.2rem;" data-count="{{ statewide_summary.total_proposed_projects }}">{{ statewide_summary.total_proposed_projects }}</div>
+    </div>
+    <div style="background: var(--bg-surface-hover); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); padding: 1rem;">
+      <div style="font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase; font-weight: 600;">Prototypes</div>
+      <div style="font-size: 1.6rem; font-weight: 800; color: var(--success); margin-top: 0.2rem;" data-count="{{ statewide_summary.total_prototypes_completed }}">{{ statewide_summary.total_prototypes_completed }}</div>
+    </div>
+    <div style="background: var(--bg-surface-hover); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); padding: 1rem;">
+      <div style="font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase; font-weight: 600;">Zonal Regs</div>
+      <div style="font-size: 1.6rem; font-weight: 800; color: var(--warning); margin-top: 0.2rem;" data-count="{{ statewide_summary.total_zonal_registrations }}">{{ statewide_summary.total_zonal_registrations }}</div>
+    </div>
+    <div style="background: var(--bg-surface-hover); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); padding: 1rem;">
+      <div style="font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase; font-weight: 600;">State Finalists</div>
+      <div style="font-size: 1.6rem; font-weight: 800; color: var(--secondary); margin-top: 0.2rem;" data-count="{{ statewide_summary.total_state_finalists }}">{{ statewide_summary.total_state_finalists }}</div>
+    </div>
+    <div style="background: var(--bg-surface-hover); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); padding: 1rem;">
+      <div style="font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase; font-weight: 600;">Awards Conferred</div>
+      <div style="font-size: 1.6rem; font-weight: 800; color: #EA580C; margin-top: 0.2rem;" data-count="{{ statewide_summary.total_awards_conferred }}">{{ statewide_summary.total_awards_conferred }}</div>
+    </div>
+  </div>
+
+  <div class="table-responsive">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Zone Code</th>
+          <th>Zone Name</th>
+          <th>Colleges</th>
+          <th>Proposals</th>
+          <th>Approved</th>
+          <th>Prototypes</th>
+          <th>Zonal Reg</th>
+          <th>State Finalists</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for z in statewide_summary.zone_breakdown %}
+        <tr>
+          <td style="font-weight: 700; color: var(--primary);">{{ z.zone_code }}</td>
+          <td><strong>{{ z.zone_name }}</strong></td>
+          <td>{{ z.total_institutions }}</td>
+          <td>{{ z.total_projects }}</td>
+          <td>{{ z.approved_projects }}</td>
+          <td style="color: var(--success); font-weight: 600;">{{ z.prototype_completed }}</td>
+          <td>{{ z.zonal_registered }}</td>
+          <td style="font-weight: 700; color: var(--secondary);">{{ z.state_qualified }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endif %}
+
+<!-- Institutional Intelligence (For Principal) -->
+{% if institutional_summary and user.role == 'PRINCIPAL' %}
+<div class="card card-elevated" style="margin-bottom: 2.25rem; border-left: 4px solid var(--secondary);">
+  <div class="card-header">
+    <div>
+      <h2 class="card-title">{{ institutional_summary.institution_name }} — Institutional Standing</h2>
+      <p class="card-subtitle">Zone: {{ institutional_summary.zone_name }} &bull; Departmental proposals, approvals, and prototype progress.</p>
+    </div>
+    <div style="display: flex; gap: 0.5rem;">
+      <a href="/api/reports/export/excel/institutional/{{ institutional_summary.institution_id }}" class="btn btn-secondary btn-sm">Excel Export</a>
+      <a href="/api/reports/export/pdf/institutional/{{ institutional_summary.institution_id }}" class="btn btn-secondary btn-sm">PDF Summary</a>
+    </div>
+  </div>
+
+  <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 1rem; margin-bottom: 1.5rem;">
+    <div style="background: var(--bg-surface-hover); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); padding: 0.85rem;">
+      <div style="font-size: 0.75rem; color: var(--text-muted);">Proposed</div>
+      <div style="font-size: 1.5rem; font-weight: 800; color: var(--text-main);" data-count="{{ institutional_summary.total_projects_proposed }}">{{ institutional_summary.total_projects_proposed }}</div>
+    </div>
+    <div style="background: var(--bg-surface-hover); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); padding: 0.85rem;">
+      <div style="font-size: 0.75rem; color: var(--text-muted);">Approved</div>
+      <div style="font-size: 1.5rem; font-weight: 800; color: var(--success);" data-count="{{ institutional_summary.total_approved_projects }}">{{ institutional_summary.total_approved_projects }}</div>
+    </div>
+    <div style="background: var(--bg-surface-hover); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); padding: 0.85rem;">
+      <div style="font-size: 0.75rem; color: var(--text-muted);">Prototypes</div>
+      <div style="font-size: 1.5rem; font-weight: 800; color: var(--primary);" data-count="{{ institutional_summary.total_prototypes_completed }}">{{ institutional_summary.total_prototypes_completed }}</div>
+    </div>
+    <div style="background: var(--bg-surface-hover); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); padding: 0.85rem;">
+      <div style="font-size: 0.75rem; color: var(--text-muted);">Zonal Registered</div>
+      <div style="font-size: 1.5rem; font-weight: 800; color: var(--warning);" data-count="{{ institutional_summary.total_zonal_registered }}">{{ institutional_summary.total_zonal_registered }}</div>
+    </div>
+    <div style="background: var(--bg-surface-hover); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); padding: 0.85rem;">
+      <div style="font-size: 0.75rem; color: var(--text-muted);">State Finalists</div>
+      <div style="font-size: 1.5rem; font-weight: 800; color: var(--secondary);" data-count="{{ institutional_summary.total_state_qualified }}">{{ institutional_summary.total_state_qualified }}</div>
+    </div>
+  </div>
+</div>
+{% endif %}
+
+<!-- Zonal Intelligence (For Zonal Principal) -->
+{% if zonal_summary and user.role == 'ZONAL_PRINCIPAL' %}
+<div class="card card-elevated" style="margin-bottom: 2.25rem; border-left: 4px solid var(--success);">
+  <div class="card-header">
+    <div>
+      <h2 class="card-title">Zonal Operations &amp; Check-In Overview &bull; {{ zonal_summary.zone_name }}</h2>
+      <p class="card-subtitle">Exhibition stall allocation, physical team attendance, and jury evaluation progress.</p>
+    </div>
+    <div style="display: flex; gap: 0.5rem;">
+      <a href="/api/reports/export/excel/zonal/{{ zonal_summary.zone_id }}" class="btn btn-secondary btn-sm">Excel Export</a>
+    </div>
+  </div>
+
+  <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 1rem; margin-bottom: 1.5rem;">
+    <div style="background: var(--bg-surface-hover); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); padding: 1rem;">
+      <div style="font-size: 0.75rem; color: var(--text-muted);">Registered Projects</div>
+      <div style="font-size: 1.6rem; font-weight: 800; color: var(--text-main);" data-count="{{ zonal_summary.zonal_registrations }}">{{ zonal_summary.zonal_registrations }}</div>
+    </div>
+    <div style="background: var(--bg-surface-hover); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); padding: 1rem;">
+      <div style="font-size: 0.75rem; color: var(--text-muted);">Venue Check-Ins</div>
+      <div style="font-size: 1.6rem; font-weight: 800; color: var(--success);" data-count="{{ zonal_summary.checked_in_participants }}">{{ zonal_summary.checked_in_participants }}</div>
+    </div>
+    <div style="background: var(--bg-surface-hover); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); padding: 1rem;">
+      <div style="font-size: 0.75rem; color: var(--text-muted);">Jury Completion Rate</div>
+      <div style="font-size: 1.6rem; font-weight: 800; color: var(--primary);" data-count="{{ zonal_summary.evaluation_completion_rate }}" data-suffix="%">{{ zonal_summary.evaluation_completion_rate }}%</div>
+    </div>
+  </div>
+</div>
+{% endif %}
+
+<!-- Dedicated Operations & Workspaces Launchpad -->
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(360px, 1fr)); gap: 1.5rem; margin-bottom: 2.25rem;">
+
+  <!-- Dedicated Projects Roster Card -->
+  <div class="card card-elevated" style="display: flex; flex-direction: column; justify-content: space-between; border-top: 3px solid var(--primary);">
+    <div>
+      <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 0.75rem; margin-bottom: 0.75rem;">
+        <div style="display: flex; align-items: center; gap: 0.75rem;">
+          <div style="width: 42px; height: 42px; border-radius: 8px; background: rgba(37, 99, 235, 0.1); color: var(--primary); display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path></svg>
+          </div>
+          <div>
+            <h2 class="card-title" style="font-size: 1.15rem; margin-bottom: 0.2rem;">
+              {% if user.role == 'HOS' %}
+                Department Project Proposals
+              {% elif user.role == 'PRINCIPAL' %}
+                Institutional Projects &amp; Approvals
+              {% elif user.role == 'ZONAL_PRINCIPAL' %}
+                Zonal Regional Projects
+              {% else %}
+                Projects Operational Roster
+              {% endif %}
+            </h2>
+            <div style="font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-muted); font-weight: 700;">
+              Operational Hub
+            </div>
+          </div>
+        </div>
+        <span class="badge badge-primary" style="font-size: 0.8rem; padding: 0.35rem 0.65rem;">
+          {{ metrics.total_projects if metrics else (enriched_projects|length) }} Projects
+        </span>
+      </div>
+
+      <p style="font-size: 0.88rem; color: var(--text-secondary); line-height: 1.5; margin-bottom: 1.25rem;">
+        Access full project details, student rosters, mentor assignments, weekly milestone logs, prototype verification badges, and comprehensive filters.
+      </p>
+
+      <!-- Key Metrics Pills -->
+      <div style="display: flex; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 1.5rem;">
+        <span class="badge" style="background: var(--bg-surface-hover); border: 1px solid var(--border-subtle); color: var(--text-main); font-size: 0.78rem;">
+          Approved: <strong>{{ metrics.approved_count if metrics else 0 }}</strong>
+        </span>
+        <span class="badge" style="background: var(--bg-surface-hover); border: 1px solid var(--border-subtle); color: var(--text-main); font-size: 0.78rem;">
+          Prototypes: <strong>{{ metrics.prototype_built_count if metrics else 0 }}</strong>
+        </span>
+        {% if user.role == 'PRINCIPAL' and pending_approvals_count > 0 and not settings.ENFORCE_DIRECTIVE_A5 and settings.REQUIRE_PRINCIPAL_APPROVAL %}
+          <span class="badge badge-warning" style="font-size: 0.78rem;">
+            ⚠ {{ pending_approvals_count }} Awaiting Review
+          </span>
+        {% endif %}
+        {% if metrics and metrics.overdue_count > 0 %}
+          <span class="badge badge-danger" style="font-size: 0.78rem;">
+            ⚠ {{ metrics.overdue_count }} Overdue Logs
+          </span>
+        {% endif %}
+      </div>
+    </div>
+
+    <div style="display: flex; gap: 0.75rem; align-items: center; flex-wrap: wrap; padding-top: 1rem; border-top: 1px solid var(--border-subtle);">
+      <a href="/dashboard/projects" class="btn btn-primary btn-sm" style="display: inline-flex; align-items: center; gap: 0.4rem;">
+        <span>Projects  &rarr;</span>
+      </a>
+      {% if user.role == 'HOS' %}
+        <a href="/projects/create" class="btn btn-secondary btn-sm" style="display: inline-flex; align-items: center; gap: 0.35rem;">
+          <span>+ Propose Project</span>
+        </a>
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- Dedicated Event Registrations & Rosters Card -->
+  {% if user.role in ['ZONAL_PRINCIPAL', 'PRINCIPAL', 'SUPER_ADMIN', 'ADMIN', 'HOS', 'STATE_DIRECTOR'] %}
+  <div class="card card-elevated" style="display: flex; flex-direction: column; justify-content: space-between; border-top: 3px solid var(--success);">
+    <div>
+      <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 0.75rem; margin-bottom: 0.75rem;">
+        <div style="display: flex; align-items: center; gap: 0.75rem;">
+          <div style="width: 42px; height: 42px; border-radius: 8px; background: rgba(16, 185, 129, 0.1); color: var(--success); display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path><rect x="8" y="2" width="8" height="4" rx="1" ry="1"></rect><path d="M9 14l2 2 4-4"></path></svg>
+          </div>
+          <div>
+            <h2 class="card-title" style="font-size: 1.15rem; margin-bottom: 0.2rem;">
+              {% if user.role == 'ZONAL_PRINCIPAL' %}
+                Zonal Event Operations &amp; Check-In
+              {% elif user.role == 'PRINCIPAL' %}
+                Institutional Zonal Registrations
+              {% else %}
+                Zonal Techfest Event Registrations
+              {% endif %}
+            </h2>
+            <div style="font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-muted); font-weight: 700;">
+              Operations Hub
+            </div>
+          </div>
+        </div>
+        <span class="badge badge-success" style="font-size: 0.8rem; padding: 0.35rem 0.65rem;">
+          {{ registrations|length }} Registered
+        </span>
+      </div>
+
+      <p style="font-size: 0.88rem; color: var(--text-secondary); line-height: 1.5; margin-bottom: 1.25rem;">
+        Manage official competition entries, team nomination records, presentation decks, exhibition booth/stall allocations, and physical venue check-ins.
+      </p>
+
+      <!-- Key Metrics Pills -->
+      <div style="display: flex; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 1.5rem;">
+        <span class="badge" style="background: var(--bg-surface-hover); border: 1px solid var(--border-subtle); color: var(--text-main); font-size: 0.78rem;">
+          Total Registered: <strong>{{ registrations|length }}</strong>
+        </span>
+        {% if zonal_summary %}
+          <span class="badge badge-success" style="font-size: 0.78rem;">
+            ✔ {{ zonal_summary.checked_in_participants }} Checked In
+          </span>
+        {% endif %}
+      </div>
+    </div>
+
+    <div style="display: flex; gap: 0.75rem; align-items: center; flex-wrap: wrap; padding-top: 1rem; border-top: 1px solid var(--border-subtle);">
+      <a href="/dashboard/registrations" class="btn btn-primary btn-sm" style="display: inline-flex; align-items: center; gap: 0.4rem;">
+        <span>Registrations  &rarr;</span>
+      </a>
+    </div>
+  </div>
+  {% endif %}
+
+</div>
+
+
+<!-- Jury Evaluation Assignments (For Jury Member & Admins) -->
+{% if user.role in ['JURY_MEMBER', 'SUPER_ADMIN', 'ADMIN'] and jury_assignments %}
+<div class="card card-elevated" style="margin-bottom: 2.25rem; border-top: 3px solid var(--info);">
+  <div class="card-header">
+    <div>
+      <h2 class="card-title">Assigned Projects for Evaluation (Jury Scoring Pad)</h2>
+      <p class="card-subtitle">
+        Evaluate assigned project prototypes using the official 8-criterion 110-point rubric. Save drafts or submit for immutable locking.
+      </p>
+    </div>
+    <span class="badge badge-info" style="font-size: 0.85rem; padding: 0.35rem 0.75rem;">
+      {{ jury_assignments|length }} Project Assignment{% if jury_assignments|length != 1 %}s{% endif %}
+    </span>
+  </div>
+
+  <div class="table-responsive">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Assignment #</th>
+          <th>Project ID / Title</th>
+          <th>Event / Level</th>
+          <th>Institution</th>
+          <th>Evaluation Status</th>
+          <th>Score (/110.00)</th>
+          <th style="text-align: right;">Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for a in jury_assignments %}
+        <tr>
+          <td><span class="badge badge-role">#{{ a.id }}</span></td>
+          <td>
+            {% if a.project.permanent_project_id %}
+              <div style="font-family: var(--font-mono); font-size: 0.75rem; color: var(--primary); font-weight: 700;">{{ a.project.permanent_project_id }}</div>
+            {% endif %}
+            <strong style="color: var(--text-main);">{{ a.project.title }}</strong>
+          </td>
+          <td>{{ a.event.name }} ({{ a.event.event_type }})</td>
+          <td>{{ a.project.institution.name if a.project.institution else 'N/A' }}</td>
+          <td>
+            {% if a.evaluation and a.evaluation.is_locked %}
+              <span class="badge badge-success">&#128274; Submitted &amp; Locked</span>
+            {% elif a.evaluation and a.evaluation.is_draft %}
+              <span class="badge badge-warning">&#9998; Draft Saved</span>
+            {% else %}
+              <span class="badge badge-role">Pending Evaluation</span>
+            {% endif %}
+          </td>
+          <td style="font-family: var(--font-mono); font-weight: 700; color: var(--text-main);">
+            {% if a.evaluation and a.evaluation.total_raw_score is not none %}
+              {{ "%.2f"|format(a.evaluation.total_raw_score) }}
+            {% else %}
+              &mdash;
+            {% endif %}
+          </td>
+          <td style="text-align: right;">
+            <a href="/dashboard/evaluations/{{ a.id }}" class="btn btn-primary btn-sm">
+              {% if a.evaluation and a.evaluation.is_locked %}View Scoring Pad &rarr;{% else %}Open Scoring Pad &rarr;{% endif %}
+            </a>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endif %}
+
+<!-- Competition Events & Results Standings Hub -->
+{% if all_events and (user.role in ['SUPER_ADMIN', 'STATE_DIRECTOR', 'ADMIN', 'ZONAL_PRINCIPAL', 'PRINCIPAL'] or user.role == 'JURY_MEMBER') %}
+<div class="card card-elevated" style="margin-bottom: 2.25rem; border-top: 3px solid var(--success);">
+  <div class="card-header">
+    <div>
+      <h2 class="card-title">Competition Standings, State Grand Finale &amp; Results Hub</h2>
+      <p class="card-subtitle">
+        Official standings, aggregate scores out of 110.00, tie-breaker rankings, and state finalists.
+      </p>
+    </div>
+  </div>
+
+  <div class="table-responsive">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Event Name</th>
+          <th>Level</th>
+          <th>Date</th>
+          <th>Quorum</th>
+          <th>Publication Status</th>
+          <th style="text-align: right;">Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for ev in all_events %}
+        <tr>
+          <td><strong style="color: var(--text-main);">{{ ev.name }}</strong></td>
+          <td><span class="badge badge-role">{{ ev.event_type }}</span></td>
+          <td>{{ ev.event_date.strftime('%Y-%m-%d') }}</td>
+          <td>{{ ev.required_jury_count }} Evaluators</td>
+          <td>
+            {% if ev.is_results_published %}
+              <span class="badge badge-success">&#10003; Published</span>
+            {% else %}
+              <span class="badge badge-warning">&#128274; Confidential Draft</span>
+            {% endif %}
+          </td>
+          <td style="text-align: right;">
+            <a href="/dashboard/events/{{ ev.id }}/results" class="btn btn-secondary btn-sm">
+              View Standings &amp; Rankings &rarr;
+            </a>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endif %}
+
+<!-- Validator Management & Workload Allocation (Admins Only) -->
+{% if user.role in ['SUPER_ADMIN', 'ADMIN'] %}
+<div class="card card-elevated" style="margin-bottom: 2.25rem;">
+  <div class="card-header">
+    <div>
+      <h2 class="card-title">Technical Validator Allocation &amp; Workload</h2>
+      <p class="card-subtitle">
+        Monitor Validator zone assignments, active review workloads, and manually assign projects awaiting validation.
+      </p>
+    </div>
+    <span class="badge badge-primary" style="font-size: 0.85rem; padding: 0.35rem 0.75rem;">
+      {{ validator_workloads|length }} Active Validator{% if validator_workloads|length != 1 %}s{% endif %}
+    </span>
+  </div>
+
+  <!-- Unassigned Projects Queue (Alert block if any) -->
+  {% if unassigned_projects %}
+    <div style="background: rgba(239, 68, 68, 0.08); border: 1px solid rgba(239, 68, 68, 0.25); border-radius: 6px; padding: 1.25rem; margin-bottom: 1.5rem;">
+      <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.75rem;">
+        <div style="font-weight: 700; color: #dc2626; display: flex; align-items: center; gap: 0.5rem;">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
+          {{ unassigned_projects|length }} Project(s) Pending Validator Assignment
+        </div>
+        <span class="badge badge-danger">Manual Action Required</span>
+      </div>
+      <p style="font-size: 0.85rem; color: #991b1b; margin: 0 0 1rem 0;">
+        These projects have cleared institutional Principal approval, but no active Validator was available in the project's zone for automatic allocation.
+      </p>
+      <div style="overflow-x: auto;">
+        <table class="table" style="width: 100%; border-collapse: collapse; font-size: 0.85rem;">
+          <thead>
+            <tr style="text-align: left; border-bottom: 1px solid rgba(239, 68, 68, 0.2);">
+              <th style="padding: 0.5rem;">Project ID / Title</th>
+              <th style="padding: 0.5rem;">Institution &amp; Zone</th>
+              <th style="padding: 0.5rem;">Approved At</th>
+              <th style="padding: 0.5rem; text-align: right;">Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for up in unassigned_projects %}
+              <tr style="border-bottom: 1px solid rgba(239, 68, 68, 0.1);">
+                <td style="padding: 0.5rem;">
+                  <strong>{{ up.title }}</strong>
+                  <div style="font-family: monospace; font-size: 0.75rem; color: var(--text-muted);">{{ up.permanent_project_id }}</div>
+                </td>
+                <td style="padding: 0.5rem;">
+                  <div>{{ up.institution_name }}</div>
+                  <div style="font-size: 0.75rem; color: var(--text-muted);">{{ up.zone_name }} ({{ up.zone_code }})</div>
+                </td>
+                <td style="padding: 0.5rem; color: var(--text-muted);">
+                  {{ up.principal_approved_at.strftime('%d %b %Y, %H:%M') if up.principal_approved_at else 'N/A' }}
+                </td>
+                <td style="padding: 0.5rem; text-align: right;">
+                  <button class="btn btn-primary btn-sm" onclick="openAssignModal({{ up.id }}, '{{ up.title|replace('\'', '\\\'') }}', '{{ up.zone_code }}')">
+                    Assign Validator &rarr;
+                  </button>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  {% endif %}
+
+  <!-- Validator Workload Table -->
+  <div class="table-responsive">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Validator Name</th>
+          <th>Email Account</th>
+          <th>Assigned Zones</th>
+          <th style="text-align: center;">Active Review Workload</th>
+          <th style="text-align: center;">Total Reviewed</th>
+          <th style="text-align: right;">Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for vw in validator_workloads %}
+          <tr>
+            <td>
+              <strong style="color: var(--text-main);">{{ vw.full_name }}</strong>
+            </td>
+            <td>
+              <span style="font-family: monospace; font-size: 0.85rem; color: var(--text-secondary);">{{ vw.email }}</span>
+            </td>
+            <td>
+              {% if vw.assigned_zones %}
+                {% for z in vw.assigned_zones %}
+                  <span class="badge" style="background: rgba(14, 165, 233, 0.1); color: #0284c7; font-size: 0.75rem; margin-right: 0.25rem;">
+                    {{ z.code }}
+                  </span>
+                {% endfor %}
+              {% else %}
+                <span style="color: #dc2626; font-size: 0.8rem; font-style: italic;">No zones assigned</span>
+              {% endif %}
+            </td>
+            <td style="text-align: center;">
+              <span class="badge {% if vw.active_workload > 5 %}badge-warning{% elif vw.active_workload > 0 %}badge-primary{% else %}badge-role{% endif %}" style="font-size: 0.85rem; font-weight: 700;">
+                {{ vw.active_workload }} Pending
+              </span>
+            </td>
+            <td style="text-align: center; color: var(--text-muted); font-size: 0.85rem;">
+              {{ vw.total_reviewed }}
+            </td>
+            <td style="text-align: right;">
+              {% if vw.is_active %}
+                <span class="badge badge-success">Active</span>
+              {% else %}
+                <span class="badge badge-danger">Deactivated</span>
+              {% endif %}
+            </td>
+          </tr>
+        {% else %}
+          <tr>
+            <td colspan="6" style="text-align: center; color: var(--text-muted); padding: 2rem;">
+              No Validator accounts provisioned yet. Seed or create Validator accounts to enable pre-development review.
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- Manual Validator Assignment Modal -->
+<div id="assign-validator-modal" style="display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.6); backdrop-filter: blur(4px); z-index: 10000; align-items: center; justify-content: center; padding: 1rem;">
+  <div class="card" style="width: 100%; max-width: 500px; box-shadow: var(--shadow-xl); padding: 1.5rem;">
+    <h3 style="font-size: 1.2rem; font-weight: 800; color: var(--text-main); margin-bottom: 0.35rem;">
+      Assign Technical Validator
+    </h3>
+    <p id="modal-project-title" style="font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 1.25rem;"></p>
+
+    <form id="assign-validator-form" onsubmit="event.preventDefault(); submitManualAssignment();">
+      <input type="hidden" id="modal-project-id">
+
+      <div class="form-group" style="margin-bottom: 1.25rem;">
+        <label class="form-label" for="modal-validator-select">Select Validator for Zone</label>
+        <select id="modal-validator-select" class="form-control" required style="width: 100%; padding: 0.6rem;">
+          <option value="">-- Choose an active Validator --</option>
+          {% for vw in validator_workloads %}
+            {% if vw.is_active %}
+              <option value="{{ vw.validator_id }}">{{ vw.full_name }} ({{ vw.email }}) — {{ vw.active_workload }} active reviews</option>
+            {% endif %}
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="form-group" style="margin-bottom: 1.5rem;">
+        <label class="form-label" for="modal-assign-reason">Assignment / Reassignment Reason</label>
+        <textarea id="modal-assign-reason" class="form-control" rows="3" placeholder="Reason for manual assignment or reassignment..."></textarea>
+      </div>
+
+      <div style="display: flex; justify-content: flex-end; gap: 0.75rem;">
+        <button type="button" class="btn btn-secondary" onclick="closeAssignModal()">Cancel</button>
+        <button type="submit" class="btn btn-primary" id="assign-submit-btn">Confirm Assignment</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+function openAssignModal(projectId, title, zoneCode) {
+  document.getElementById('modal-project-id').value = projectId;
+  document.getElementById('modal-project-title').textContent = title + ' (Zone: ' + zoneCode + ')';
+  document.getElementById('assign-validator-modal').style.display = 'flex';
+}
+function closeAssignModal() {
+  document.getElementById('assign-validator-modal').style.display = 'none';
+}
+async function submitManualAssignment() {
+  const projectId = document.getElementById('modal-project-id').value;
+  const validatorId = document.getElementById('modal-validator-select').value;
+  const reason = document.getElementById('modal-assign-reason').value.trim();
+  const btn = document.getElementById('assign-submit-btn');
+
+  if (!validatorId) {
+    alert('Please select a Validator.');
+    return;
+  }
+
+  btn.disabled = true;
+  btn.innerText = 'Assigning...';
+
+  try {
+    const res = await fetch('/api/validators/admin/assign', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        project_id: parseInt(projectId),
+        validator_user_id: parseInt(validatorId),
+        reason: reason || null
+      })
+    });
+    const data = await res.json();
+    if (!res.ok) {
+      throw new Error(data.detail || 'Assignment failed.');
+    }
+    alert('Validator successfully assigned!');
+    location.reload();
+  } catch (err) {
+    alert('Error: ' + err.message);
+    btn.disabled = false;
+    btn.innerText = 'Confirm Assignment';
+  }
+}
+</script>
+{% endif %}
+
+<!-- Session Meta Footer Card -->
+<div class="card" style="background: var(--bg-surface-hover); border: 1px solid var(--border-subtle); padding: 1.25rem 1.75rem;">
+  <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; font-size: 0.8rem; color: var(--text-muted);">
+    <div><strong>Account:</strong> {{ user.email }} (UID: {{ user.id }})</div>
+    <div><strong>Role Scope:</strong> {{ user.role }}</div>
+    <div><strong>Last Login:</strong> {{ user.last_login.strftime('%Y-%m-%d %H:%M:%S UTC') if user.last_login else 'Current Session' }}</div>
+    <div><strong>Security:</strong> FRS v1.0 Authenticated</div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+  // Logout handler
+  document.getElementById('logout-btn')?.addEventListener('click', async () => {
+    try {
+      await fetch('/api/auth/logout', { method: 'POST' });
+      window.location.href = '/login';
+    } catch (e) {
+      window.location.href = '/login';
+    }
+  });
+</script>
+{% endblock %}
