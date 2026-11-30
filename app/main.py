@@ -31,9 +31,9 @@ logger = logging.getLogger("polyfest")
 async def lifespan(app: FastAPI):
     """Application lifespan manager: creates database schemas and ensures storage directories."""
     Base.metadata.create_all(bind=engine)
-    os.makedirs(os.path.join(os.getcwd(), "uploads", "public", "qr_codes"), exist_ok=True)
-    os.makedirs(os.path.join(os.getcwd(), "uploads", "public", "qr_codes", "certificates"), exist_ok=True)
-    os.makedirs(os.path.join(os.getcwd(), "uploads", "private", "registrations"), exist_ok=True)
+    settings.ensure_upload_dir("public", "qr_codes")
+    settings.ensure_upload_dir("public", "qr_codes", "certificates")
+    settings.ensure_upload_dir("private", "registrations")
     yield
     BackgroundWorker.shutdown(wait=False)
 
@@ -75,10 +75,9 @@ if os.path.exists(static_path):
     app.mount("/static", StaticFiles(directory=static_path), name="static")
 
 # Mount public uploads for QR codes (Private attachments served via authenticated endpoints)
-public_uploads_path = os.path.join(os.getcwd(), "uploads", "public")
-os.makedirs(os.path.join(public_uploads_path, "qr_codes"), exist_ok=True)
-os.makedirs(os.path.join(os.getcwd(), "uploads", "private"), exist_ok=True)
-os.makedirs(os.path.join(os.getcwd(), "uploads", "private", "registrations"), exist_ok=True)
+public_uploads_path = settings.ensure_upload_dir("public")
+settings.ensure_upload_dir("public", "qr_codes")
+settings.ensure_upload_dir("private", "registrations")
 app.mount("/uploads/public", StaticFiles(directory=public_uploads_path), name="public_uploads")
 
 # Register REST API Routers

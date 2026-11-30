@@ -542,8 +542,7 @@ class EventService:
                     detail=f"Presentation deck exceeds maximum allowed size of {settings.MAX_FILE_SIZE_MB}MB.",
                 )
 
-            private_dir = os.path.join(os.getcwd(), "uploads", "private", "registrations", str(project.id))
-            os.makedirs(private_dir, exist_ok=True)
+            private_dir = settings.ensure_upload_dir("private", "registrations", str(project.id))
             safe_name = re.sub(r"[^a-zA-Z0-9_\.-]", "_", presentation_deck.filename)
             unique_filename = f"deck_{uuid.uuid4().hex[:8]}_{safe_name}"
             full_path = os.path.join(private_dir, unique_filename)
@@ -567,8 +566,7 @@ class EventService:
                     detail=f"Nomination document exceeds maximum allowed size of {settings.MAX_FILE_SIZE_MB}MB.",
                 )
 
-            private_dir = os.path.join(os.getcwd(), "uploads", "private", "registrations", str(project.id))
-            os.makedirs(private_dir, exist_ok=True)
+            private_dir = settings.ensure_upload_dir("private", "registrations", str(project.id))
             safe_name = re.sub(r"[^a-zA-Z0-9_\.-]", "_", nomination_doc.filename)
             unique_filename = f"nom_{uuid.uuid4().hex[:8]}_{safe_name}"
             full_path = os.path.join(private_dir, unique_filename)
@@ -809,7 +807,7 @@ class EventService:
                 detail=f"Registration attachment ({attachment_type}) not found.",
             )
 
-        disk_path = os.path.join(os.getcwd(), rel_path.replace("/", os.sep))
+        disk_path = settings.resolve_stored_path(rel_path)
         if not os.path.exists(disk_path):
             raise HTTPException(
                 status_code=status.HTTP_404_NOT_FOUND,

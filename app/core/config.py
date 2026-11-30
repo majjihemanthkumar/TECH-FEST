@@ -1,3 +1,4 @@
+import os
 from typing import Optional
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
@@ -61,6 +62,28 @@ class Settings(BaseSettings):
     )
 
     @property
+    def is_vercel(self) -> bool:
+        return bool(os.environ.get("VERCEL") or os.environ.get("VERCEL_ENV"))
+
+    @property
+    def upload_root(self) -> str:
+        # Vercel deployments mount the project directory read-only; /tmp is writable.
+        if self.is_vercel and self.UPLOAD_DIR in ("./uploads", "uploads"):
+            return "/tmp/uploads"
+        return os.path.abspath(self.UPLOAD_DIR)
+
+    def ensure_upload_dir(self, *parts: str) -> str:
+        target = os.path.join(self.upload_root, *parts)
+        os.makedirs(target, exist_ok=True)
+        return target
+
+    def resolve_stored_path(self, rel_path: str) -> str:
+        normalized = rel_path.replace("\\", "/").lstrip("/")
+        if normalized.startswith("uploads/"):
+            normalized = normalized[len("uploads/"):]
+        return os.path.join(self.upload_root, *normalized.split("/"))
+
+    @property
     def is_sqlite(self) -> bool:
         return self.normalized_database_url.startswith("sqlite")
 
@@ -71,6 +94,8 @@ class Settings(BaseSettings):
             url = url.replace("postgres://", "postgresql+psycopg2://", 1)
         elif url.startswith("postgresql://"):
             url = url.replace("postgresql://", "postgresql+psycopg2://", 1)
+        elif self.is_vercel and url == "sqlite:///./poly_techfest.db":
+            url = "sqlite:////tmp/poly_techfest.db"
         return url
 
 

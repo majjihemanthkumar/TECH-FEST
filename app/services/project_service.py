@@ -1041,8 +1041,7 @@ class ProjectService:
                 )
 
             # Store in uploads/private/projects/{project_id}/
-            private_dir = os.path.join(os.getcwd(), "uploads", "private", "projects", str(project.id))
-            os.makedirs(private_dir, exist_ok=True)
+            private_dir = settings.ensure_upload_dir("private", "projects", str(project.id))
 
             safe_name = re.sub(r"[^a-zA-Z0-9_\.-]", "_", file.filename)
             unique_filename = f"upd_{uuid.uuid4().hex[:8]}_{safe_name}"
@@ -1145,7 +1144,7 @@ class ProjectService:
                 detail="Attachment not found.",
             )
 
-        disk_path = os.path.join(os.getcwd(), update.attachment_path.replace("/", os.sep))
+        disk_path = settings.resolve_stored_path(update.attachment_path)
         if not os.path.exists(disk_path):
             raise HTTPException(
                 status_code=status.HTTP_404_NOT_FOUND,

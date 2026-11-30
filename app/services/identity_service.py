@@ -6,6 +6,7 @@ from sqlalchemy.orm import Session
 from sqlalchemy import func
 from sqlalchemy.exc import IntegrityError
 
+from app.core.config import settings
 from app.models.project import Project, ProjectIdSequence
 from app.models.institution import Institution
 from app.models.geography import District, Zone, DistrictZoneMapping
@@ -185,8 +186,7 @@ class IdentityService:
         Saves PNG in uploads/public/qr_codes/{permanent_project_id}.png.
         Returns the relative URL to the QR image.
         """
-        upload_dir = os.path.join(os.getcwd(), "uploads", "public", "qr_codes")
-        os.makedirs(upload_dir, exist_ok=True)
+        upload_dir = settings.ensure_upload_dir("public", "qr_codes")
 
         target_url = f"{base_url.rstrip('/')}/projects/{permanent_project_id}" if base_url else f"/projects/{permanent_project_id}"
 
@@ -216,8 +216,7 @@ class IdentityService:
         Saves PNG in uploads/public/qr_codes/certificates/{certificate_number}.png.
         Returns the relative URL to the QR image.
         """
-        upload_dir = os.path.join(os.getcwd(), "uploads", "public", "qr_codes", "certificates")
-        os.makedirs(upload_dir, exist_ok=True)
+        upload_dir = settings.ensure_upload_dir("public", "qr_codes", "certificates")
 
         target_url = (
             f"{base_url.rstrip('/')}/verify-certificate/{certificate_number}"
